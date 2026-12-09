@@ -65,6 +65,39 @@ canvas.onpointerdown=e=>{
   mobilePointer(e);
 };
 
+// ---------- a stage's terrain loads when the stage starts; the next stage's follows in the background
+const sceneFor=n=>typeof scenes1920!=='undefined'&&scenes1920[n]?scenes1920[n]:n===2&&typeof sanScene!=='undefined'?sanScene:n===3&&typeof lwowScene!=='undefined'?lwowScene:null;
+let stageWait=null,stageNext=null;
+// Whatever way a stage begins (a new game, the next stage, a mission from the map), the first
+// update on it asks for its terrain.
+let stageSeen=null;
+function stageAssets(n){
+  stageSeen=n;const s=sceneFor(n);
+  if(s&&s.load){if(!s.watched){s.watched=true;const was=s.image.onerror;s.image.onerror=e=>{s.failed=true;if(was)was(e)}}s.load();stageWait=s.ready||s.failed?null:s}else stageWait=null;
+  const next=typeof nextStageId==='function'?sceneFor(nextStageId(n)):null;stageNext=next&&next.load?next:null;
+}
+const mobileStage=startStage;
+startStage=function(n){mobileStage(n);stageAssets(stage)};
+// While the terrain is still coming the flight waits (the order card may play meanwhile).
+const mobileUpdate=update;
+update=function(dt){
+  if(typeof stage!=='undefined'&&stage!==stageSeen&&state==='play')stageAssets(stage);
+  if(stageWait&&(stageWait.ready||stageWait.failed))stageWait=null;
+  if(stageNext&&!stageWait){stageNext.load();stageNext=null}
+  if(stageWait&&state==='play'&&!(typeof briefing!=='undefined'&&briefing))return;
+  mobileUpdate(dt);
+};
+const stageDraw=draw;
+draw=function(){
+  stageDraw();
+  if(!stageWait||state!=='play'||(typeof briefing!=='undefined'&&briefing))return;
+  const s=stageWait,k=sceneProgress(s),info=STAGE_INFO[stage]||{};
+  ctx.fillStyle='#0c1713';ctx.fillRect(0,57,W,H-57);
+  centerText('ŁADOWANIE ETAPU',330,13,'#8e9b84');centerText(info.title||'',372,32,'#e1bd6d');centerText(info.date||'',400,13,'#b6c4a6');
+  ctx.strokeStyle='#b69a5a';ctx.lineWidth=1;ctx.strokeRect(150.5,440.5,300,10);ctx.fillStyle='#e1bd6d';ctx.fillRect(152,442,296*k,7);
+  centerText(Math.round(100*k)+'%'+(s.total?'  ·  '+Math.round(s.got/1024)+' / '+Math.round(s.total/1024)+' KB':''),478,12,'#b6c4a6');
+};
+
 // ---------- installable, and playable offline
 if(typeof navigator!=='undefined'&&'serviceWorker' in navigator&&typeof location!=='undefined'&&/^https?:$/.test(location.protocol))
   addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));

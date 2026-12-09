@@ -27,13 +27,13 @@ const ZONES_1920={
 // ---------- painted terrain for stages IV and V (same pipeline as the San and Brody strips)
 function paintedScene(src,ox,water){const s={image:new Image(),ready:false,height:2700,speed:(2700-H)/45,ox,water};
   s.image.onload=()=>{const h=900*s.image.naturalHeight/s.image.naturalWidth;if(h>H){s.height=h;s.speed=(h-H)/45}s.ready=true};
-  s.image.onerror=()=>{s.ready=false};s.image.src=src;return s}
+  s.image.onerror=()=>{s.ready=false;s.failed=true};return lazyScene(s,src)}
 // `water` is the band of the final screen (y from, y to) that is river: emplacements are kept out of it.
 // The strips are 900 wide; `ox` picks which 600 of them is on screen (Lwów: the cathedral, Wkra: both bridges).
 const scenes1920={4:paintedScene('assets/lwow-city-v1.jpg',-190,null),5:paintedScene('assets/wkra-valley-v1.jpg',-90,[275,480])};
 const terrain1920=drawStageTerrain,speed1920=stageScrollSpeed,zone1920=zoneInfo;
 drawStageTerrain=function(){
-  const s=scenes1920[stage];if(!s)return terrain1920();
+  const s=scenes1920[stage];if(!s)return terrain1920();if(s.load)s.load();
   if(s.ready)ctx.drawImage(s.image,s.ox,H-s.height+Math.min(t,45)*s.speed,900,s.height);
   else{ctx.fillStyle=stage===STAGE_LWOW?'#6f6f58':'#7d7a55';ctx.fillRect(0,0,W,H)}
   return true;

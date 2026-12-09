@@ -8,7 +8,7 @@
 // A single stage can be flown alone as practice: up / down or a click in the stage list.
 // Loaded last.
 const GAME_TITLE='PIERWSZA ESKADRA';
-Object.assign(CAMPAIGNS[0],{id:'1915',name:'ZWIADOWCY',years:'1915–1920',title:'ZWIADOWCY 1915–1920',last:7,bg:'assets/gorlice-valley-v1.png',bgAt:.5,plane:'assets/albatros-topdown-v1.png'});
+Object.assign(CAMPAIGNS[0],{id:'1915',name:'ZWIADOWCY',years:'1915–1920',title:'ZWIADOWCY 1915–1920',last:7,bg:'assets/gorlice-valley-v1.jpg',bgAt:.5,plane:'assets/albatros-topdown-v1.png'});
 Object.assign(CAMPAIGNS[1],{id:'1939',name:'WOJNA OBRONNA',years:'1–16 IX 1939',title:'WOJNA OBRONNA 1939',last:STAGE_KRESY,key:'UKOŃCZ KAMPANIĘ „ZWIADOWCY”',bg:'assets/warszawa-1939-v1.jpg',bgAt:.1,plane:'assets/pzl-p11c-topdown-v1.png'});
 for(const c of CAMPAIGNS){
   c.stages=[];for(let s=c.first,guard=0;guard<40;guard++){c.stages.push(s);if(s===c.last)break;s=nextStageId(s)}

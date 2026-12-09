@@ -31,7 +31,7 @@ const STEAM_BLOB=blob([[0,'#f2f0e2d8'],[.5,'#dedccb80'],[1,'#d2d0bf00']]);
 const lwowScene={image:new Image(),ready:false,height:2700,speed:(2700-H)/45,x:RAIL_X-.728*900};
 lwowScene.image.onload=()=>{lwowScene.height=900*lwowScene.image.naturalHeight/lwowScene.image.naturalWidth;lwowScene.speed=Math.max(0,(lwowScene.height-H)/45);lwowScene.ready=true};
 lwowScene.image.onerror=()=>{lwowScene.ready=false};
-lwowScene.image.src='assets/lwow-fields-v1.jpg';
+lazyScene(lwowScene,'assets/lwow-fields-v1.jpg');
 // Painted Balilla and armoured train; the drawn versions remain as fallbacks.
 let balillaArt=null,trainArt=null,trainDark=null;
 const balillaImage=new Image(),trainImage=new Image();
@@ -52,7 +52,7 @@ const TRAIN_CELL=[0,1,2,3],TURRET_DY=[3.8,0,0,-2.2],HULL_W=27,HULL_H=61.2,TURRET
 const luxTerrain=drawStageTerrain,luxSpeed=stageScrollSpeed;
 drawStageTerrain=function(){
   if(stage!==LWOW)return luxTerrain();
-  if(lwowScene.ready)ctx.drawImage(lwowScene.image,lwowScene.x,H-lwowScene.height+Math.min(t,45)*lwowScene.speed,900,lwowScene.height);
+  lwowScene.load();if(lwowScene.ready)ctx.drawImage(lwowScene.image,lwowScene.x,H-lwowScene.height+Math.min(t,45)*lwowScene.speed,900,lwowScene.height);
   else ctx.drawImage(lwowMap,0,H-2800+Math.min(t,45)*LWOW_SCROLL);
   if(trainWreck)drawArmouredTrain(trainWreck);
   drawSupplyTrain();return true;

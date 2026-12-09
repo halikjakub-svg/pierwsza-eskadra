@@ -1,8 +1,8 @@
 'use strict';
-const fieldImage=new Image(),hillImage=new Image(),fallbackField=background;let hillReady=false;hillImage.onload=()=>hillReady=true;hillImage.onerror=()=>hillReady=false;hillImage.src='assets/hill-357-v1.png';
+const fieldImage=new Image(),hillImage=new Image(),fallbackField=background;let hillReady=false;hillImage.onload=()=>hillReady=true;hillImage.onerror=()=>hillReady=false;hillImage.src='assets/hill-357-v1.jpg';
 let fieldReady=false,fieldHeight=2700,battlefieldSpeed=(2700-800)/45,smokePuffs=[],fieldLastTime=0;
 fieldImage.onload=()=>{fieldHeight=900*fieldImage.naturalHeight/fieldImage.naturalWidth;battlefieldSpeed=Math.max(0,(fieldHeight-H)/45);fieldReady=true};
-fieldImage.onerror=()=>{fieldReady=false};fieldImage.src='assets/gorlice-valley-v1.png';
+fieldImage.onerror=()=>{fieldReady=false};fieldImage.src='assets/gorlice-valley-v1.jpg';
 function environmentDelta(time,dt){return (Math.min(time,45)-Math.min(Math.max(0,time-dt),45))*(typeof stageScrollSpeed==='function'?stageScrollSpeed():battlefieldSpeed)}
 function zoneInfo(){return t<14?[0,'ROPICA POLSKA','SCENERIA INSPIROWANA TERENEM']:t<36?[14,'GORLICE · DOLINA ROPY','SCENERIA INSPIROWANA TERENEM']:[36,'GÓRA CMENTARNA · 357','WZGÓRZE KORCZAK · 2 V 1915']}
 function groundSmoke(x,y,count=5){for(let i=0;i<count;i++)smokePuffs.push({x:x+rand(-9,9),y:y+rand(-5,5),age:0,life:rand(1.3,2.8),r:rand(7,15),vx:rand(5,13),vy:rand(-14,-7)});if(smokePuffs.length>110)smokePuffs.splice(0,smokePuffs.length-110)}

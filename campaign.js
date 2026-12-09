@@ -13,8 +13,8 @@ const STAGE_INFO={
 const sanScene={image:new Image(),ready:false,height:2700,speed:(2700-H)/45};
 sanScene.image.onload=()=>{sanScene.height=900*sanScene.image.naturalHeight/sanScene.image.naturalWidth;sanScene.speed=Math.max(0,(sanScene.height-H)/45);sanScene.ready=true};
 sanScene.image.onerror=()=>{sanScene.ready=false};
-sanScene.image.src='assets/san-valley-v1.jpg';
-function drawStageTerrain(){if(stage!==2||!sanScene.ready)return false;ctx.drawImage(sanScene.image,-150,H-sanScene.height+Math.min(t,45)*sanScene.speed,900,sanScene.height);return true}
+lazyScene(sanScene,'assets/san-valley-v1.jpg');
+function drawStageTerrain(){if(stage!==2)return false;sanScene.load();if(!sanScene.ready)return false;ctx.drawImage(sanScene.image,-150,H-sanScene.height+Math.min(t,45)*sanScene.speed,900,sanScene.height);return true}
 function stageScrollSpeed(){return stage===2&&sanScene.ready?sanScene.speed:battlefieldSpeed}
 const gorliceZone=zoneInfo;
 zoneInfo=function(){
