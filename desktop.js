@@ -179,11 +179,11 @@ body.dfly #lpanel{grid-column:1;justify-self:end;align-items:center;text-align:c
         <div class="map" style="background-image:url(${c.bg})">${over}
           <svg class="route" viewBox="0 0 1000 600" preserveAspectRatio="none"><path d="${path}" fill="none" stroke="#f4efe1" stroke-width="3" stroke-dasharray="9 9" vector-effect="non-scaling-stroke" opacity=".9"/></svg>
           ${pts.map((p,j)=>{const ms=open?missionState(i,j):'locked',si=STAGE_INFO[c.stages[j]]||{};return `<button class="node ${ms} ${j===k?'sel':''}" data-pick="${j}" style="left:${p.x}%;top:${p.y}%" title="${esc(si.title||'')}">${ms==='done'?D_ICON.check:''}</button>
-            <div class="lab ${j===k?'sel':''}" style="left:${p.x}%;${p.up?`bottom:${100-p.y+5}%`:`top:${p.y+5}%`}"><b>MISJA ${two(j+1)}</b><i>${esc((si.title||'').toLowerCase().replace(/(^|[\s-])\S/g,m=>m.toUpperCase()))}</i></div>`}).join('')}
+            <div class="lab ${j===k?'sel':''}" style="left:${p.x}%;${p.up?`bottom:${100-p.y+5}%`:`top:${p.y+5}%`}"><b>MISJA ${two(j+1)}</b><i>${esc(plSentence(si.title||''))}</i></div>`}).join('')}
           ${open?'':`<div class="peek"><span>${D_ICON.lock}</span>PODGLĄD · ${esc(c.key||'KAMPANIA ZAMKNIĘTA')}</div>`}${open?`<button class="geo" data-act="map"><span>${D_ICON.map}</span>mapa kampanii</button>`:''}</div>
         <div class="right"><div class="art" style="background-image:url(${stageArt(s)})"></div><div class="info">
           <div class="mn">MISJA ${two(k+1)}</div><div class="mt">${esc(info.title||'')}</div><div class="md">${esc(info.date||'')}</div>
-          <div class="goal">${esc((goal[0]||'').toLowerCase().replace(/^./,m=>m.toUpperCase()))}.${goal[1]?' '+esc(goal[1])+'.':''}</div>
+          <div class="goal">${esc(plSentence(goal[0]||''))}.${goal[1]?' '+esc(goal[1])+'.':''}</div>
           <div class="chips"><div><span>${D_ICON.plane}</span>${esc(planeName(s))}</div><div><span>${D_ICON.clock}</span>${minutesText(missionMinutes(s)).replace('ok. ','')}</div></div>
           ${!open?`<button class="go" disabled>${esc(c.key||'ZAMKNIĘTA')}</button>`:st==='locked'?`<button class="go" disabled>MISJA ZAMKNIĘTA</button><button class="tr" disabled>NAJPIERW UKOŃCZ POPRZEDNIE</button>`
             :`<button class="go" data-act="go">${st==='next'&&k===0&&!clearedCount(i)?'ROZPOCZNIJ KAMPANIĘ':'ROZPOCZNIJ LOT'}</button><button class="tr" data-act="train">TRENING</button>`}
@@ -241,7 +241,7 @@ body.dfly #lpanel{grid-column:1;justify-self:end;align-items:center;text-align:c
     const part=ph===1?patrol:ph===2?aim:1,lives=Math.max(0,hp);
     lp.innerHTML=`<span class="em">${EMBLEM}</span><div class="t">${esc(info.title||'')}</div><div class="d">${esc(info.date||'')}</div><hr>
       <div class="lbl">POSTĘP MISJI</div><div class="steps">${PHASES.map((p,j)=>`<div class="${j+1<ph?'d':j+1===ph?'n':''}"><i>${j+1<ph?D_ICON.check:''}</i>${p}</div>`).join('')}</div>
-      <div class="bar"><i style="width:${(part*100).toFixed(0)}%"></i></div><div class="goal">${ph===2?'Cel: ':''}${esc((goal[0]||'').toLowerCase().replace(/^./,m=>m.toUpperCase()))}</div><hr>
+      <div class="bar"><i style="width:${(part*100).toFixed(0)}%"></i></div><div class="goal">${ph===2?'Cel: ':''}${esc(plSentence(goal[0]||''))}</div><hr>
       <div class="lbl">ŻYCIA</div><div class="hearts">${Array.from({length:Math.max(3,lives)},(_,j)=>`<span class="${j<lives?'':'x'}">${lifeIcon()}</span>`).join('')}</div><hr>
       <div class="rk"><span>${insigniaSvg(rankInfo().k)}</span><div><small>STOPIEŃ</small><b>${esc(rankInfo().name)}</b></div></div>
       <div class="lbl">ZESTRZELENIA W ETAPIE · <b class="kn">${stageStats.kills}</b></div><ul class="types">${statsTypes().slice(0,5).map(([n,c])=>`<li><span>${esc(n)}</span><em>×${c}</em></li>`).join('')||'<li class="none">jeszcze żadnego</li>'}</ul>${stageStats.men||stageStats.trenches?`<div class="gr">Na ziemi: ${stageStats.men?'piechota ×'+stageStats.men:''}${stageStats.men&&stageStats.trenches?' · ':''}${stageStats.trenches?'okopy ×'+stageStats.trenches:''}</div>`:''}<hr>

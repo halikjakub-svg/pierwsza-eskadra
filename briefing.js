@@ -345,3 +345,15 @@ BRIEFS[STAGE_STUD]={map:'east',at:[21.43,51.62],foe:[[[20.9,51.8],[21.35,51.65]]
 GOALS[STAGE_STUD]=['BROŃ STUDZIANEK','Stukasy nurkują na T-34 — zestrzel je przed zrzutem','Pantery idą od lasu: bomby (B), każda potrzebuje dwóch','Chroń załogę „Wiarusa”'];
 SITS[STAGE_STUD]=['Sierpień 1944, przyczółek warecko-magnuszewski. Upał, piach i dym.','Polskie T-34 bronią wsi Studzianki, nad nimi krąży Jak-1.'];
 BRIEF_VOICES[STAGE_STUD]=VO+'e42-studzianki.mp3';
+// Goals and titles are written in capitals; the side panels show them in sentence case. Lowering the
+// whole line also lowered names ("stacji słotwina"), so names, abbreviations and Roman numerals come back.
+const PROPER_WORDS=new Set(('górę cmentarną sanem brodami lwowa wkrą komarowem grodnem frankfurcie kraków krakowa warszawę warszawy warszawa radomskiem bzurze bzura '+
+  'słotwina słotwiny brzesko londyn londynem londynu blenheimy maczugi mierieję mieriei studzianek studzianki anglię dieppe skalskiego normandia falaise drezno '+
+  'stalingrad kursk lenino gorlice brody lwów komarów niemnem przemyśl ławica radomsko kresy wisłą wisłę prochorowka trigubowa trigubowej wiarusa wiarus').split(' '));
+function plSentence(s,everyWord){
+  const lower=String(s||'').toLocaleLowerCase('pl');
+  return lower.replace(/[^\s]+/g,(w,at)=>{const bare=w.replace(/[.,:;!?„”"()]/g,'');
+    if(/^(?:x{0,3}(?:ix|iv|v?i{0,3})|sb|v-1|v-2|he|ju|bf|kg|km|pzl|raf|plm|ii|iii)$/i.test(bare)&&bare.length>0&&!/^(?:i|v)$/i.test(bare)&&bare!=='w'&&bare!=='z')return w.toLocaleUpperCase('pl');
+    if(/^u-boot/.test(bare))return 'U-Boot'+w.slice(6);
+    const cap=PROPER_WORDS.has(bare)||at===0||everyWord&&bare.length>3||everyWord&&at===0;return cap?w.charAt(0).toLocaleUpperCase('pl')+w.slice(1):w});
+}

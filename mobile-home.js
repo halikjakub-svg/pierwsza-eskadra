@@ -103,7 +103,7 @@ if(typeof document!=='undefined'&&document.body&&document.body.appendChild&&type
       const over=state==='gameover'?`<div class="over cond">${typeof practiceResult!=='undefined'&&practiceResult?'TRENING · WYNIK ':'KONIEC LOTU · WYNIK '}${String(score).padStart(7,'0')}</div>`:'';
       const segs=Array.from({length:n},(_,j)=>`<i class="${j<done?'d':''}"></i>`).join('');
       const body=open?`<div class="lbl cond">NASTĘPNA MISJA · ${esc(info.roman||'')}</div><div class="next cond">${esc(info.title||'')}</div><div class="date">${esc(info.date||'')}</div>
-        <div class="chips cond"><div><span>${ICON.shield}</span>${esc(goalOf(s).toLowerCase().replace(/^./,m=>m.toUpperCase())||'Misja')}</div><div><span>${ICON.plane}</span>${esc(planeName(s))}</div><div><span>${ICON.clock}</span>${minutesText(missionMinutes(s))}</div></div>
+        <div class="chips cond"><div><span>${ICON.shield}</span>${esc(plSentence(goalOf(s))||'Misja')}</div><div><span>${ICON.plane}</span>${esc(planeName(s))}</div><div><span>${ICON.clock}</span>${minutesText(missionMinutes(s))}</div></div>
         <button class="go cond" data-act="go"><span>${ICON.play}</span>${goLabel(i)}</button>`
         :`<div class="lbl cond">KAMPANIA ZAMKNIĘTA</div><div class="next cond" style="font-size:20px">${esc(c.key)}</div><button class="go cond off" data-tab="camps"><span>${ICON.lock}</span>ZMIEŃ KAMPANIĘ</button>`;
       page=`<div class="hero" style="background-image:url(${HERO[c.id]||c.bg})"><div class="title"><b>PIERWSZA<br>ESKADRA</b><div class="wings"><i></i><i></i></div></div><button class="gear" data-act="settings" aria-label="Ustawienia">${ICON.gear}</button></div>
