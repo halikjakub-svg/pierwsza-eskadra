@@ -1,7 +1,7 @@
 // Assertions for check-londyn.cjs; runs inside the game sandbox. The West 1940-1945, stage I: the Battle of Britain.
 const calm=()=>{invul=999};
 // The third campaign: closed until "Wojna Obronna" is finished, then open with London as its first stage.
-assert.equal(CAMPAIGNS.length,3);const WEST=CAMPAIGNS[2];assert.equal(WEST.id,'1940');assert.deepEqual(WEST.stages,[STAGE_303A,STAGE_303B,STAGE_LONDYN,STAGE_DIEPPE,STAGE_TUNIS,STAGE_NORM,STAGE_V1,STAGE_FAL,STAGE_WAW44]);
+assert.equal(CAMPAIGNS.length,3);const WEST=CAMPAIGNS[2];assert.equal(WEST.id,'1940');assert.deepEqual(WEST.stages,[STAGE_303A,STAGE_303B,STAGE_LONDYN,STAGE_DIEPPE,STAGE_TUNIS,STAGE_NORM,STAGE_V1,STAGE_FAL,STAGE_WAW44,STAGE_DRESDEN]);
 state='title';assert.equal(WEST.open(),false);assert.equal(pickCampaign(2),false,'closed at first');draw();
 markDone(1);assert.equal(WEST.open(),true);assert.ok(pickCampaign(2));draw();credits=1;start();
 assert.equal(stage,STAGE_303A,'the campaign opens with 303');startStage(STAGE_LONDYN);briefing=null;assert.equal(currentBattle.id,'londyn-1940');assert.equal(STAGE_INFO[stage].roman,'III');assert.equal(battles.length,7);draw();

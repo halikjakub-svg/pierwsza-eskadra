@@ -175,6 +175,7 @@ function spawnSalvo(){boss={x:-500,y:0,hp:100,max:100,fire:1,aircraft:false,kind
 function spawnZone(final){zones.push({x:rand(110,490),y:-60,hit:false,final:!!final,age:0});}
 function dropContainer(x,y){containers.push({x,y,age:0,life:1.5,sway:rand(0,6)});sound(240,.1,'triangle',.03)}
 function zonesTick(dt){
+  nightSkyTick(dt);
   const dy=scroll44(dt)||40*dt;
   for(const z of zones){z.y+=dy;z.age+=dt}
   for(const c of containers){c.age+=dt;c.y+=dy;
@@ -184,6 +185,13 @@ function zonesTick(dt){
   containers=containers.filter(c=>c.age<c.life+1.2&&c.y<860);
   for(const z of zones)if(z.y>820&&!z.hit&&!z.missed){z.missed=true}
   zones=zones.filter(z=>z.y<880);
+  if(!boss&&!finale&&t<currentBattle.bossEntrySeconds-3){zoneClock-=dt;if(zoneClock<=0){zoneClock=rand(3.4,4.6);spawnZone()}
+    nfClock-=dt;if(nfClock<=0){nfClock=rand(11,15);spawnNightFighter()}}
+}
+// The night sky over a bomber (Warsaw 1944, Dresden 1945): searchlights, the flak they bring, and
+// the tail gunner's own fire at a night fighter closing from behind.
+function nightSkyTick(dt){
+  const dy=scroll44(dt)||40*dt;
   // searchlights: beams from the ground sweeping the sky; held in one, the flak finds you
   for(const b of beams){b.y+=dy*.5;b.a=b.base+Math.sin(t*b.speed+b.phase)*b.swing}
   if(beams.length<3&&Math.random()<dt*.5)beams.push({x:rand(40,560),y:820,base:-Math.PI/2+rand(-.35,.35),swing:rand(.35,.6),speed:rand(.5,.9),phase:rand(0,6),len:760});
@@ -193,8 +201,6 @@ function zonesTick(dt){
   if(caught>.7&&Math.random()<dt*2.4)flak44.push({x:player.x+rand(-50,50)+(keys.d?30:keys.a?-30:0),y:player.y+rand(-60,30),age:0,life:.75});
   for(const f of flak44){f.age+=dt;if(f.age>=f.life&&!f.done){f.done=true;burst(f.x,f.y,10);if(Math.hypot(f.x-player.x,f.y-player.y)<30)hurt()}}
   flak44=flak44.filter(f=>f.age<f.life+.5);
-  if(!boss&&!finale&&t<currentBattle.bossEntrySeconds-3){zoneClock-=dt;if(zoneClock<=0){zoneClock=rand(3.4,4.6);spawnZone()}
-    nfClock-=dt;if(nfClock<=0){nfClock=rand(11,15);spawnNightFighter()}}
   // the tail gunner fires by himself at a night fighter closing from behind
   tailClock-=dt;const nf=foes.find(e=>e.role==='nf44'&&e.hp>0&&e.y>player.y&&e.y-player.y<240&&Math.abs(e.x-player.x)<120);
   if(nf&&tailClock<=0){tailClock=.35;tracers44.push({x:player.x,y:player.y+50,tx:nf.x+rand(-10,10),ty:nf.y+rand(-10,10),life:.12});if(Math.random()<.32){nf.hp--;nf.flash=.1;if(nf.hp<=0){burst(nf.x,nf.y);downFoe(nf);score+=100}}sound(900,.02,'square',.01)}
@@ -330,12 +336,7 @@ background=function(){
       else{ctx.fillStyle='rgba(235,235,225,.5)';ctx.beginPath();ctx.ellipse(c.x+8,c.y,9,4,.4,0,7);ctx.fill();ctx.fillStyle='#3a3a30';ctx.fillRect(c.x-3,c.y-2,6,9)}}
   }
 };
-const w44Draw=draw;
-draw=function(){
-  w44Draw();
-  if(!is44()||state!=='play'||(typeof briefing!=='undefined'&&briefing)||(typeof intro!=='undefined'&&intro))return;
-  ctx.save();
-  if(stage===STAGE_WAW44){
+function drawNightSky(){
     // the night over everything, the searchlight beams cutting through it, and the flak bursts
     ctx.globalCompositeOperation='source-over';
     for(const b of beams){const g=ctx.createLinearGradient?ctx.createLinearGradient(b.x,b.y,b.x+Math.cos(b.a)*b.len,b.y+Math.sin(b.a)*b.len):null;if(g){g.addColorStop(0,'rgba(230,240,255,.32)');g.addColorStop(1,'rgba(230,240,255,0)');ctx.fillStyle=g}else ctx.fillStyle='rgba(230,240,255,.2)';
@@ -343,7 +344,13 @@ draw=function(){
     if(caught>.2){ctx.strokeStyle=`rgba(255,250,220,${clamp(caught,0,1)*.8})`;ctx.lineWidth=2;ctx.beginPath();ctx.arc(player.x,player.y,60,0,7);ctx.stroke();ctx.fillStyle='#ffe09a';ctx.font='bold 12px Georgia';ctx.textAlign='center';ctx.fillText('W REFLEKTORZE — ZMIEŃ KURS!',player.x,player.y-78)}
     for(const f of flak44){if(f.age<f.life){ctx.fillStyle='rgba(255,200,120,.25)';ctx.beginPath();ctx.arc(f.x,f.y,30*(f.age/f.life),0,7);ctx.fill()}else{const s=(f.age-f.life)/.5;ctx.fillStyle=`rgba(20,18,16,${.8*(1-s)})`;ctx.beginPath();ctx.arc(f.x,f.y,14+s*12,0,7);ctx.fill();if(s<.3){ctx.fillStyle='rgba(255,170,60,.9)';ctx.beginPath();ctx.arc(f.x,f.y,8,0,7);ctx.fill()}}}
     for(const tr of tracers44){ctx.strokeStyle='rgba(255,220,140,.9)';ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(tr.x,tr.y);ctx.lineTo(tr.tx,tr.ty);ctx.stroke()}
-  }
+}
+const w44Draw=draw;
+draw=function(){
+  w44Draw();
+  if(!is44()||state!=='play'||(typeof briefing!=='undefined'&&briefing)||(typeof intro!=='undefined'&&intro))return;
+  ctx.save();
+  if(stage===STAGE_WAW44)drawNightSky();
   ctx.textAlign='right';ctx.font='10px monospace';
   const hud=stage===STAGE_NORM?['PRZEJECHAŁO: '+reached,reached>6]:stage===STAGE_V1?['LONDYN TRAFIONY: '+v1s.london,v1s.london>3]:stage===STAGE_FAL?['MACZUGA: '+Math.max(0,hill44?hill44.hp:0)+' / '+HILL.hp,hill44&&hill44.hp<4]:['ZRZUTY: '+delivered+' · STRACONE: '+lost44,lost44>delivered];
   ctx.fillStyle=hud[1]?'#f0a27d':'#a7e0b0';ctx.fillText(hud[0],584,boss?152:138);

@@ -123,3 +123,18 @@ INTRO_SCENE[STAGE_WAW44]=function(a){
   const d=ease(a/.95);introPlane('halifax',W*.5,H+200-d*(H*.75),0,1.4,60);
   if(a>.6){const k=(a-.6)/.4;ctx.fillStyle='rgba(235,235,225,.9)';ctx.beginPath();ctx.arc(W*.5-30,H*.55+k*80,10*(1-k*.3),Math.PI,0);ctx.fill()}
 };
+// X: night over Saxony, a Lancaster in the stream, flares falling ahead
+INTRO_ART[STAGE_DRESDEN]=introImg('assets/drezno-1945-v1.jpg');INTRO_ART[STAGE_LEGEND]=introImg('assets/antarktyda-legenda-v1.jpg');
+INTRO_TEXT[STAGE_DRESDEN]=['DREZNO','300 DYWIZJON · 13/14 LUTEGO 1945'];INTRO_TEXT[STAGE_LEGEND]=['LEGENDA','ANTARKTYDA · MISJA BONUSOWA'];
+INTRO_SCENE[STAGE_DRESDEN]=function(a){
+  introGround(INTRO_ART[STAGE_DRESDEN],.55-a*.35,1.1);
+  for(let i=0;i<6;i++){const s=(a*1.3+i*.17)%1,x=150+i*55,y=H*.2+s*H*.3;ctx.fillStyle=i%2?'rgba(125,255,138,.8)':'rgba(255,106,90,.8)';ctx.beginPath();ctx.arc(x,y,3,0,7);ctx.fill();ctx.fillStyle=i%2?'rgba(125,255,138,.12)':'rgba(255,106,90,.12)';ctx.beginPath();ctx.arc(x,y,14,0,7);ctx.fill()}
+  for(let k=0;k<3;k++){const d=ease((a-k*.1)/.9);introPlane('lancaster',W*(.3+k*.22),H+180+k*60-d*(H*.7),0,1.2-k*.2,60)}
+};
+// the legend: lights over the ice, a conning tower among the floes
+INTRO_SCENE[STAGE_LEGEND]=function(a){
+  introGround(INTRO_ART[STAGE_LEGEND],.6-a*.4,1.1);
+  if(a>.25){const k=Math.min(1,(a-.25)/.4),b=bakedFor('uboot');if(b)drawBaked(b,W*.62,H*.42,.2,{scale:1,shadow:false,alpha:k})}
+  for(let i=0;i<3;i++){const x=W*(.3+i*.2)+Math.sin(a*6+i)*30,y=H*(.3+i*.08)+Math.cos(a*5+i)*20;ctx.fillStyle=i%2?'rgba(159,230,255,.85)':'rgba(255,179,92,.85)';ctx.beginPath();ctx.arc(x,y,7,0,7);ctx.fill();ctx.fillStyle='rgba(255,255,255,.12)';ctx.beginPath();ctx.arc(x,y,24,0,7);ctx.fill()}
+  const d=ease(a/.95);introPlane('player',W*.4,H+160-d*(H*.6),0,1.8,70);
+};

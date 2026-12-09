@@ -1,0 +1,13 @@
+{
+  "stage": "Drezno 13/14 II 1945 (20.984375), Legenda — misja bonusowa (20.9921875)",
+  "generator": "Higgsfield generate_image (gpt_image_2_6) + image_background_remover",
+  "assets": [
+    {"file": "assets/drezno-1945-v1.jpg", "job": "b8d345f1-0726-4530-9bde-1a72e4364099", "kind": "terrain", "note": "nocny krajobraz w układzie wymyślonym"},
+    {"file": "assets/antarktyda-legenda-v1.jpg", "job": "cd321ffe-e85a-4c06-bb57-a8f72d882eee", "kind": "terrain", "note": "wybrzeże wymyślone"},
+    {"file": "assets/lancaster-topdown-v1.png", "job": "abbbfd59-1e32-4715-b0d3-d5baf484b5ca", "cutout": "972a19dd-f484-420f-8f39-28918415ed06", "kind": "sprite"},
+    {"file": "assets/uboot-topdown-v1.png", "job": "4a922dbd-bbab-4810-bb12-c229622832d1", "cutout": "fd577eca-4556-4b2e-b676-801039ffaead", "kind": "sprite"}
+  ],
+  "drawn_in_code": ["znaczniki Pathfinderów", "foo fighters", "kilwater"],
+  "audio": [{"file": "assets/audio/voice/w45-drezno.mp3"},{"file": "assets/audio/voice/w45-legenda.mp3"}],
+  "audio_generator": "ElevenLabs TTS (George)"
+}

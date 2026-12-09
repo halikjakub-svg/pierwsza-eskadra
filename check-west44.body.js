@@ -2,7 +2,7 @@
 const calm=()=>{invul=999;hp=5};
 const go=n=>{finale=null;boss=null;credits=1;start();startStage(n);briefing=null;intro=null;calm();foes=[];shots=[]};
 assert.deepEqual([STAGE_NORM,STAGE_V1,STAGE_FAL,STAGE_WAW44].map(nextStageId),[STAGE_V1,STAGE_FAL,STAGE_WAW44,nextStageId(STAGE_WAW44)]);
-assert.equal(nextStageId(STAGE_TUNIS),STAGE_NORM);assert.equal(CAMPAIGNS.find(c=>c.id==='1940').last,STAGE_WAW44);
+assert.equal(nextStageId(STAGE_TUNIS),STAGE_NORM);assert.equal(CAMPAIGNS.find(c=>c.id==='1940').last,STAGE_DRESDEN);
 for(const s of [STAGE_NORM,STAGE_V1,STAGE_FAL,STAGE_WAW44])assert.ok(BRIEFS[s]&&GOALS[s]&&SITS[s]&&BRIEF_VOICES[s]&&STAGE_INFO[s]&&THEATRES[BRIEFS[s].map]&&MISSION_AT[s],'briefing for '+s);
 // --- Normandia
 go(STAGE_NORM);assert.equal(currentBattle.player,'mustang-iii');

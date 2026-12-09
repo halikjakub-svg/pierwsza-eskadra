@@ -14,12 +14,12 @@ let mapPick=0,mapAge=0,mapLaunching=false,coinOnly=false;
 const MAP_RECT={x:30,y:112,w:540,h:404};
 // Where each mission sits; the San mission is drawn up the river from Przemyśl so the two do not overlap.
 const MISSION_AT={2:[22.55,50.32]};
-Object.assign(MISSION_AT,{[STAGE_303A]:[-0.08,51.8],[STAGE_303B]:[0.19,51.27],[STAGE_LONDYN]:[-0.12,51.5],[STAGE_DIEPPE]:[1.08,49.93],[STAGE_TUNIS]:[7.2,48.9],[STAGE_NORM]:[-0.6,49.2],[STAGE_V1]:[0.55,51.2],[STAGE_FAL]:[0.05,48.75],[STAGE_WAW44]:[9.0,52.4]}); // 303: Hertfordshire, Kent, London
+Object.assign(MISSION_AT,{[STAGE_303A]:[-0.08,51.8],[STAGE_303B]:[0.19,51.27],[STAGE_LONDYN]:[-0.12,51.5],[STAGE_DIEPPE]:[1.08,49.93],[STAGE_TUNIS]:[7.2,48.9],[STAGE_NORM]:[-0.6,49.2],[STAGE_V1]:[0.55,51.2],[STAGE_FAL]:[0.05,48.75],[STAGE_WAW44]:[9.0,52.4],[STAGE_DRESDEN]:[9.0,50.9],[STAGE_LEGEND]:[8.6,47.95]}); // 303: Hertfordshire, Kent, London
 const missionAt=s=>MISSION_AT[s]||(BRIEFS[s]&&BRIEFS[s].at)||[20,52];
 // Label beside each mark: [dx, dy, align]; right of the mark unless it would crowd a neighbour.
 const MISSION_LABEL={1:[-20,4,'right'],[STAGE_PRZEMYSL]:[-8,34,'right'],2:[-20,-6,'right'],[STAGE_LAWICA]:[20,4,'left'],3:[0,-26,'center'],[STAGE_LWOW]:[-22,34,'left'],
   [STAGE_WKRA]:[20,4,'left'],[STAGE_KOMAROW]:[-16,-14,'right'],[STAGE_NIEMEN]:[20,4,'left'],
-  [STAGE_KRAKOW]:[-20,4,'right'],[STAGE_BRZESKO]:[20,4,'left'],[STAGE_KRESY]:[-20,4,'right'],[STAGE_LONDYN]:[-20,4,'right'],[STAGE_303A]:[20,-6,'left'],[STAGE_303B]:[20,10,'left'],[STAGE_DIEPPE]:[20,6,'left'],[STAGE_TUNIS]:[-20,-10,'right'],[STAGE_NORM]:[-20,4,'right'],[STAGE_V1]:[20,10,'left'],[STAGE_FAL]:[20,8,'left'],[STAGE_WAW44]:[-20,4,'right'],[STAGE_WARSZAWA]:[20,4,'left'],[STAGE_RADOMSKO]:[20,4,'left'],[STAGE_BZURA]:[-20,4,'right']};
+  [STAGE_KRAKOW]:[-20,4,'right'],[STAGE_BRZESKO]:[20,4,'left'],[STAGE_KRESY]:[-20,4,'right'],[STAGE_LONDYN]:[-20,4,'right'],[STAGE_303A]:[20,-6,'left'],[STAGE_303B]:[20,10,'left'],[STAGE_DIEPPE]:[20,6,'left'],[STAGE_TUNIS]:[-20,-10,'right'],[STAGE_NORM]:[-20,4,'right'],[STAGE_V1]:[20,10,'left'],[STAGE_FAL]:[20,8,'left'],[STAGE_WAW44]:[-20,4,'right'],[STAGE_DRESDEN]:[-20,4,'right'],[STAGE_LEGEND]:[-20,-8,'right'],[STAGE_WARSZAWA]:[20,4,'left'],[STAGE_RADOMSKO]:[20,4,'left'],[STAGE_BZURA]:[-20,4,'right']};
 // Rivers, hand-simplified: enough to tell the Vistula from the San.
 const MAP_RIVERS=[
   [[18.95,49.65],[19.4,50.0],[19.94,50.05],[20.6,50.25],[21.4,50.5],[21.8,50.75],[21.85,51.3],[21.6,51.75],[21.2,52.05],[21.0,52.25],[20.6,52.4],[20.1,52.45],[19.5,52.6],[19.0,52.95],[18.6,53.05],[18.5,53.35],[18.8,53.75],[18.9,54.35]],
