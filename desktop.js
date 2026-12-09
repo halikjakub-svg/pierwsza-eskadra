@@ -138,6 +138,7 @@ body.dfly #lpanel{grid-column:1;justify-self:end;align-items:center;text-align:c
 #rpanel .card .h{display:flex;align-items:center;gap:8px;font-size:17px;font-weight:700;letter-spacing:.05em}#rpanel .card .h span{width:26px;height:26px;color:#e1bd6d}
 #rpanel .card b{font-size:40px;color:#f1e3bd;line-height:1}#rpanel .card.empty b{color:#6d776c}
 #rpanel .ring{width:64px;height:64px;position:relative;display:grid;place-items:center}#rpanel .ring svg{position:absolute;inset:0}#rpanel .ring b{font-size:30px}
+#rpanel .fact{border:1px solid #b69a5a55;border-radius:8px;background:linear-gradient(#142219,#101d17);padding:14px 16px}#rpanel .fact .fh{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:700;letter-spacing:.12em;color:#e1bd6d}#rpanel .fact .fh span{width:22px;height:22px}#rpanel .fact .fh i{margin-left:auto;display:flex;gap:5px}#rpanel .fact .fh i b{width:7px;height:7px;border-radius:50%;background:#3b4a3e}#rpanel .fact .fh i b.on{background:#e1bd6d}#rpanel .fact p{margin:10px 0 0;font-size:16px;line-height:1.4;color:#e8dfc7;letter-spacing:.01em}
 #rpanel .card small{font-size:12px;color:#a9b5a0;letter-spacing:.05em}
 #dask{position:fixed;inset:0;z-index:45;display:none;place-items:center;background:#000a}#dask.on{display:grid}
 #dask div{background:#13211a;border:1px solid #b69a5a;border-radius:10px;padding:22px 26px;text-align:center;width:360px}#dask b{display:block;font-size:24px;color:#f1e3bd;margin-bottom:6px}#dask p{color:#a9b5a0;margin:0 0 16px}
@@ -217,6 +218,10 @@ body.dfly #lpanel{grid-column:1;justify-self:end;align-items:center;text-align:c
     tick.set='';deskSign='';tick()});
   // ---------- the flight's side panels
   function ring(part){const r=28,c=2*Math.PI*r;return `<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="${r}" fill="none" stroke="#2c3a30" stroke-width="5"/><circle cx="32" cy="32" r="${r}" fill="none" stroke="#e1bd6d" stroke-width="5" stroke-linecap="round" stroke-dasharray="${(c*part).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 32 32)"/></svg>`}
+  // the free space under the right panel: one fact about the mission at a time, changing every 12 s
+  const FACT_SECS=12,BULB='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/></svg>';
+  const factCard=()=>{const f=typeof FACTS!=='undefined'&&FACTS[stage];if(!f||!f.length)return '';const n=Math.floor(Math.max(0,t)/FACT_SECS)%f.length;
+    return `<div class="fact"><div class="fh"><span>${BULB}</span>CIEKAWOSTKA<i>${f.map((_,j)=>`<b class="${j===n?'on':''}"></b>`).join('')}</i></div><p>${esc(f[n])}</p></div>`};
   let ctlOpen=false,deskPeek=null;
   const viewPick=()=>deskPeek!==null&&CAMPAIGNS[deskPeek]&&!CAMPAIGNS[deskPeek].open()?deskPeek:campaignPick;
   const lifeIcon=()=>{try{const s=spriteSources.player()[0];if(s&&s.image&&s.image.src)return `<img src="${s.image.src}" alt="">`}catch{}return D_ICON.life};
@@ -253,7 +258,7 @@ body.dfly #lpanel{grid-column:1;justify-self:end;align-items:center;text-align:c
       ${rk?'<div class="k"><span><kbd>R</kbd></span><em>— Rakiety</em></div>':''}<div class="k"><span><kbd>ESC</kbd> <kbd>P</kbd></span><em>— Pauza</em></div></div>
       <div class="cards"><div class="card ${ammo>0?'':'empty'}"><div class="h"><span>${D_ICON.bomb}</span>BOMBY</div><b>${ammo}</b></div>
       <div class="card ${loops>0||evadeOn?'':'empty'}"><div class="h"><span>${D_ICON.loop}</span>UNIK</div><div class="ring">${ring(evadeOn?clamp(evade/LOOP_TIME,0,1):loops>0?1:0)}<b>${loops}</b></div><small>${evadeOn?'W PĘTLI':loops>0?'GOTOWY':'BRAK'}</small></div>
-      ${rk?`<div class="card ${rockets>0?'':'empty'}"><div class="h"><span>${D_ICON.rocket}</span>RAKIETY</div><b>${rockets}</b></div>`:''}</div>`;
+      ${rk?`<div class="card ${rockets>0?'':'empty'}"><div class="h"><span>${D_ICON.rocket}</span>RAKIETY</div><b>${rockets}</b></div>`:''}</div>${factCard()}`;
   }
 
   function tick(){
