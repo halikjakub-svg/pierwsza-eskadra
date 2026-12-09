@@ -68,16 +68,21 @@ function spawnLevel(){if(raidOn())boss.sent++;
   foes.push({role:'level',x:dir>0?-70:670,base:0,y,row:y,hp:BRZ_HE_HP,age:0,fire:Infinity,group:id,speed:0,dir,phase:'warn',clock:BRZ_WARN,gun:1,dropped:false,move:levelMove});
   noiseVoice({duration:BRZ_WARN,volume:.04,frequency:300,kind:'lowpass',pan:-dir*.8,rate:.9});
 }
+// The release point is always well inside the view, below the top bar, so the Stuka can be seen
+// and shot before it lets go: for the front carriages it comes lower, closer over its target.
+const BRZ_RELEASE_MIN=210,diveRelease=e=>Math.min(e.ty-40,Math.max(e.ty-170,BRZ_RELEASE_MIN));
 function diveMove(e,dt){
-  if(e.phase==='dive'){const d=Math.hypot(e.tx-e.x,e.ty-e.y)||1;e.v=Math.min(225,e.v+80*dt);e.x+=(e.tx-e.x)/d*e.v*dt;e.y+=(e.ty-e.y)/d*e.v*dt;
-    if(e.y>=e.ty-170){e.phase='out';e.side=e.x<BRZ_TRACK?-1:1;brzBombs.push({x:e.tx,y:e.ty,clock:1});bombWhistle(e.tx,1,.045)}}
+  if(e.phase==='dive'){const d=Math.hypot(e.tx-e.x,e.ty-e.y)||1;e.v=Math.min(e.flank?150:225,e.v+80*dt);e.x+=(e.tx-e.x)/d*e.v*dt;e.y+=(e.ty-e.y)/d*e.v*dt;
+    if(e.flank?d<70:e.y>=diveRelease(e)){e.phase='out';e.side=e.x<BRZ_TRACK?-1:1;brzBombs.push({x:e.tx,y:e.ty,clock:1});bombWhistle(e.tx,1,.045)}}
   else{e.x+=e.side*230*dt;e.y-=70*dt;if(e.x<-60||e.x>660){e.hp=0;e.y=-999;raidResolved()}
     e.gun-=dt;if(e.gun<=0&&e.rounds>0&&e.x>30&&e.x<570){e.gun=.14;e.rounds--;const a=Math.atan2(player.y-e.y,player.x-e.x)+rand(-.08,.08);shots.push({x:e.x,y:e.y,vx:Math.cos(a)*175,vy:Math.sin(a)*175})}}
   e.base=e.x;
 }
 function spawnDive(){if(raidOn())boss.sent++;
-  const id='brzju'+(++brzSent),x=rand(70,530),k=Math.floor(rand(0,BRZ_CARS));groups[id]={remaining:1,missed:true};planesSent++;
-  foes.push({role:'diver',x,base:x,y:-60,hp:BRZ_STUKA_HP,age:0,fire:Infinity,group:id,speed:0,phase:'dive',v:115,tx:BRZ_TRACK+rand(-6,6),ty:carY(k)+rand(-10,10),side:1,gun:.25,rounds:3,move:diveMove});
+  const id='brzju'+(++brzSent),k=Math.floor(rand(0,BRZ_CARS)),ty0=carY(k),
+    // over the front carriages a dive from straight above would happen behind the top bar: those come in from the side
+    side=ty0-170<BRZ_RELEASE_MIN,x=side?(Math.random()<.5?-50:650):rand(70,530),y0=side?Math.max(110,ty0-230):-60;groups[id]={remaining:1,missed:true};planesSent++;
+  foes.push({role:'diver',x,base:x,y:y0,hp:BRZ_STUKA_HP,age:0,fire:Infinity,group:id,speed:0,phase:'dive',v:115,tx:BRZ_TRACK+rand(-6,6),ty:ty0+rand(-10,10),side:1,flank:side,gun:.25,rounds:3,move:diveMove});
   if(typeof stukaSiren==='function')stukaSiren(x);
 }
 function spawnRaid(){
@@ -130,7 +135,10 @@ function drawBrzMarks(){
     if(e.role==='level'&&e.hp>0&&!e.dropped){const warn=e.phase==='warn';ctx.save();ctx.strokeStyle='#ff5a3c';ctx.fillStyle='#ff5a3c';ctx.globalAlpha=warn?.3+.5*Math.abs(Math.sin(t*12)):.3;ctx.lineWidth=1.2;ctx.setLineDash?.([8,8]);
       ctx.beginPath();ctx.moveTo(0,e.y);ctx.lineTo(600,e.y);ctx.stroke();ctx.setLineDash?.([]);
       if(warn){const x=e.dir>0?6:594;ctx.beginPath();ctx.moveTo(x,e.y-10);ctx.lineTo(x,e.y+10);ctx.lineTo(x+e.dir*14,e.y);ctx.closePath();ctx.fill()}ctx.restore()}
-    if(e.role==='diver'&&e.hp>0&&e.phase==='dive'){ctx.save();ctx.strokeStyle='#ff5a3c';ctx.globalAlpha=.45;ctx.lineWidth=1.2;ctx.setLineDash?.([7,7]);ctx.beginPath();ctx.moveTo(e.x,e.y+22);ctx.lineTo(e.tx,e.ty);ctx.stroke();ctx.setLineDash?.([]);ctx.restore()}}
+    if(e.role==='diver'&&e.hp>0&&e.phase==='dive'){ctx.save();ctx.strokeStyle='#ff5a3c';ctx.globalAlpha=.45;ctx.lineWidth=1.2;ctx.setLineDash?.([7,7]);ctx.beginPath();ctx.moveTo(e.x,e.y+22);ctx.lineTo(e.tx,e.ty);ctx.stroke();ctx.setLineDash?.([]);
+      // the carriage it is diving on: a pulsing ring from the moment the dive begins, even before the Stuka is in sight
+      ctx.globalAlpha=.45+.4*Math.abs(Math.sin(t*9));ctx.lineWidth=2;ctx.beginPath();ctx.arc(e.tx,e.ty,30,0,7);ctx.stroke();
+      if(e.y<90){ctx.fillStyle='#ff5a3c';ctx.beginPath();ctx.moveTo(e.x,96);ctx.lineTo(e.x-9,110);ctx.lineTo(e.x+9,110);ctx.closePath();ctx.fill()}ctx.restore()}}
   for(const bm of brzBombs){ctx.strokeStyle='#ff5a3c';ctx.globalAlpha=.9;ctx.lineWidth=2;ctx.beginPath();ctx.arc(bm.x,bm.y,40*(.45+.55*clamp(1-bm.clock,0,1)),0,7);ctx.stroke();ctx.globalAlpha=1;ellipseDetail(bm.x,bm.y-bm.clock*150,2+2*bm.clock,4+4*bm.clock,'#1b1d17')}
 }
 const brzBoss=spawnBoss,brzTick=tickBoss,brzBattery=drawBattery;

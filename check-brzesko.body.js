@@ -24,3 +24,9 @@ for(let i=0;i<10*60&&stage===STAGE_BRZESKO;i++){update(1/60);arcadeTick(1/60);if
 startStage(STAGE_BRZESKO);for(let i=0;i<46*60;i++){calm();update(1/60)}{const rb=boss;rb.clock=99;spawnLevel();foes[foes.length-1].hp=0;calm();update(1/60);assert.equal(rb.done,1,'a vanished raider counts');}
 // The real run spawns the whole raid by itself.
 startStage(STAGE_BRZESKO);for(let i=0;i<46*60;i++){calm();update(1/60)}const r=boss;for(let i=0;i<90*60&&boss;i++){calm();update(1/60)}assert.equal(boss,null,'the raid ends, also when every plane gets through');assert.ok(r.sent===BRZ_RAID);
+// every Stuka lets go inside the view, below the top bar, whichever carriage it dives on
+for(let k=0;k<BRZ_CARS;k++){const e={tx:BRZ_TRACK,ty:carY(k)};const r=diveRelease(e);assert.ok(r>=140&&r<e.ty,'release over carriage '+k+' at '+r)}
+// a Stuka on the front carriage comes in from the side and is on screen a good while before it lets go
+{foes=[];let e;for(let n=0;n<40;n++){foes=[];spawnDive();e=foes[0];if(e.ty<carY(1))break}
+ let seen=0;for(let i=0;i<600&&e.phase==='dive';i++){e.move(e,1/60);if(e.y>95&&e.x>0&&e.x<600)seen+=1/60}
+ assert.ok(seen>1.2,'front-carriage Stuka in view '+seen.toFixed(2)+' s')}
