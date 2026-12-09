@@ -4,7 +4,7 @@ const kill=()=>{const f={x:300,y:200,hp:0,group:'gm',d:0};groups.gm={remaining:1
 credits=1;start();startStage(STAGE_DIEPPE);briefing=null;intro=null;invul=999;
 for(let i=0;i<4;i++)kill();assert.equal(medalCount('kw'),0);kill();assert.equal(medalCount('kw'),1,'five in a stage');kill();assert.equal(medalCount('kw'),1,'once per stage');
 // the plate shows and goes
-update(1/60);assert.ok(medalShow&&medalShow.id==='kw');draw();for(let i=0;i<6*60;i++)update(1/60);assert.equal(medalShow,null);
+update(1/60);assert.ok(medalShow&&medalShow.id==='kw');draw();for(let i=0;i<4*60;i++)update(1/60);assert.equal(medalShow,null);
 // tally with no hit and all ships whole: DFC and Krzyż Zasługi
 finale={phase:'tally',age:0,rows:[]};update(1/60);assert.equal(medalCount('dfc'),1);assert.equal(medalCount('kz'),1);
 update(1/60);assert.equal(medalCount('dfc'),1,'once per stage');finale=null;

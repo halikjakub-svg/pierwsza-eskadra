@@ -76,19 +76,20 @@ update=function(dt){
   if(typeof finale!=='undefined'&&finale&&finale.phase==='tally'&&state==='play')medalsAtTally();
   if(runClean&&runClean.clean&&!inPractice()&&state==='scoreentry'&&typeof flightBossCleared!=='undefined'&&flightBossCleared&&CAMPAIGNS[runClean.c]&&runClean.first===CAMPAIGNS[runClean.c].first&&stage===CAMPAIGNS[runClean.c].last){runClean=null;award('vm')}
   if(state==='gameover'||state==='title')runClean=state==='title'?runClean:null;
-  if(!medalShow&&medalQueue.length){medalShow=Object.assign(medalQueue.shift(),{t:4.6});if(typeof bugle==='function')bugle()}
+  if(!medalShow&&medalQueue.length){medalShow=Object.assign(medalQueue.shift(),{t:MEDAL_SHOW});if(typeof bugle==='function')bugle()}
   if(medalShow){medalShow.t-=dt;if(medalShow.t<=0)medalShow=null}
 };
-// the plate: the medal, its name, what it was for
+// the plate: small, in the top right corner under the HUD, slides in and out; the play stays clear
+const MEDAL_SHOW=2.8;
 const medalsDraw=draw;
 draw=function(){medalsDraw();
-  if(!medalShow)return;const m=medalById(medalShow.id),a=clamp(Math.min((4.6-medalShow.t)/.35,medalShow.t/.4),0,1);
-  ctx.save();ctx.globalAlpha=a;ctx.fillStyle='#0d1a14ee';ctx.fillRect(110,250,380,118);ctx.strokeStyle='#e1bd6d';ctx.lineWidth=1.5;ctx.strokeRect(110.5,250.5,379,117);
-  const im=medalImg(m.id);if(im&&im.complete&&im.naturalWidth)ctx.drawImage(im,124,258,88,102);
-  ctx.textAlign='left';ctx.fillStyle='#a7e0b0';ctx.font='11px monospace';ctx.fillText('ODZNACZENIE ZA WYBITNE ZASŁUGI',226,278);
-  ctx.fillStyle='#ffe09a';ctx.font='bold 17px Georgia';const name=m.name.split(' · ');ctx.fillText(name[0],226,302);if(name[1]){ctx.font='bold 13px Georgia';ctx.fillText(name[1],226,320)}
-  ctx.fillStyle='#d9d4c4';ctx.font='11px monospace';ctx.fillText(m.why.length>40?m.why.slice(0,40)+'…':m.why,226,name[1]?340:326);
-  if(m.max>1){ctx.fillStyle='#e1bd6d';ctx.fillText('×'+medalShow.n,226,name[1]?356:344)}
+  if(!medalShow)return;const m=medalById(medalShow.id),a=clamp(Math.min((MEDAL_SHOW-medalShow.t)/.25,medalShow.t/.3),0,1);
+  const w=196,h=54,x=W-8-w+(1-a)*(w+12),y=166;
+  ctx.save();ctx.globalAlpha=.25+a*.75;ctx.fillStyle='#0d1a14dd';ctx.fillRect(x,y,w,h);ctx.strokeStyle='#e1bd6d';ctx.lineWidth=1;ctx.strokeRect(x+.5,y+.5,w-1,h-1);
+  const im=medalImg(m.id);if(im&&im.complete&&im.naturalWidth)ctx.drawImage(im,x+5,y+4,40,46);
+  ctx.textAlign='left';ctx.fillStyle='#a7e0b0';ctx.font='9px monospace';ctx.fillText('MEDAL'+(m.max>1?' ×'+medalShow.n:''),x+52,y+15);
+  ctx.fillStyle='#ffe09a';ctx.font='bold 12px Georgia';const name=m.name.split(' · ')[0];ctx.fillText(name.length>22?name.slice(0,21)+'…':name,x+52,y+31);
+  ctx.fillStyle='#d9d4c4';ctx.font='9px monospace';ctx.fillText(m.why.length>28?m.why.slice(0,27)+'…':m.why,x+52,y+45);
   ctx.restore();
 };
 
