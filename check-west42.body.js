@@ -1,7 +1,7 @@
 // Assertions for check-west42.cjs; runs inside the game sandbox. Dieppe (IV) and Tunisia (V), west-1942.js.
 const calm=()=>{invul=999;hp=5};
 assert.equal(nextStageId(STAGE_LONDYN),STAGE_DIEPPE);assert.equal(nextStageId(STAGE_DIEPPE),STAGE_TUNIS);
-assert.equal(CAMPAIGNS.find(c=>c.id==='1940').last,STAGE_TUNIS);
+assert.equal(nextStageId(STAGE_TUNIS),STAGE_NORM);
 for(const s of [STAGE_DIEPPE,STAGE_TUNIS])assert.ok(BRIEFS[s]&&GOALS[s]&&SITS[s]&&BRIEF_VOICES[s]&&STAGE_INFO[s]&&currentBattle!==undefined,'briefing for '+s);
 assert.ok(THEATRES['1943']);
 for(const n of [STAGE_DIEPPE,STAGE_TUNIS]){

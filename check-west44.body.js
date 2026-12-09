@@ -1,0 +1,46 @@
+// Assertions for check-west44.cjs; runs inside the game sandbox. west-1944.js.
+const calm=()=>{invul=999;hp=5};
+const go=n=>{finale=null;boss=null;credits=1;start();startStage(n);briefing=null;intro=null;calm();foes=[];shots=[]};
+assert.deepEqual([STAGE_NORM,STAGE_V1,STAGE_FAL,STAGE_WAW44].map(nextStageId),[STAGE_V1,STAGE_FAL,STAGE_WAW44,nextStageId(STAGE_WAW44)]);
+assert.equal(nextStageId(STAGE_TUNIS),STAGE_NORM);assert.equal(CAMPAIGNS.find(c=>c.id==='1940').last,STAGE_WAW44);
+for(const s of [STAGE_NORM,STAGE_V1,STAGE_FAL,STAGE_WAW44])assert.ok(BRIEFS[s]&&GOALS[s]&&SITS[s]&&BRIEF_VOICES[s]&&STAGE_INFO[s]&&THEATRES[BRIEFS[s].map]&&MISSION_AT[s],'briefing for '+s);
+// --- Normandia
+go(STAGE_NORM);assert.equal(currentBattle.player,'mustang-iii');
+spawnColumn44(NORM_ROADS[0],2,['truck','tank']);const [tr,tk]=vehicles;tr.y=300;tk.y=330;
+bullets=[{x:tr.x,y:tr.y+5}];update(1/60);assert.ok(tr.dead,'guns kill a truck');
+bullets=[{x:tk.x,y:tk.y+5}];update(1/60);assert.ok(!tk.dead&&warnedArmour,'guns do not kill a tank');
+detonate(tk.x,tk.y,60);assert.ok(tk.dead,'a bomb kills a tank');
+spawnColumn44(NORM_ROADS[1],1,['truck']);vehicles[vehicles.length-1].y=799.9;const dbg=0;update(1/60);update(1/60);assert.equal(reached,1,'one got through '+JSON.stringify(dbg)+vehicles.length);
+spawnBoss();assert.equal(boss.kind,'final44');assert.ok(vehicles.filter(v=>v.final44).length===12);
+for(const v of vehicles)v.dead=true;vehicles=[];update(1/60);assert.ok(finale&&finale.phase==='tally');draw();
+// --- V-1
+go(STAGE_V1);const v=spawnV1(300);v.y=300;player.x=300;player.y=340;v.hp=1;bullets=[{x:300,y:310}];const h0=stageStats.hits;invul=0;shield=0;evade=0;update(1/60);
+assert.equal(v1s.shot,1);assert.ok(stageStats.hits>h0,'shot from close, the blast hurts');calm();
+const w=spawnV1(300);w.y=500;w.vy=0;w.drift=0;player.x=340;player.y=500;for(let i=0;i<40;i++){w.y=500;player.x=340;player.y=500;update(1/60)}
+assert.equal(v1s.tipped,1,'tipped with a wing');
+const l=spawnV1(200);l.y=829;l.balloonTried=true;update(1/60);update(1/60);assert.equal(v1s.london,1,'one reached London');
+foes=[];spawnBoss();assert.equal(boss.name,'SALWA V-1');for(let i=0;i<60*30&&boss;i++){calm();for(const e of foes)if(e.salvo){e.hp=0;e.y=-999}update(1/60)}
+assert.ok(finale&&finale.rows.some(r=>/LONDYN/.test(r[0])));draw();
+// --- Falaise
+go(STAGE_FAL);assert.ok(hill44&&hill44.hp===HILL.hp);
+addVehicle('tank',HILL.x,HILL.y-90,0,0,{assault:true,speed:30,stopAt:96});for(let i=0;i<60*3;i++){calm();update(1/60)}assert.ok(hill44.hp<HILL.hp,'the hill takes fire');
+vehicles=[];spawnBoss();const tg=vehicles.find(x=>x.kind==='tiger');detonate(tg.x,tg.y,60);assert.ok(!tg.dead&&tg.hp===1,'a Tiger takes two bombs');detonate(tg.x,tg.y,60);assert.ok(tg.dead);
+for(const x of vehicles)x.dead=true;vehicles=[];update(1/60);assert.ok(finale&&finale.rows.some(r=>/MACZUGA UTRZYMANA/.test(r[0])));draw();
+// --- Warszawa
+go(STAGE_WAW44);assert.equal(currentBattle.player,'halifax');assert.equal(ammo,14);
+spawnZone();zones[0].x=300;zones[0].y=400;player.x=300;player.y=420;keys.b=true;const a0=ammo;update(1/60);keys.b=false;
+assert.equal(containers.length,1,'B drops a container');assert.equal(ammo,a0-1);containers[0].x=zones[0].x;containers[0].y=zones[0].y;
+for(let i=0;i<120;i++){calm();containers.forEach(c=>{c.x=zones[0].x;c.y=zones[0].y});update(1/60)}assert.equal(delivered,1,'delivered on the signal');
+dropContainer(50,300);for(let i=0;i<120;i++){calm();update(1/60)}assert.equal(lost44,1,'a miss falls to the Germans');
+// the Halifax answers slowly
+player.x=300;player.y=500;keys.d=true;update(.1);keys.d=false;assert.ok(player.x-300<20,'heavy: '+(player.x-300));
+// held in a searchlight: flak bursts come
+beams=[{x:player.x,y:820,base:-Math.PI/2,a:-Math.PI/2,swing:0,speed:0,phase:0,len:760}];flak44=[];for(let i=0;i<60*3;i++){calm();beams[0].x=player.x;beams[0].base=-Math.PI/2;update(1/60)}
+assert.ok(caught>.7||flak44.length>0,'searchlight brings flak');beams=[];
+// the tail gunner fires on a night fighter behind
+const nf=spawnNightFighter();nf.y=player.y+120;nf.x=player.x;let hits=0;for(let i=0;i<60*4&&nf.hp>0;i++){calm();nf.y=player.y+120;nf.x=player.x;nf.age=0;update(1/60)}
+assert.ok(nf.hp<5,'tail gunner hits');
+foes=[];zones=[];containers=[];spawnBoss();for(let i=0;i<60*20&&boss;i++){calm();for(const z of zones)if(z.final){z.hit=true}update(1/60)}
+assert.ok(finale&&finale.rows.some(r=>/ZASOBNIKI DLA POWSTAŃCÓW/.test(r[0])));draw();
+// intros draw
+for(const n of [STAGE_NORM,STAGE_V1,STAGE_FAL,STAGE_WAW44]){intro={n,age:2.5};draw();intro=null}

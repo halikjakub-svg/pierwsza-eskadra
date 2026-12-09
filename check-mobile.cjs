@@ -3,7 +3,7 @@ const source=fs.readFileSync(__dirname+'/check.cjs','utf8');
 const setup=source.slice(0,source.indexOf('vm.runInContext(`'));
 const body=fs.readFileSync(__dirname+'/check-mobile.body.js','utf8');
 new Function('require','__dirname','body',setup+`
-for(const name of ['lwow-1920.js','railway.js','lwow-finish.js','victory-flight.js','lwow-lux.js','campaign-1920.js','arcade-plus.js','sound-plus.js','wingmen.js','infantry.js','komarow-1920.js','niemen-1920.js','rockets.js','przemysl-1915.js','lawica-1919.js','krakow-1939.js','warszawa-1939.js','radomsko-1939.js','bzura-1939.js','brzesko-1939.js','kresy-1939.js','anglia-1940.js','dyw303.js','west-1942.js','home.js','clouds.js','briefing.js','campaign-map.js','mobile.js','mobile-home.js','ranks.js','phone-view.js','desktop.js','intro.js','controls.js','stats.js','medals.js'])vm.runInContext(fs.readFileSync(__dirname+'/'+name,'utf8'),sandbox);
+for(const name of ['lwow-1920.js','railway.js','lwow-finish.js','victory-flight.js','lwow-lux.js','campaign-1920.js','arcade-plus.js','sound-plus.js','wingmen.js','infantry.js','komarow-1920.js','niemen-1920.js','rockets.js','przemysl-1915.js','lawica-1919.js','krakow-1939.js','warszawa-1939.js','radomsko-1939.js','bzura-1939.js','brzesko-1939.js','kresy-1939.js','anglia-1940.js','dyw303.js','west-1942.js','west-1944.js','home.js','clouds.js','briefing.js','campaign-map.js','mobile.js','mobile-home.js','ranks.js','phone-view.js','desktop.js','intro.js','controls.js','stats.js','medals.js'])vm.runInContext(fs.readFileSync(__dirname+'/'+name,'utf8'),sandbox);
 vm.runInContext(body,sandbox);
 console.log('PASS: phone — KONTYNUUJ flies the next mission, pause button, any tap resumes, dodge button, map link');
 `)(require,__dirname,body);

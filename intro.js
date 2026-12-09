@@ -90,3 +90,36 @@ INTRO_SCENE[STAGE_TUNIS]=function(a){
   for(let k=0;k<2;k++){const d=ease((a-.1-k*.1)/.8),x=-120+k*120+d*(W*.55),y=-140-k*70+d*(H*.55),rot=Math.PI*.75-d*.2;introPlane('player',x,y,rot,1.9,80)}
   ctx.fillStyle='rgba(255,230,170,.08)';ctx.fillRect(0,0,W,H);
 };
+
+// 1944 (west-1944.js): Mustangs over the bocage, a V-1 chase, Falaise, a Halifax over Warsaw at night.
+INTRO_ART[STAGE_NORM]=introImg('assets/normandia-1944-v1.jpg');INTRO_ART[STAGE_V1]=introImg('assets/kent-1944-v1.jpg');INTRO_ART[STAGE_FAL]=introImg('assets/falaise-1944-v1.jpg');INTRO_ART[STAGE_WAW44]=introImg('assets/warszawa-1944-v1.jpg');
+INTRO_TEXT[STAGE_NORM]=['NORMANDIA','315 DYWIZJON · CZERWIEC 1944'];INTRO_TEXT[STAGE_V1]=['POLOWANIE NA V-1','316 DYWIZJON · LIPIEC 1944'];
+INTRO_TEXT[STAGE_FAL]=['FALAISE','NAD MACZUGĄ · 20 SIERPNIA 1944'];INTRO_TEXT[STAGE_WAW44]=['ZRZUTY DLA WARSZAWY','1586 ESKADRA · SIERPIEŃ 1944'];
+// VI: a pair of Mustangs dives along a road in the bocage
+INTRO_SCENE[STAGE_NORM]=function(a){
+  introGround(INTRO_ART[STAGE_NORM],.3-a*.3,1.15);
+  for(let k=0;k<2;k++){const d=ease((a-.05-k*.1)/.85),x=W*.3+k*110+d*40,y=H+160-d*(H*.7)+k*70;introPlane('player',x,y,-.08,2-d*.3,90-d*40);
+    if(a>.45&&a<.8&&Math.sin(a*90+k)>0)introTracer(x,y-70,120,-Math.PI/2-.05,.9)}
+};
+// VII: a V-1 flame racing across, a Mustang sliding up beside it
+INTRO_SCENE[STAGE_V1]=function(a){
+  introGround(INTRO_ART[STAGE_V1],.4-a*.4,1.1);
+  const vx=W*.45,vy=-120+a*(H+120)*.6;introPlane('v1',vx,vy,Math.PI,2.2,70);
+  ctx.save();ctx.globalAlpha=.7+.3*Math.sin(a*120);ctx.fillStyle='#ffb347';ctx.beginPath();ctx.ellipse(vx,vy-62,7,16,0,0,7);ctx.fill();ctx.restore();
+  const d=ease((a-.15)/.8);introPlane('player',vx+90+(1-d)*140,vy+40+(1-d)*260,Math.PI-.05*d,1.9,80);
+  introCloud(W*.15,H*.35,140,.15);
+};
+// VIII: smoke over the pocket, Mustangs over the hill
+INTRO_SCENE[STAGE_FAL]=function(a){
+  introGround(INTRO_ART[STAGE_FAL],.55-a*.35,1.1);
+  for(let i=0;i<5;i++){const s=(a*.6+i*.2)%1;ctx.fillStyle=`rgba(40,36,32,${.35*(1-s)})`;ctx.beginPath();ctx.arc(120+i*90+s*30,H*.45-s*120,20+s*40,0,7);ctx.fill()}
+  for(let k=0;k<3;k++){const d=ease((a-.1-k*.08)/.8),x=-100+d*(W*.7)+k*60,y=H*.8-d*H*.5+k*40;introPlane('player',x,y,Math.PI*.35,1.7,80)}
+};
+// IX: night, a Halifax low over the burning city, searchlights sweeping
+INTRO_SCENE[STAGE_WAW44]=function(a){
+  introGround(INTRO_ART[STAGE_WAW44],.5-a*.3,1.1);
+  for(let i=0;i<3;i++){const x=80+i*220,ang=-Math.PI/2+Math.sin(a*2+i*2)*.5;const g=ctx.createLinearGradient(x,H,x+Math.cos(ang)*H,H+Math.sin(ang)*H);if(g){g.addColorStop(0,'rgba(230,240,255,.3)');g.addColorStop(1,'rgba(230,240,255,0)');ctx.fillStyle=g}
+    ctx.beginPath();ctx.moveTo(x,H);ctx.lineTo(x+Math.cos(ang-.06)*H*1.2,H+Math.sin(ang-.06)*H*1.2);ctx.lineTo(x+Math.cos(ang+.06)*H*1.2,H+Math.sin(ang+.06)*H*1.2);ctx.closePath();ctx.fill()}
+  const d=ease(a/.95);introPlane('halifax',W*.5,H+200-d*(H*.75),0,1.4,60);
+  if(a>.6){const k=(a-.6)/.4;ctx.fillStyle='rgba(235,235,225,.9)';ctx.beginPath();ctx.arc(W*.5-30,H*.55+k*80,10*(1-k*.3),Math.PI,0);ctx.fill()}
+};

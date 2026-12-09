@@ -1,0 +1,17 @@
+{
+  "stage": "Normandia VI 1944 (20.8125), V-1 VII 1944 (20.875), Falaise VIII 1944 (20.9375), Zrzuty dla Warszawy VIII 1944 (20.96875)",
+  "generator": "Higgsfield generate_image (gpt_image_2_6) + image_background_remover",
+  "assets": [
+    {"file": "assets/normandia-1944-v1.jpg", "job": "ff6b7af3-14a2-4e26-8c86-d9d64f14d615", "kind": "terrain 900x1609", "note": "bokaż w układzie wymyślonym; drogi śledzone w kodzie"},
+    {"file": "assets/kent-1944-v1.jpg", "job": "b06b8bfc-daaa-49f4-882a-a2f1b2eacf58", "kind": "terrain 900x1609", "note": "krajobraz w układzie wymyślonym"},
+    {"file": "assets/falaise-1944-v1.jpg", "job": "05c1b112-449f-4463-8c51-f57adc1851fc", "kind": "terrain 900x1609", "note": "krajobraz w układzie wymyślonym"},
+    {"file": "assets/warszawa-1944-v1.jpg", "job": "b8ef0201-426b-4e1e-958e-c73c6ab6443e", "kind": "terrain 900x1609", "note": "miasto nocą w układzie wymyślonym"},
+    {"file": "assets/mustang-topdown-v1.png", "job": "652bca22-94a0-42ba-97ea-354220e7ece2", "cutout": "bbf2ef03-7f5a-42c2-b59d-4266c8b3a8e4", "kind": "sprite", "note": "oznaczenia i pasy inwazyjne to interpretacja artystyczna"},
+    {"file": "assets/halifax-topdown-v1.png", "job": "fd952720-1f68-46ba-a470-a03236b2627c", "cutout": "01060c21-3f17-43a0-82b9-84f960ccf641", "kind": "sprite", "note": "bez oznaczeń"},
+    {"file": "assets/v1-topdown-v1.png", "job": "a8336b7e-536b-4d61-9537-b45fc19db4f6", "cutout": "bf6071c0-03f3-4f6b-bf66-62021bceb9ac", "kind": "sprite"}
+  ],
+  "drawn_in_code": ["pojazdy (ciężarówki, flak, czołgi, Tigery, wozy)", "Maczuga z czołgami 1 DPanc", "balony zaporowe", "znaki z ognisk, zasobniki, reflektory, flak"],
+  "reused": ["assets/fw-190-topdown-v1.png", "assets/bf-110 (Warszawa 1939)"],
+  "audio": [{"file": "assets/audio/voice/w44-normandia.mp3"},{"file": "assets/audio/voice/w44-v1.mp3"},{"file": "assets/audio/voice/w44-falaise.mp3"},{"file": "assets/audio/voice/w44-warszawa.mp3"}],
+  "audio_generator": "ElevenLabs TTS (George)"
+}
