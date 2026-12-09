@@ -204,7 +204,7 @@ function nightSkyTick(dt){
   const dy=scroll44(dt)||40*dt;
   // searchlights: beams from the ground sweeping the sky; held in one, the flak finds you
   for(const b of beams){b.y+=dy*.5;b.a=b.base+Math.sin(t*b.speed+b.phase)*b.swing}
-  if(beams.length<3&&Math.random()<dt*.5)beams.push({x:rand(40,560),y:820,base:-Math.PI/2+rand(-.35,.35),swing:rand(.35,.6),speed:rand(.5,.9),phase:rand(0,6),len:760});
+  if(beams.length<3&&Math.random()<dt*.5){const base=-Math.PI/2+rand(-.35,.35);beams.push({x:rand(40,560),y:820,base,a:base,swing:rand(.35,.6),speed:rand(.5,.9),phase:rand(0,6),len:760})}
   beams=beams.filter(b=>b.y<900);
   const inBeam=beams.some(b=>{const dx=player.x-b.x,dy=player.y-b.y,d=Math.hypot(dx,dy),a=Math.atan2(dy,dx);let da=Math.abs(a-b.a);if(da>Math.PI)da=2*Math.PI-da;return d<b.len&&da<.075+18/Math.max(d,1)});
   caught=inBeam?caught+dt:Math.max(0,caught-dt*1.5);
@@ -351,7 +351,8 @@ background=function(){
 function drawNightSky(){
     // the night over everything, the searchlight beams cutting through it, and the flak bursts
     ctx.globalCompositeOperation='source-over';
-    for(const b of beams){const g=ctx.createLinearGradient?ctx.createLinearGradient(b.x,b.y,b.x+Math.cos(b.a)*b.len,b.y+Math.sin(b.a)*b.len):null;if(g){g.addColorStop(0,'rgba(230,240,255,.32)');g.addColorStop(1,'rgba(230,240,255,0)');ctx.fillStyle=g}else ctx.fillStyle='rgba(230,240,255,.2)';
+    // a beam born this frame has its angle from the start; anything not finite is skipped, never thrown
+    for(const b of beams){if(!Number.isFinite(b.a)||!Number.isFinite(b.y))continue;const g=ctx.createLinearGradient?ctx.createLinearGradient(b.x,b.y,b.x+Math.cos(b.a)*b.len,b.y+Math.sin(b.a)*b.len):null;if(g){g.addColorStop(0,'rgba(230,240,255,.32)');g.addColorStop(1,'rgba(230,240,255,0)');ctx.fillStyle=g}else ctx.fillStyle='rgba(230,240,255,.2)';
       ctx.beginPath();ctx.moveTo(b.x,b.y);ctx.lineTo(b.x+Math.cos(b.a-.075)*b.len,b.y+Math.sin(b.a-.075)*b.len);ctx.lineTo(b.x+Math.cos(b.a+.075)*b.len,b.y+Math.sin(b.a+.075)*b.len);ctx.closePath();ctx.fill()}
     if(caught>.2){ctx.strokeStyle=`rgba(255,250,220,${clamp(caught,0,1)*.8})`;ctx.lineWidth=2;ctx.beginPath();ctx.arc(player.x,player.y,60,0,7);ctx.stroke();ctx.fillStyle='#ffe09a';ctx.font='bold 12px Georgia';ctx.textAlign='center';ctx.fillText('W REFLEKTORZE — ZMIEŃ KURS!',player.x,player.y-78)}
     for(const f of flak44){if(f.age<f.life){ctx.fillStyle='rgba(255,200,120,.25)';ctx.beginPath();ctx.arc(f.x,f.y,30*(f.age/f.life),0,7);ctx.fill()}else{const s=(f.age-f.life)/.5;ctx.fillStyle=`rgba(20,18,16,${.8*(1-s)})`;ctx.beginPath();ctx.arc(f.x,f.y,14+s*12,0,7);ctx.fill();if(s<.3){ctx.fillStyle='rgba(255,170,60,.9)';ctx.beginPath();ctx.arc(f.x,f.y,8,0,7);ctx.fill()}}}
