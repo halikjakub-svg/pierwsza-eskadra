@@ -13,7 +13,7 @@ for(const g of ground){g.y+=(typeof environmentDelta==='function'?environmentDel
 for(const b of dropped){b.age+=dt;b.y-=78*dt;if(b.age>=1&&!b.dead){b.dead=true;detonate(b.x,b.y,100,true)}}
 if(boss&&boss.y>80&&hazardClock<=0){hazards.push({x:boss.x+rand(-40,40),y:boss.y+50,age:0,dead:false});hazardClock=2.8;if(!boss.warned){boss.warned=true;label(boss.x,boss.y+80,'ZESTRZEL ŁADUNEK!','#ffba70')}}
 for(const h of hazards){h.y+=55*dt;h.age+=dt;for(const b of bullets){if(!h.dead&&b.y>-20&&Math.abs(b.x-h.x)<20&&Math.abs(b.y-h.y)<25){b.y=-100;h.dead=true;detonate(h.x,h.y,140,true,'weakpoint');score+=250;label(h.x,h.y,'DETONACJA +250')}}}
-for(const i of items){if(i.type==='ammo'&&Math.hypot(i.x-player.x,i.y-player.y)<34){i.life=0;ammo=Math.min(12,ammo+3);rapid=Math.max(rapid,7);label(i.x,i.y,'AMUNICJA +3 BOMBY');sound(900,.2,'sine')}}
+for(const i of items){if(i.type==='ammo'&&Math.hypot(i.x-player.x,i.y-player.y)<34){i.life=0;ammo=Math.min(16,ammo+3);rapid=Math.max(rapid,7);label(i.x,i.y,'AMUNICJA +3 BOMBY');sound(900,.2,'sine')}}
 for(const r of blastRings){r.life-=dt;r.r+=220*dt}blastRings=blastRings.filter(r=>r.life>0);ground=ground.filter(g=>g.y<860);dropped=dropped.filter(b=>!b.dead);hazards=hazards.filter(h=>!h.dead&&h.y<850);
 };
 // Preserve the base pickup handling while allowing ammunition collection before removal.

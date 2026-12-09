@@ -18,8 +18,8 @@
 // History and fiction are told apart in each briefing; numbers, placements and points are arcade.
 const STAGE_STAL=22.25,STAGE_KURSK=22.5,STAGE_LENINO=22.75,STAGE_STUD=22.875;
 const EAST=[STAGE_STAL,STAGE_KURSK,STAGE_LENINO,STAGE_STUD],isEast=()=>EAST.includes(stage);
-const LINE_Y=748,STORM_EVERY=[13,17],STORM_LEN=6,PTAB_N=12,INF_GOAL=300,WIARUS='WIARUS';
-let transports=0,delivered42=0,storm=0,stormClock=10,ju52Clock=3,wedgeClock=5,broke=0,allies=[],duel=[],ptabs=[],infantry=[],nests=[],
+const PTAB_REARM=4.5,PTAB_REARM_TO=8,LINE_Y=748,STORM_EVERY=[13,17],STORM_LEN=6,PTAB_N=12,INF_GOAL=300,WIARUS='WIARUS';
+let rearmClock=4.5,transports=0,delivered42=0,storm=0,stormClock=10,ju52Clock=3,wedgeClock=5,broke=0,allies=[],duel=[],ptabs=[],infantry=[],nests=[],
   diveBombsE=[],diverClock=8,nestClock=2,panzerClock=6,eastKills={ju52:0,stuka:0,armour:0};
 Object.assign(VEH_PTS,{panther:1000,nest:300});
 Object.assign(aircraftCatalog,{
@@ -121,6 +121,7 @@ const nearestArmour=(x,y,r)=>{let best=null,bd=r;for(const v of vehicles){if(v.d
 const nearestAlly=(x,y,r)=>{let best=null,bd=r;for(const a of allies){if(a.dead)continue;const d=Math.hypot(a.x-x,a.y-y);if(d<bd){bd=d;best=a}}return best};
 function kurskTick(dt){
   ptabTick(dt);duelTick(dt);
+  if(ammo<PTAB_REARM_TO){rearmClock-=dt;if(rearmClock<=0){rearmClock=PTAB_REARM;ammo++;label(player.x,player.y+46,'PTAB +1','#ffe09a')}}else rearmClock=PTAB_REARM;
   for(const v of vehicles)if(!v.dead&&v.enemyE&&v.y>LINE_Y){v.dead=true;v.gone=true;broke++;label(v.x,LINE_Y-10,'PRZEŁAMANIE LINII!','#ff9a7a')}
   if(!boss&&!finale&&t<currentBattle.bossEntrySeconds-3){wedgeClock-=dt;if(wedgeClock<=0){wedgeClock=rand(7,9);spawnWedge(false)}}
 }
@@ -205,7 +206,7 @@ function endMissionE(b){
 }
 
 // ================= hooks
-function resetE(){transports=0;delivered42=0;storm=0;stormClock=rand(9,12);ju52Clock=2;wedgeClock=4;broke=0;allies=[];duel=[];ptabs=[];infantry=[];nests=[];diveBombsE=[];diverClock=7;nestClock=1;panzerClock=5;eastKills={ju52:0,stuka:0,armour:0}}
+function resetE(){rearmClock=PTAB_REARM;transports=0;delivered42=0;storm=0;stormClock=rand(9,12);ju52Clock=2;wedgeClock=4;broke=0;allies=[];duel=[];ptabs=[];infantry=[];nests=[];diveBombsE=[];diverClock=7;nestClock=1;panzerClock=5;eastKills={ju52:0,stuka:0,armour:0}}
 const e42Stage=startStage;
 startStage=function(n){
   e42Stage(n);if(!EAST.includes(n))return;resetE();vehicles=[];wrecks44=[];
@@ -242,7 +243,7 @@ const e42Detonate=detonate;
 detonate=function(x,y,radius,damageBoss,source){e42Detonate(x,y,radius,damageBoss,source);
   if(!isEast()||stage===STAGE_STAL)return;for(const v of vehicles)if(!v.dead&&Math.hypot(v.x-x,v.y-y)<(radius||60)+10){const heavy=v.kind==='tiger'||v.kind==='panther';v.hp-=heavy?1:2;v.flash=.15;if(v.hp<=0)vehicleDown(v,'bomb');else label(v.x,v.y-20,(v.kind==='panther'?'PANTERA':'TIGER')+' TRAFIONY · JESZCZE RAZ!','#ffe09a')}};
 const e42VehDown=vehicleDown;
-vehicleDown=function(v,how){if(v.dead)return;if(v.armored&&v.enemyE)eastKills.armour++;
+vehicleDown=function(v,how){if(v.dead)return;if(v.armored&&v.enemyE){eastKills.armour++;if(stage===STAGE_KURSK&&Math.random()<.4)item(v.x,v.y,'ammo')}
   if(v.kind==='panther'||v.kind==='nest'){v.dead=true;const pts=VEH_PTS[v.kind];score+=pts*(double>0?2:1);burst(v.x,v.y,v.kind==='nest'?14:30);wrecks44.push({x:v.x,y:v.y,age:0,kind:v.kind});label(v.x,v.y-14,(v.kind==='nest'?'GNIAZDO KM':'PANTERA')+' +'+pts,'#ffba70');return}
   e42VehDown(v,how)};
 const e42Down=downFoe;

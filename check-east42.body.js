@@ -11,7 +11,7 @@ storm=3;draw();
 spawnBoss();assert.equal(boss.kind,'finalE');for(let i=0;i<60*60&&!finale;i++){update(1/60);calm();for(const e of foes)if(e.role==='ju52')e.hp=0}
 assert.ok(finale&&finale.phase==='tally','air bridge ends');draw();
 // --- Kursk
-go(STAGE_KURSK);assert.equal(currentBattle.player,'il-2');assert.equal(ammo,8);
+go(STAGE_KURSK);assert.equal(currentBattle.player,'il-2');assert.equal(ammo,8);ammo=0;for(let i=0;i<60*5;i++){update(1/60);calm()}assert.ok(ammo>=1,'PTABs come back on Kursk');ammo=8;foes=[];
 spawnWedge(false);const tg=vehicles.find(v=>v.kind==='tiger')||vehicles.find(v=>v.armored);tg.y=300;
 bullets=[{x:tg.x,y:tg.y+5}];update(1/60);assert.ok(!tg.dead,'guns do not stop armour');
 dropPtab(tg.x,tg.y+40);for(let i=0;i<70;i++){update(1/60);calm()}assert.ok(tg.dead,'PTAB kills a Tiger');

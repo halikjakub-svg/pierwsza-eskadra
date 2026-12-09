@@ -7,7 +7,7 @@
 //     nearby emplacements and low aircraft with it.
 // Le Prieur rockets are real (1916, fired at balloons); carrying them on these sorties,
 // their punch and the neat rows of dumps are arcade inventions.
-const ROCKET_MAX=4,ROCKET_START=2,ROCKET_RANGE=430,ROCKET_RADIUS=40,ROCKET_FRAGS=12,ROCKET_PODS=[[-23,-30],[-15,-10],[15,10],[23,30]];
+const ROCKET_MAX=6,ROCKET_START=2,ROCKET_RANGE=430,ROCKET_RADIUS=40,ROCKET_FRAGS=12,ROCKET_PODS=[[-23,-30],[-15,-10],[15,10],[23,30]];
 const DUMP_HP=5,CHAIN_RADIUS=84,CHAIN_DELAY=.24,TOUCH_ROCKET=[548,532];
 // A later campaign can take the rockets off the aircraft altogether (1939: bombs only).
 let rocketsOff=false;
