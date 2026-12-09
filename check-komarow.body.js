@@ -9,7 +9,7 @@ const s0=score,g0=bombedTargets;detonate(300,400,60,false,'bomb');
 assert.ok(riders.filter(m=>m.state==='down').length>=riders.length*.6);assert.ok(score>=s0+800,'lava broken scores');assert.equal(bombedTargets,g0+1);assert.ok(lavas[id].done);
 troops=[];lavas={};spawnLava();const one=troops.find(m=>m.charge);one.x=200;one.y=500;const s1=score;bullets=[{x:200,y:502,vx:0}];lavaScan=0;invul=999;update(1/60);
 assert.equal(one.state,'down','machine-gun fire cuts a rider down');assert.ok(score>s1);
-startStage(5);troops=[];troopGroup('cavalry',300,400,1.5);const s2=score;detonate(300,400,60,false,'bomb');assert.equal(score,s2,'elsewhere cavalry stays scenery');
+startStage(5);troops=[];troopGroup('cavalry',300,400,1.5);const s2=score;detonate(300,400,60,false,'bomb');assert.ok(score>s2&&stageStats.men>0,'elsewhere horsemen in a bomb blast score too (stats.js)');
 // Boss: three armoured cars; bullets and bombs both hurt, the last one ends the stage and the campaign.
 startStage(6);for(let i=0;i<46*60;i++){invul=999;update(1/60);if(i%120===0)draw()}
 assert.ok(boss&&boss.kind==='column');assert.equal(boss.cars.length,3);assert.equal(boss.max,405);

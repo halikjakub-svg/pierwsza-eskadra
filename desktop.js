@@ -19,6 +19,7 @@ const D_ICON={
   mute:'<svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 9l5 6m0-6-5 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
   check:'<svg viewBox="0 0 24 24"><path d="M6 12.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   cup:ICON.cup,gear:ICON.gear,lock:ICON.lock,clock:ICON.clock,plane:ICON.plane,shield:ICON.shield,map:ICON.map,
+  life:'<svg viewBox="0 0 24 24"><path d="M12 2.2c.9 0 1.4 1 1.4 2.4v5.2l8.4 3.6v2.1l-8.4-1.9v4.6l2.6 2v1.6L12 20.8l-4 1v-1.6l2.6-2v-4.6l-8.4 1.9v-2.1l8.4-3.6V4.6c0-1.4.5-2.4 1.4-2.4z" fill="currentColor"/></svg>',
   heart:'<svg viewBox="0 0 24 24"><path d="M12 20.5S3 14.6 3 8.7A4.7 4.7 0 0 1 12 6.6a4.7 4.7 0 0 1 9 2.1c0 5.9-9 11.8-9 11.8z" fill="currentColor"/></svg>',
   bomb:'<svg viewBox="0 0 24 24"><path d="M5 15.5c0-3 3.5-6 7.5-7.5l4.5-1.5-1.5 4.5C14 15 11 18.5 8 18.5c-1.8 0-3-1.2-3-3z" fill="currentColor"/><path d="M15.5 8.5l3.5-3.5m-2 0h2v2" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>',
   loop:'<svg viewBox="0 0 24 24"><path d="M4 16c4 0 6-9 10-9a4 4 0 0 1 0 8c-3 0-4-3-4-3M17 19h4v-4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>',
@@ -120,7 +121,9 @@ body.dfly #lpanel{grid-column:1;justify-self:end;align-items:center;text-align:c
 #lpanel .steps .d i{background:#e1bd6d;border-color:#e1bd6d}#lpanel .steps .n i{border-color:#ffe09a;box-shadow:0 0 10px #ffe09a}#lpanel .steps .n{color:#ffe09a}
 #lpanel .bar{width:80%;height:6px;border-radius:3px;background:#2c3a30;overflow:hidden}#lpanel .bar i{display:block;height:100%;background:linear-gradient(90deg,#c9a24f,#ffe09a)}
 #lpanel .goal{font-size:15px;color:#e8dfc7;max-width:280px;line-height:1.3}
-#lpanel .hearts{display:flex;gap:6px;justify-content:center}#lpanel .hearts span{width:28px;height:28px;color:#e0424a;filter:drop-shadow(0 1px 2px #000)}#lpanel .hearts span.x{color:#3a443b}
+#lpanel .hearts{display:flex;gap:6px;justify-content:center}#lpanel .hearts span{width:30px;height:30px;color:#e1bd6d;filter:drop-shadow(0 1px 2px #000)}#lpanel .hearts span.x{color:#3a443b}
+#lpanel .rk{display:flex;align-items:center;gap:10px;justify-content:center}#lpanel .rk span{width:22px;height:33px}#lpanel .rk span svg{width:100%;height:100%}#lpanel .rk small{display:block;font-size:11px;color:#a9b5a0;letter-spacing:.08em;text-align:left}#lpanel .rk b{font-size:17px;color:#f1e3bd;letter-spacing:.05em}
+#lpanel .kn{color:#ffe09a;font-size:19px}#lpanel .types{list-style:none;margin:-8px 0 0;padding:0;width:80%;font-size:13px;color:#e8dfc7}#lpanel .types li{display:flex;justify-content:space-between;padding:1px 0}#lpanel .types em{font-style:normal;color:#ffe09a}#lpanel .types .none{justify-content:center;color:#7d8a78}#lpanel .gr{font-size:13px;color:#a9b5a0;margin-top:-8px}
 #lpanel .camp{font-size:14px;color:#a9b5a0;letter-spacing:.05em}
 #rpanel .ctl{border:1px solid #b69a5a55;border-radius:8px;background:#101d17;padding:14px 16px}
 #rpanel h6{margin:0 0 10px;font-size:20px;letter-spacing:.06em;color:#f1e3bd;font-weight:700}
@@ -145,7 +148,7 @@ body.dfly #lpanel{grid-column:1;justify-self:end;align-items:center;text-align:c
   // ---------- the bar on top
   function renderNav(){
     const tab=document.body.classList.contains('dfly')?'play':deskTab;
-    nav.innerHTML=`<div class="logo"><span>${EMBLEM}</span>PIERWSZA ESKADRA</div><div class="tabs">${[['play','GRAJ'],['camps','KAMPANIE'],['recs','REKORDY']].map(([id,t])=>`<button data-tab="${id}" class="${tab===id?'on':''}">${t}</button>`).join('')}</div>
+    nav.innerHTML=`<div class="logo"><span>${EMBLEM}</span>PIERWSZA ESKADRA</div><div class="tabs">${[['play','GRAJ'],['camps','KAMPANIE'],['recs','REKORDY'],['ctl','STEROWANIE']].map(([id,t])=>`<button data-tab="${id}" class="${tab===id?'on':''}">${t}</button>`).join('')}</div>
       <div class="tools"><button data-act="sound" title="Dźwięk">${muted?D_ICON.mute:D_ICON.snd}</button><i></i><button data-act="settings" title="Ustawienia">${D_ICON.gear}</button></div>`;
   }
   nav.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
@@ -186,6 +189,8 @@ body.dfly #lpanel{grid-column:1;justify-self:end;align-items:center;text-align:c
     }else if(deskTab==='camps'){
       body=`<div class="box"><div class="grid3">${CAMPAIGNS.map((cc,j)=>{const o=cc.open(),nn=cc.stages.length,dd=campaignDone(j)?nn:clearedCount(j);
         return `<button class="big ${j===i?'on':''} ${o?'':'lock'}" data-camp="${j}" data-then="play" style="background-image:url(${HERO[cc.id]||cc.bg})"><div><b>${esc(cc.name)}</b><i>${esc(cc.years)} · ${nn} ${stageWord(nn).toLowerCase()}</i><p>${o?(campaignDone(j)?'UKOŃCZONA ✓':dd+' / '+nn+' misji ukończonych'):'🔒 '+esc(cc.key)}</p></div></button>`}).join('')}</div></div>`;
+    }else if(deskTab==='ctl'){
+      body=`<div class="box">${controlsPage(false)}</div>`;
     }else{
       body=`<div class="box"><div class="grid3">${CAMPAIGNS.map((cc,j)=>{const l=recordLists[j]||[];return `<div class="rec"><h5>${esc(cc.name)}</h5>${l.length?`<ol>${l.map((r,q)=>`<li><span>${q+1}. ${esc(r.name)}</span><em>${String(r.score).padStart(7,'0')}</em></li>`).join('')}</ol>`:'<p>Jeszcze brak wyników.</p>'}</div>`}).join('')}</div><div style="padding:0 20px 20px;max-width:420px">${pilotBox()}</div></div>`;
     }
@@ -215,7 +220,9 @@ body.dfly #lpanel{grid-column:1;justify-self:end;align-items:center;text-align:c
     lp.innerHTML=`<span class="em">${EMBLEM}</span><div class="t">${esc(info.title||'')}</div><div class="d">${esc(info.date||'')}</div><hr>
       <div class="lbl">POSTĘP MISJI</div><div class="steps">${PHASES.map((p,j)=>`<div class="${j+1<ph?'d':j+1===ph?'n':''}"><i>${j+1<ph?D_ICON.check:''}</i>${p}</div>`).join('')}</div>
       <div class="bar"><i style="width:${(part*100).toFixed(0)}%"></i></div><div class="goal">${ph===2?'Cel: ':''}${esc((goal[0]||'').toLowerCase().replace(/^./,m=>m.toUpperCase()))}</div><hr>
-      <div class="lbl">ŻYCIA</div><div class="hearts">${Array.from({length:Math.max(3,lives)},(_,j)=>`<span class="${j<lives?'':'x'}">${D_ICON.heart}</span>`).join('')}</div><hr>
+      <div class="lbl">ŻYCIA</div><div class="hearts">${Array.from({length:Math.max(3,lives)},(_,j)=>`<span class="${j<lives?'':'x'}">${D_ICON.life}</span>`).join('')}</div><hr>
+      <div class="rk"><span>${insigniaSvg(rankInfo().k)}</span><div><small>STOPIEŃ</small><b>${esc(rankInfo().name)}</b></div></div>
+      <div class="lbl">ZESTRZELENIA W ETAPIE · <b class="kn">${stageStats.kills}</b></div><ul class="types">${statsTypes().slice(0,5).map(([n,c])=>`<li><span>${esc(n)}</span><em>×${c}</em></li>`).join('')||'<li class="none">jeszcze żadnego</li>'}</ul>${stageStats.men||stageStats.trenches?`<div class="gr">Na ziemi: ${stageStats.men?'piechota ×'+stageStats.men:''}${stageStats.men&&stageStats.trenches?' · ':''}${stageStats.trenches?'okopy ×'+stageStats.trenches:''}</div>`:''}<hr>
       <div class="camp">${practice!==null?'TRENING · ':''}${esc(c.name)} · MISJA ${k+1} / ${c.stages.length}</div>`;
     const evadeOn=typeof evade!=='undefined'&&evade>0,rk=typeof rocketsOff!=='undefined'&&!rocketsOff&&typeof rockets!=='undefined';
     rp.innerHTML=`<div class="ctl"><h6>STEROWANIE</h6>
@@ -235,7 +242,7 @@ body.dfly #lpanel{grid-column:1;justify-self:end;align-items:center;text-align:c
       if(sign!==deskSign){deskSign=sign;renderHome()}}
     if(!menu&&!fly)deskSettings=false;
     const setSign=[deskSettings,muted,musicMuted,!!document.fullscreenElement].join('|');if(setSign!==tick.set){tick.set=setSign;sheet.innerHTML=settingsBox();sheet.classList.toggle('on',deskSettings)}
-    if(fly){const sign=[stage,state,flightPhase(),Math.round(t*2),boss?Math.round(boss.hp):'',hp,ammo,loops,typeof evade!=='undefined'?Math.ceil(evade*10):0,typeof rockets!=='undefined'?rockets:0,practice].join('|');
+    if(fly){const sign=[stageStats.kills,stageStats.men,stageStats.trenches,rankInfo().k,stage,state,flightPhase(),Math.round(t*2),boss?Math.round(boss.hp):'',hp,ammo,loops,typeof evade!=='undefined'?Math.ceil(evade*10):0,typeof rockets!=='undefined'?rockets:0,practice].join('|');
       if(sign!==flySign){flySign=sign;renderFly()}}
   }
   setInterval(tick,120);tick();

@@ -8,6 +8,8 @@
 // - REKORDY: the five best of each campaign.
 // - After a flight that made the list, three letters are picked with ▲ ▼ and saved.
 // The flight itself, the briefing and the campaign map stay in the game window. Loaded after mobile.js.
+// the Sterowanie tab's icon: a game pad
+const PAD_ICON='<svg viewBox="0 0 24 24"><path d="M7 7h10a5 5 0 0 1 4.8 6.4l-1.1 3.7a2.4 2.4 0 0 1-4 1l-2.2-2.1h-5l-2.2 2.1a2.4 2.4 0 0 1-4-1l-1.1-3.7A5 5 0 0 1 7 7z" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M7.5 10.5v3M6 12h3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="16" cy="11" r="1.1" fill="currentColor"/><circle cx="17.6" cy="13.4" r="1.1" fill="currentColor"/></svg>';
 const HERO={'1915':'assets/hero-1915-v1.jpg','1939':'assets/hero-1939-v1.jpg','1940':'assets/hero-1940-v1.jpg'};
 const phoneMode=()=>typeof innerWidth!=='undefined'&&(touchDevice||innerWidth<=850);
 const missionMinutes=s=>{const b=battles[s-1];const k=b&&b.balance&&b.balance.targetBossSeconds;const sec=(b&&b.bossEntrySeconds||45)+(k?(k[0]+k[1])/2:40);return Math.max(1,Math.round(sec/60*2)/2)};
@@ -95,7 +97,7 @@ if(typeof document!=='undefined'&&document.body&&document.body.appendChild&&type
 
   function render(){
     const i=campaignPick,c=CAMPAIGNS[i],open=c.open(),n=c.stages.length,done=campaignDone(i)?n:clearedCount(i),k=nextMission(i),s=c.stages[k],info=STAGE_INFO[s]||{};
-    const nav=`<nav class="cond">${[['base','base','Baza'],['camps','flag','Kampanie'],['recs','cup','Rekordy']].map(([id,ic,t])=>`<button data-tab="${id}" class="${homeTab===id?'on':''}"><span>${ICON[ic]}</span>${t}</button>`).join('')}</nav>`;
+    const nav=`<nav class="cond">${[['base','base','Baza'],['camps','flag','Kampanie'],['recs','cup','Rekordy'],['ctl','pad','Sterowanie']].map(([id,ic,t])=>`<button data-tab="${id}" class="${homeTab===id?'on':''}"><span>${ICON[ic]||PAD_ICON}</span>${t}</button>`).join('')}</nav>`;
     let page='';
     if(homeTab==='base'){
       const over=state==='gameover'?`<div class="over cond">${typeof practiceResult!=='undefined'&&practiceResult?'TRENING · WYNIK ':'KONIEC LOTU · WYNIK '}${String(score).padStart(7,'0')}</div>`:'';
@@ -112,6 +114,8 @@ if(typeof document!=='undefined'&&document.body&&document.body.appendChild&&type
       page=`<h3 class="cond">KAMPANIE</h3><p class="sub">Wybierz kampanię. Zamknięte otwierają się po ukończeniu poprzedniej.</p>`+CAMPAIGNS.map((cc,j)=>{const o=cc.open(),nn=cc.stages.length,dd=campaignDone(j)?nn:clearedCount(j);
         return `<button class="cc ${j===i?'on':''} ${o?'':'lock'}" data-camp="${j}" style="background-image:url(${HERO[cc.id]||cc.bg})"><div class="ct"><b class="cond">${esc(cc.name)}</b><i class="cond">${esc(cc.years)} · ${nn} ${stageWord(nn).toLowerCase()}</i></div>
           <div class="st cond">${o?`<div class="segs">${Array.from({length:nn},(_,q)=>`<i class="${q<dd?'d':''}"></i>`).join('')}</div>${campaignDone(j)?'UKOŃCZONA ✓':dd+' / '+nn}`:`<span>${ICON.lock}</span>${esc(cc.key)}`}</div></button>`}).join('');
+    }else if(homeTab==='ctl'){
+      page=`<h3 class="cond">STEROWANIE</h3><div style="padding:0 12px">${controlsPage(true)}</div>`;
     }else{
       const list=recordLists[i]||[];
       page=`<h3 class="cond">REKORDY</h3><div class="seg cond">${CAMPAIGNS.map((cc,j)=>`<button data-rec="${j}" class="${j===i?'on':''}">${esc(cc.name)}</button>`).join('')}</div>`+
