@@ -1,0 +1,11 @@
+{
+  "stage": "Dywizjon 303: Pierwszy bój 30 VIII 1940 (20.25), Osłona kolegów 6 IX 1940 (20.375)",
+  "generator": "Higgsfield generate_image (gpt_image_2_6, quality high) + image_background_remover",
+  "assets": [
+    {"file": "assets/hertford-1940-v1.jpg", "job": "14343ada-349d-4728-a4a6-2f5eebefd5f2", "kind": "terrain 900x1609", "note": "wieś i lotnisko w układzie wymyślonym"},
+    {"file": "assets/kent-1940-v1.jpg", "job": "0e7a62a6-e0dd-4764-a15a-66110141c6d4", "kind": "terrain 900x1609", "note": "sady i suszarnie chmielu w układzie wymyślonym"},
+    {"file": "assets/blenheim-topdown-v1.png", "job": "bf51bea1-ac30-475f-b85f-56577e87d593", "cutout": "d0c846db-eb63-4333-9af4-38154766634c", "kind": "sprite", "note": "oznaczenia to interpretacja artystyczna"}
+  ],
+  "reused": ["assets/bf-110-topdown-v1.png (etap Warszawa)", "assets/hurricane-303-topdown-v1.png", "assets/do-17-topdown-v1.png", "Bf 109 (etap Kraków)"],
+  "audio": [{"file": "assets/audio/voice/dyw303-pierwsze.mp3", "generator": "ElevenLabs TTS (George)"}, {"file": "assets/audio/voice/dyw303-kent.mp3", "generator": "ElevenLabs TTS (George)"}]
+}

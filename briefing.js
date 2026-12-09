@@ -197,3 +197,12 @@ BRIEFS[STAGE_LONDYN]={map:'1940',at:[-0.42,51.55],foe:[[[1.9,50.95],[0.25,51.4]]
 GOALS[STAGE_LONDYN]=['ROZBIJ WYPRAWĘ NA LONDYN','Dorniery lecą kluczami prosto na miasto','Każdy, który minie dół ekranu, bombarduje Londyn','Messerschmitty spadają z góry na ogon'];
 SITS[STAGE_LONDYN]=['15 września 1940, południe. Nad kanałem La Manche nadciąga wielka wyprawa:','Dorniery w osłonie Messerschmittów. Dywizjon 303 startuje z Northolt.'];
 BRIEF_VOICES[STAGE_LONDYN]=VO+'londyn.mp3';
+// Dywizjon 303: the two missions before London (dyw303.js).
+BRIEFS[STAGE_303A]={map:'1940',at:[-0.42,51.55],foe:[[[1.9,50.95],[-0.1,51.8]]],lines:['Dywizjon 303 powstaje w sierpniu 1940 r. z polskich lotników w Northolt.','Anglicy każą mu najpierw ćwiczyć — po angielsku i w szyku RAF.','30 sierpnia, w locie ćwiczebnym z Blenheimami, pojawia się wyprawa Luftwaffe.','Por. Ludwik Paszkiewicz odrywa się od szyku i zestrzeliwuje Bf 110.'],game:'W grze: trzy Blenheimy do osłony i krąg Bf 110 to wymysł dla rozgrywki.'};
+GOALS[STAGE_303A]=['OSŁOŃ BLENHEIMY','Lot ćwiczebny zamienia się w prawdziwą walkę','Bf 110 idą na Blenheimy — czerwony krąg to cel w opałach','Na koniec Bf 110 zamykają się w krąg obronny'];
+SITS[STAGE_303A]=['30 sierpnia 1940, popołudnie. Ćwiczenia z Blenheimami nad Hertfordshire.','Przez radio: nadlatuje niemiecka wyprawa. Por. Paszkiewicz wyłamuje się z szyku.'];
+BRIEF_VOICES[STAGE_303A]=VO+'dyw303-pierwsze.mp3';
+BRIEFS[STAGE_303B]={map:'1940',at:[-0.42,51.55],foe:[[[1.9,50.95],[0.19,51.27]],[[1.6,50.6],[0.3,51.1]]],lines:['Od 31 sierpnia Dywizjon 303 walczy jako jednostka bojowa.','Codziennie startuje przeciw wyprawom idącym nad Kent na Londyn.','6 września niemieckie myśliwce spadają na Polaków z góry.','Ranny i poparzony zostaje dowódca, mjr Zdzisław Krasnodębski.'],game:'W grze: imion kolegów nie podajemy, liczby są umowne.'};
+GOALS[STAGE_303B]=['OSŁANIAJ KOLEGÓW','Trzy Hurricane\'y dywizjonu atakują bombowce','Messerschmitty siadają im na ogon — zestrzel je','Na koniec trzy klucze Dornierów'];
+SITS[STAGE_303B]=['6 września 1940, rano. Nad Kentem ciągnie wyprawa na Londyn.','Koledzy idą na bombowce. Ty pilnujesz ich ogonów.'];
+BRIEF_VOICES[STAGE_303B]=VO+'dyw303-kent.mp3';

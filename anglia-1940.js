@@ -105,5 +105,5 @@ draw=function(){
     ctx.save();ctx.textAlign='right';ctx.font='10px monospace';ctx.fillStyle=ldCity===LD_CITY?'#a7e0b0':'#f0a27d';ctx.fillText('LONDYN: '+ldCity,584,ldRaid()?152:138);ctx.restore();return}
   if(paused)return;
   if(state==='scoreentry'&&flightBossCleared&&stage===STAGE_LONDYN){
-    ctx.fillStyle='#101d18';ctx.fillRect(60,520,480,100);centerText('NA ZACHODZIE 1940–1945',545,13,'#b6c4a6');centerText('BITWA O ANGLIĘ · 15 WRZEŚNIA 1940',577,14,'#e7cc8b');centerText('Etap I ukończony · kolejne etapy w przygotowaniu',605,13,'#b6c4a6')}
+    ctx.fillStyle='#101d18';ctx.fillRect(60,520,480,100);centerText('NA ZACHODZIE 1940–1945',545,13,'#b6c4a6');centerText('BITWA O ANGLIĘ · 15 WRZEŚNIA 1940',577,14,'#e7cc8b');centerText('Dywizjon 303 · trzy misje ukończone · dalsze w przygotowaniu',605,13,'#b6c4a6')}
 };

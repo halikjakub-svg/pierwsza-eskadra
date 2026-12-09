@@ -1,10 +1,10 @@
 // Assertions for check-londyn.cjs; runs inside the game sandbox. The West 1940-1945, stage I: the Battle of Britain.
 const calm=()=>{invul=999};
 // The third campaign: closed until "Wojna Obronna" is finished, then open with London as its first stage.
-assert.equal(CAMPAIGNS.length,3);const WEST=CAMPAIGNS[2];assert.equal(WEST.id,'1940');assert.deepEqual(WEST.stages,[STAGE_LONDYN]);
+assert.equal(CAMPAIGNS.length,3);const WEST=CAMPAIGNS[2];assert.equal(WEST.id,'1940');assert.deepEqual(WEST.stages,[STAGE_303A,STAGE_303B,STAGE_LONDYN]);
 state='title';assert.equal(WEST.open(),false);assert.equal(pickCampaign(2),false,'closed at first');draw();
 markDone(1);assert.equal(WEST.open(),true);assert.ok(pickCampaign(2));draw();credits=1;start();
-assert.equal(stage,STAGE_LONDYN);assert.equal(currentBattle.id,'londyn-1940');assert.equal(STAGE_INFO[stage].roman,'I');assert.equal(battles.length,7);draw();
+assert.equal(stage,STAGE_303A,'the campaign opens with 303');startStage(STAGE_LONDYN);briefing=null;assert.equal(currentBattle.id,'londyn-1940');assert.equal(STAGE_INFO[stage].roman,'III');assert.equal(battles.length,7);draw();
 // The way in: Bf 109s, and now and then a lone Dornier that bombs London if it gets past.
 let lone=false;for(let i=0;i<46*60;i++){calm();update(1/60);for(const e of foes)if(e.role==='do17'&&!e.raid)lone=true;if(i%120===0)draw()}
 assert.ok(lone,'lone Dorniers on the way');
