@@ -357,3 +357,19 @@ function plSentence(s,everyWord){
     if(/^u-boot/.test(bare))return 'U-Boot'+w.slice(6);
     const cap=PROPER_WORDS.has(bare)||at===0||everyWord&&bare.length>3||everyWord&&at===0;return cap?w.charAt(0).toLocaleUpperCase('pl')+w.slice(1):w});
 }
+// "Legendy Wschodu": three bonus missions after Studzianki (east-1945.js)
+THEATRES['east45']={b:[14.5,24.6,49.3,55.3],shapes:[{pts:PL39,close:true,fill:'#1b2a21',color:'#6f7d6c'},...EAST_RIVERS.map(r=>({pts:r,color:'#5f8a94'}))],
+  cities:[[21.01,52.23,'Warszawa'],[21.37,54.08,'Kętrzyn'],[17.03,51.11,'Wrocław'],[16.28,50.77,'Wałbrzych'],[18.65,54.35,'Gdańsk']],
+  foeLabel:'ewakuacja niemiecka',ownLabel:'',note:'mapa poglądowa · szary zarys: Polska w granicach z 1939 r. · ★ misje bonusowe: historia i legenda'};
+BRIEFS[STAGE_WOLF]={map:'east45',at:[21.49,54.08],foe:[[[21.5,54.1],[20.2,54.6]]],own:[],lines:['Wilczy Szaniec w Gierłoży pod Kętrzynem: kwatera Hitlera ukryta w mazurskim lesie.','20 lipca 1944 r. von Stauffenberg zostawia tu bombę; Hitler przeżywa zamach.','W styczniu 1945 r. Niemcy wysadzają bunkry i uciekają przed Armią Czerwoną.','Legenda mówi, że stąd wywieziono Bursztynową Komnatę. Nikt jej nie odnalazł.'],game:'MISJA BONUSOWA · bunkry i zamach są prawdziwe, skrzynie z bursztynem — to legenda.'};
+GOALS[STAGE_WOLF]=['ODNAJDŹ BUNKRY WILCZEGO SZAŃCA','Bunkry pod siatkami widać dopiero z bliska','B kruszy beton, odkryte stanowiska plot strzelają','Na koniec zatrzymaj Ju 52, które odlatują z lasu'];
+SITS[STAGE_WOLF]=['Styczeń 1945, puszcza pod Kętrzynem. Mróz, śnieg na świerkach.','Z lasu dochodzą wybuchy: Niemcy wysadzają własne bunkry.'];
+BRIEF_VOICES[STAGE_WOLF]=VO+'e45-wilczy-szaniec.mp3';
+BRIEFS[STAGE_RIESE]={map:'east45',at:[16.43,50.68],foe:[],own:[],lines:['Od 1943 r. w Górach Sowich więźniowie drążą dla Niemców kilometry sztolni.','Projekt nosi nazwę „Riese”, czyli Olbrzym. Tysiące ludzi giną przy budowie.','Do dziś nie wiadomo na pewno, czemu miał służyć: kwaterze, fabrykom, schronom.','Legendy mówią o „Dzwonie”, tajnej broni ukrytej w górach. Dowodów nie ma.'],game:'MISJA BONUSOWA · sztolnie i więźniowie są prawdziwi; Dzwon i światła — to legenda.'};
+GOALS[STAGE_RIESE]=['ZASYP SZTOLNIE RIESE','B zasypuje wejście do sztolni','Światła bez źródła zacinają karabiny — omijaj je','Dzwon można trafić tylko wtedy, gdy się otwiera'];
+SITS[STAGE_RIESE]=['Kwiecień 1945, Góry Sowie. Mgła w dolinach, resztki śniegu.','Nad hałdami i wejściami do sztolni krążą dziwne światła.'];
+BRIEF_VOICES[STAGE_RIESE]=VO+'e45-riese.mp3';
+BRIEFS[STAGE_GOLD]={map:'east45',at:[16.28,50.77],foe:[[[16.9,51.05],[16.3,50.8]]],own:[],lines:['W maju 1945 r. Niemcy uciekają z Dolnego Śląska przed frontem.','Wkrótce rodzi się opowieść: pociąg pancerny pełen złota wjechał pod Wałbrzychem','do tunelu w górach i już z niego nie wyjechał. W 2015 r. szukano go na 65. kilometrze','linii Wrocław–Wałbrzych. Wykopaliska niczego nie znalazły. Legenda trwa.'],game:'MISJA BONUSOWA · poszukiwania z 2015 r. są prawdziwe; sam pociąg — to legenda.'};
+GOALS[STAGE_GOLD]=['ZATRZYMAJ ZŁOTY POCIĄG','Pociąg jedzie do tunelu na górze ekranu','Bomby (B) na parowóz, karabin go tylko drapie','Rozbite wagony pokażą, co wiozły'];
+SITS[STAGE_GOLD]=['Maj 1945, dolina pod Wałbrzychem. Wiosna, kwitną drzewa.','Na torach dymi pociąg pancerny. Jedzie w stronę gór.'];
+BRIEF_VOICES[STAGE_GOLD]=VO+'e45-zloty-pociag.mp3';

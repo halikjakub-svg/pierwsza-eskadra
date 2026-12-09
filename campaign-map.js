@@ -39,7 +39,8 @@ function mapFrame(c){
   const k=Math.min(MAP_RECT.w/spanX,MAP_RECT.h/spanY);
   return c.mapFrame={xy:([lon,lat])=>[MAP_RECT.x+MAP_RECT.w/2+(lon-cx)*k*squash,MAP_RECT.y+MAP_RECT.h/2+(cy-lat)*k]};
 }
-const missionState=(i,k)=>{const n=clearedCount(i);return k<n?'done':k===n?'next':'locked'};
+// bonus missions (listed in a campaign's bonus) all open together once the campaign is finished
+const missionState=(i,k)=>{const n=clearedCount(i),c=CAMPAIGNS[i];if(k>=n&&c.bonus&&c.bonus.includes(c.stages[k])&&campaignDone(i))return (typeof bonusDone==='function'&&bonusDone(c.stages[k]))?'done':'next';return k<n?'done':k===n?'next':'locked'};
 function openCampaignMap(k){
   const c=CAMPAIGNS[campaignPick];if(!c.open())return false;
   mapOpen=true;mapAge=0;mapPick=k!==undefined&&k>=0?k:Math.min(clearedCount(campaignPick),c.stages.length-1);sound(520,.07,'triangle',.03);return true;

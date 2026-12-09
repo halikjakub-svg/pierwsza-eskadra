@@ -162,3 +162,22 @@ INTRO_SCENE[STAGE_STUD]=function(a){
   for(let i=0;i<4;i++){const s=(a*.8+i*.25)%1;ctx.fillStyle=`rgba(40,36,32,${.35*(1-s)})`;ctx.beginPath();ctx.arc(130+i*110,H*.4-s*120,16+s*36,0,7);ctx.fill()}
   for(let k=0;k<2;k++){const d=ease((a-k*.1)/.85);introPlane('player',W*(.4+k*.2),H+140-d*(H*.65)+k*60,0,1.7,70)}
 };
+// "Legendy Wschodu": snow over the bunkers, lights over the Owl Mountains, steam in the tunnel
+INTRO_ART[STAGE_WOLF]=introImg('assets/wilczy-szaniec-1945-v1.jpg');INTRO_ART[STAGE_RIESE]=introImg('assets/riese-1945-v1.jpg');INTRO_ART[STAGE_GOLD]=introImg('assets/zloty-pociag-1945-v1.jpg');
+INTRO_TEXT[STAGE_WOLF]=['WILCZY SZANIEC','★ LEGENDA · STYCZEŃ 1945'];INTRO_TEXT[STAGE_RIESE]=['RIESE','★ LEGENDA · GÓRY SOWIE 1945'];INTRO_TEXT[STAGE_GOLD]=['ZŁOTY POCIĄG','★ LEGENDA · WAŁBRZYCH 1945'];
+INTRO_SCENE[STAGE_WOLF]=function(a){
+  introGround(INTRO_ART[STAGE_WOLF],.6-a*.4,1.1);
+  for(let i=0;i<3;i++){const s=(a*.9+i*.33)%1;ctx.fillStyle=`rgba(255,190,110,${.5*(1-s)})`;ctx.beginPath();ctx.arc(150+i*150,H*.45+i*40,10+s*50,0,7);ctx.fill()}
+  const d=ease(a/.9);introPlane('player',W*.5,H+120-d*(H*.6),0,1.8,80);
+  ctx.strokeStyle='rgba(255,255,255,.45)';ctx.lineWidth=1.2;for(let i=0;i<50;i++){const x=(i*97+a*500)%(W+40)-20,y=(i*53+a*900)%H;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-5,y-10);ctx.stroke()}
+};
+INTRO_SCENE[STAGE_RIESE]=function(a){
+  introGround(INTRO_ART[STAGE_RIESE],.55-a*.35,1.1);
+  for(let i=0;i<5;i++){const x=W*(.2+i*.15)+Math.sin(a*5+i)*40,y=H*(.3+.08*Math.sin(a*3+i*2));ctx.fillStyle='rgba(200,255,220,.25)';ctx.beginPath();ctx.arc(x,y,22,0,7);ctx.fill();ctx.fillStyle='rgba(235,255,240,.9)';ctx.beginPath();ctx.arc(x,y,6,0,7);ctx.fill()}
+  const d=ease(a/.9);introPlane('player',W*.45,H+120-d*(H*.55),0,1.8,80);
+};
+INTRO_SCENE[STAGE_GOLD]=function(a){
+  introGround(INTRO_ART[STAGE_GOLD],.6-a*.45,1.1);
+  for(let i=0;i<6;i++){const s=(a*1.2+i/6)%1;ctx.fillStyle=`rgba(235,235,230,${.4*(1-s)})`;ctx.beginPath();ctx.arc(W*.54+s*30,H*.55-s*90,10+s*30,0,7);ctx.fill()}
+  const d=ease(a/.9);introPlane('player',W*.3+d*W*.2,H+120-d*(H*.6),.1,1.8,80);
+};

@@ -1,0 +1,240 @@
+'use strict';
+// "Legendy Wschodu": three bonus missions of the East campaign, opened together once Studzianki is
+// done. Loaded after east-1942.js. Each one stands on a real place and a real event, and plays the
+// legend that grew around it; the briefings tell the two apart.
+// ★ WILCZY SZANIEC, I 1945. Hitler's headquarters in the Masurian forest, left and blown up as the
+//   Red Army came. Bunkers hide under the trees and show only when the Jak flies close; a bomb
+//   cracks one. At the end the last Ju 52s climb away from the forest strip, one with crates the
+//   legend says were the Amber Room.
+// ★ RIESE, IV 1945. Tunnels in the Owl Mountains, dug by prisoners for a purpose nobody knows.
+//   Tunnel mouths take a bomb each; lights with no source jam the guns. At the end "Die Glocke",
+//   the Bell of the legend, rises from a shaft: it can be hit only while it opens and glows.
+// ★ ZŁOTY POCIĄG, V 1945. The train said to have vanished in a tunnel near Wałbrzych with gold.
+//   It climbs the line up the screen towards the tunnel; bombs on the locomotive stop it.
+const STAGE_WOLF=22.9375,STAGE_RIESE=22.96875,STAGE_GOLD=22.984375,BONUS_E=[STAGE_WOLF,STAGE_RIESE,STAGE_GOLD];
+const isBonusE=()=>BONUS_E.includes(stage),SEE_R=150,LIGHT_JAM=1.4,TRACK_X=340,TUNNEL_Y=150;
+let bunkers45=0,found45=0,bunkerClock=2,amberDown=false,escaped45=0,stopped45=0,aditClock=2,adits45=0,lights=[],lightClock=6,jamE=0,
+  bell=null,train=null,flakClock=4,bellWaves=[];
+EAST.push(...BONUS_E);
+Object.assign(VEH_PTS,{bunker:600,adit:500,wagon:400});
+for(const [n,id,date,fin] of [[STAGE_WOLF,'wilczy-szaniec-1945','1945-01-24','Wilczy Szaniec'],[STAGE_RIESE,'riese-1945','1945-04','Riese'],[STAGE_GOLD,'zloty-pociag-1945','1945-05','Złoty pociąg']])
+  battles[n-1]={id,date,player:'jak-1',boss:'bonusE',finale:fin,bossEntrySeconds:45,balance:{bossHealth:100,bombDamage:0,weakpointDamage:0,targetBossSeconds:[35,60]}};
+STAGE_INFO[STAGE_WOLF]={roman:'★',title:'WILCZY SZANIEC',date:'STYCZEŃ 1945',sub:'MISJA BONUSOWA · BUNKRY W LESIE · BURSZTYNOWA KOMNATA?'};
+STAGE_INFO[STAGE_RIESE]={roman:'★',title:'RIESE',date:'KWIECIEŃ 1945',sub:'MISJA BONUSOWA · SZTOLNIE GÓR SOWICH · DZWON?'};
+STAGE_INFO[STAGE_GOLD]={roman:'★',title:'ZŁOTY POCIĄG',date:'MAJ 1945',sub:'MISJA BONUSOWA · TUNEL POD WAŁBRZYCHEM · LEGENDA'};
+ZONES_1920[STAGE_WOLF]=[[0,'PUSZCZA MAZURSKA','ŚNIEG I ŚWIERKI'],[16,'GIERŁOŻ','BUNKRY POD SIATKAMI'],[34,'WILCZY SZANIEC','HISTORIA I LEGENDA · SCENERIA WYMYŚLONA']];
+ZONES_1920[STAGE_RIESE]=[[0,'GÓRY SOWIE','LAS I MGŁA'],[16,'SZTOLNIE','HAŁDY I WĄSKIE TORY'],[34,'SZYB','LEGENDA · SCENERIA WYMYŚLONA']];
+ZONES_1920[STAGE_GOLD]=[[0,'DOLINA','KOPALNIE I HAŁDY'],[16,'LINIA KOLEJOWA','WAŁBRZYCH'],[34,'TUNEL','LEGENDA · SCENERIA WYMYŚLONA']];
+scenes1920[STAGE_WOLF]=paintedScene('assets/wilczy-szaniec-1945-v1.jpg',-150,null);
+scenes1920[STAGE_RIESE]=paintedScene('assets/riese-1945-v1.jpg',-150,null);
+scenes1920[STAGE_GOLD]=paintedScene('assets/zloty-pociag-1945-v1.jpg',-150,null);
+
+// ---------- the bonus missions join the East list once Studzianki is done; they open together
+const eastC=CAMPAIGNS.find(c=>c.id==='1942');
+if(eastC){eastC.bonus=BONUS_E;eastC.mapView=[14.8,46,46.5,56.3]}
+const bonusKey=s=>'gunbus1915.bonus.'+s;
+function bonusDone(s){try{return localStorage.getItem(bonusKey(s))==='1'}catch{return false}}
+function bonusEInList(){
+  if(!eastC||typeof campaignDone!=='function')return;const i=CAMPAIGNS.indexOf(eastC);
+  if(campaignDone(i))for(const s of BONUS_E)if(!eastC.stages.includes(s))eastC.stages.push(s);
+  if(typeof markCleared==='function'&&!markCleared.bonusESafe){const mc=markCleared;markCleared=function(i,s){if(BONUS_E.includes(s))return;mc(i,s)};markCleared.bonusESafe=true}
+}
+const e45Advance=advanceStage;
+advanceStage=function(){if(isBonusE())return false;return e45Advance()};
+
+// ================= Wilczy Szaniec
+function spawnBunker(y){const flak=Math.random()<.35;bunkers45++;
+  return addVehicle('bunker',rand(70,530),y??-40,0,0,{enemyE:false,armored:true,hp:2,seen:false,flak,fire:rand(1.5,2.5)})}
+function wolfTick(dt){
+  for(const v of vehicles){if(v.dead||v.kind!=='bunker')continue;
+    if(!v.seen&&Math.hypot(v.x-player.x,v.y-player.y)<SEE_R){v.seen=true;found45++;score+=100;label(v.x,v.y-24,'BUNKIER POD SIATKĄ +100','#e8f2ff');sound(700,.08,'triangle',.03)}
+    // a revealed flak bunker fires back
+    if(v.seen&&v.flak&&v.y>60&&v.y<640){v.fire-=dt;if(v.fire<=0){v.fire=2.2;const a=Math.atan2(player.y-v.y,player.x-v.x);shots.push({x:v.x,y:v.y,vx:Math.cos(a)*170,vy:Math.sin(a)*170,ground:true});v.flash=.12}}}
+  if(!boss&&!finale&&t<currentBattle.bossEntrySeconds-3){bunkerClock-=dt;if(bunkerClock<=0){bunkerClock=rand(2.6,3.6);spawnBunker()}}
+}
+function spawnEscape(x,amber){
+  const e={role:'escE',group:newGroup44(1),x,y:845,hp:amber?10:7,age:0,fire:Infinity,speed:0,move:escapeMove,sprite:'ju52',amber:!!amber};
+  foes.push(e);planesSent++;return e;
+}
+function escapeMove(e,dt){
+  e.y-=(e.amber?48:56)*dt;e.x+=Math.sin(e.age*.6)*10*dt;
+  if(e.y<-70){escaped45++;label(e.x,40,e.amber?'SKRZYNIE ODLECIAŁY W NIEZNANE':'JU 52 UCIEKŁ','#ff9a7a');e.y=900;e.hp=0}
+}
+function spawnWolfBoss(){
+  boss={x:-500,y:0,hp:100,max:100,fire:1,aircraft:false,kind:'bonusE',name:'OSTATNI LOT Z GIERŁOŻY',reward:7000,age:0,total:5,sent:0,clock:.5};
+  label(300,330,'JU 52 STARTUJĄ Z LEŚNEGO LĄDOWISKA · JEDEN WIEZIE SKRZYNIE');sound(120,.6,'sawtooth');
+}
+
+// ================= Riese
+function spawnAdit(){adits45++;return addVehicle('adit',rand(80,520),-40,0,0,{enemyE:false,armored:true,hp:2})}
+function spawnLight(){lights.push({x:rand(60,540),y:-30,vx:rand(-40,40),vy:rand(60,90),age:0,r:rand(5,8)})}
+function lightsTick(dt){
+  for(const f of lights){f.age+=dt;f.x+=f.vx*dt+Math.sin(f.age*2.3)*40*dt;f.y+=f.vy*dt;
+    // drawn to the aircraft once close; touching it jams the guns
+    const dx=player.x-f.x,dy=player.y-f.y,d=Math.hypot(dx,dy);if(d<200){f.x+=dx/d*40*dt;f.y+=dy/d*30*dt}
+    if(d<48&&jamE<=0){jamE=LIGHT_JAM;label(player.x,player.y-60,'KARABINY ZACIĘTE · ŚWIATŁO BEZ ŹRÓDŁA','#c8ffd8');sound(1300,.3,'sine',.03)}}
+  lights=lights.filter(f=>f.y<860&&f.x>-60&&f.x<660);
+}
+function rieseTick(dt){
+  lightsTick(dt);
+  if(!boss&&!finale&&t<currentBattle.bossEntrySeconds-3){
+    aditClock-=dt;if(aditClock<=0){aditClock=rand(3,4);spawnAdit()}
+    lightClock-=dt;if(lightClock<=0){lightClock=rand(5,7);for(let i=0;i<3;i++)spawnLight();label(300,110,'ŚWIATŁA NAD GÓRAMI','#c8ffd8')}}
+}
+function spawnBell(){
+  bell={x:300,y:330,rise:0,state:'closed',clock:3,hp:30,max:30,glow:0,pulse:0,flash:0};
+  boss={x:-500,y:0,hp:100,max:100,fire:1,aircraft:false,kind:'bonusE',name:'DZWON · DIE GLOCKE',reward:9000,age:0};
+  label(300,250,'Z SZYBU WYNURZA SIĘ DZWON · STRZELAJ, GDY SIĘ OTWIERA');sound(90,.9,'sine',.05);
+}
+function bellTick(b,dt){
+  const g=bell;g.flash=Math.max(0,g.flash-dt);g.rise=Math.min(1,g.rise+dt*.5);g.clock-=dt;g.pulse+=dt;
+  if(g.state==='closed'){// the hum: rings go out, and near the Bell the guns jam
+    if(g.clock<=0){g.state='open';g.clock=2.6;sound(220,.4,'sine',.04)}
+    if(Math.random()<dt*.9)bellWaves.push({r:30,age:0});
+    if(Math.hypot(player.x-g.x,player.y-g.y)<170&&jamE<=0){jamE=1;label(player.x,player.y-60,'DZWON BUCZY · KARABINY ZACIĘTE','#c8ffd8')}}
+  else{if(g.clock<=0){g.state='closed';g.clock=rand(3,3.8);for(let i=0;i<3;i++)spawnLight()}
+    for(const u of bullets){if(Math.abs(u.x-g.x)<34&&Math.abs(u.y-g.y)<40){u.y=-999;g.hp--;g.flash=.08}}}
+  for(const w of bellWaves){w.age+=dt;w.r+=150*dt;if(!w.hit&&Math.abs(Math.hypot(player.x-g.x,player.y-g.y)-w.r)<10&&g.rise>=1){w.hit=true;hurt()}}
+  bellWaves=bellWaves.filter(w=>w.age<2.4);lightsTick(dt);
+  b.hp=100*Math.max(0,g.hp)/g.max;if(g.hp<=0){burst(g.x,g.y,50);burst(g.x,g.y-20,30);label(g.x,g.y-60,'DZWON ZAMILKŁ','#c8ffd8');endBonus(b)}
+}
+
+// ================= the gold train
+function spawnTrain(){
+  train={y:900,speed:24,loco:6,max:6,stopped:false,gone:false,wagons:[{kind:'flak',hp:2,fire:2},{kind:'gold',hp:2,open:''},{kind:'gold',hp:2,open:''},{kind:'gold',hp:2,open:''}],flash:0,steam:[]};
+  boss={x:-500,y:0,hp:100,max:100,fire:1,aircraft:false,kind:'bonusE',name:'ZŁOTY POCIĄG',reward:9000,age:0};
+  if(ammo<8)ammo=8;label(300,330,'POCIĄG PANCERNY JEDZIE DO TUNELU · BOMBY NA PAROWÓZ');sound(110,.7,'sawtooth');
+}
+const wagonY=i=>train.y+46+i*46;
+function trainTick(b,dt){
+  const tr=train;tr.flash=Math.max(0,tr.flash-dt);
+  if(!tr.stopped&&!tr.gone){tr.y-=tr.speed*dt;if(Math.random()<dt*6)tr.steam.push({x:TRACK_X+rand(-3,3),y:tr.y-18,age:0})}
+  for(const s of tr.steam){s.age+=dt;s.y+=dt*30;s.x+=dt*12}tr.steam=tr.steam.filter(s=>s.age<1.6);
+  // the guns scratch the locomotive; the flak wagon fires at the Jak
+  for(const u of bullets){if(Math.abs(u.x-TRACK_X)<14&&Math.abs(u.y-tr.y)<26&&!tr.stopped){u.y=-999;tr.chip=(tr.chip||0)+1;if(tr.chip>=14){tr.chip=0;tr.loco--;tr.flash=.12}}}
+  const f=tr.wagons[0];if(f.hp>0&&!tr.gone){f.fire-=dt;const y=wagonY(0);if(f.fire<=0&&y>60&&y<700){f.fire=1.7;const a=Math.atan2(player.y-y,player.x-TRACK_X);for(let i=0;i<2;i++)shots.push({x:TRACK_X,y,vx:Math.cos(a+(i-.5)*.1)*180,vy:Math.sin(a+(i-.5)*.1)*180,ground:true})}}
+  if(tr.loco<=0&&!tr.stopped){tr.stopped=true;stopped45=1;burst(TRACK_X,tr.y,40);label(TRACK_X,tr.y-40,'PAROWÓZ STANĄŁ!','#ffe09a');b.endAt=b.age+3}
+  if(!tr.stopped&&tr.y<TUNNEL_Y+10&&!tr.gone){tr.gone=true;label(300,TUNNEL_Y+60,'POCIĄG ZNIKNĄŁ W TUNELU · JAK W LEGENDZIE','#ff9a7a');b.endAt=b.age+2.5}
+  if(tr.gone)tr.y-=tr.speed*dt;
+  b.hp=100*Math.max(0,tr.loco)/tr.max;if(b.endAt!==undefined&&b.age>=b.endAt)endBonus(b);
+}
+function bombTrain(x,y,r){
+  const tr=train;if(!tr||tr.gone)return;const reach=(r||60)+12;
+  if(!tr.stopped&&Math.hypot(x-TRACK_X,y-tr.y)<reach){tr.loco-=2;tr.flash=.2;burst(TRACK_X,tr.y,18);if(tr.loco>0)label(TRACK_X,tr.y-30,'PAROWÓZ TRAFIONY · JESZCZE!','#ffe09a')}
+  tr.wagons.forEach((w,i)=>{const wy=wagonY(i);if(w.hp<=0||Math.hypot(x-TRACK_X,y-wy)>reach)return;w.hp-=2;burst(TRACK_X,wy,14);
+    if(w.hp<=0){if(w.kind==='flak'){score+=VEH_PTS.wagon;label(TRACK_X,wy-20,'WAGON PLOT ROZBITY +'+VEH_PTS.wagon,'#ffba70')}
+      else{const what=['SKRZYNIE Z KAMIENIAMI','PUSTE SKRZYNIE','STARE AKTA I PAPIERY'][i%3];w.open=what;label(TRACK_X,wy-20,'WAGON ROZBITY: '+what,'#e8f2ff')}}});
+}
+
+// ================= the end of a bonus mission and its tally
+function tickBonus(b,dt){
+  b.age+=dt;
+  if(stage===STAGE_WOLF){b.clock-=dt;if(b.sent<b.total&&b.clock<=0){b.clock=rand(1.6,2.4);spawnEscape(rand(140,460),b.sent===2);b.sent++}
+    const up=foes.filter(e=>e.role==='escE'&&e.hp>0).length;b.hp=100*(b.total-b.sent+up)/b.total;if(b.sent>=b.total&&!up)endBonus(b)}
+  else if(stage===STAGE_RIESE){if(bell)bellTick(b,dt)}
+  else if(train)trainTick(b,dt);
+}
+function endBonus(b){
+  if(finale)return;boss=null;hazards=[];shots=[];let rows=tallyRows(),bonus=0,head='LEGENDA SPRAWDZONA';
+  if(stage===STAGE_WOLF){const shot=5-escaped45;bonus=found45*150+shot*500;rows=rows.concat([['BUNKRY ODNALEZIONE ×'+found45,found45*150],['JU 52 ZATRZYMANE '+shot+' / 5',shot*500],['BURSZTYNOWA KOMNATA: '+(amberDown?'SKRZYNIE W JEZIORZE':'NIE WIADOMO GDZIE'),0]]);head='WILCZY SZANIEC OPUSZCZONY'}
+  else if(stage===STAGE_RIESE){bonus=adits45Closed*300;rows=rows.concat([['SZTOLNIE ZASYPANE ×'+adits45Closed,bonus],['DZWON: NIGDY GO NIE ODNALEZIONO',0]]);head='GÓRY SOWIE MILCZĄ'}
+  else{const st=!!(train&&train.stopped);bonus=st?5000:0;const opened=train?train.wagons.filter(w=>w.open).map(w=>w.open):[];
+    rows=rows.concat([[st?'POCIĄG ZATRZYMANY PRZED TUNELEM':'POCIĄG ZNIKNĄŁ W TUNELU',bonus],['ZŁOTO W WAGONACH: '+(opened.length?'NIE ZNALEZIONO':'NIE SPRAWDZONO'),0]]);head=st?'ZŁOTY POCIĄG ZATRZYMANY':'LEGENDA TRWA'}
+  score+=b.reward+bonus;finale={phase:'tally',age:0,rows};label(300,200,head+' +'+b.reward);
+  try{localStorage.setItem(bonusKey(stage),'1')}catch{}
+}
+let adits45Closed=0;
+
+// ================= hooks
+function reset45E(){bunkers45=0;found45=0;bunkerClock=1.5;amberDown=false;escaped45=0;stopped45=0;aditClock=1.5;adits45=0;adits45Closed=0;lights=[];lightClock=5;jamE=0;bell=null;train=null;flakClock=4;bellWaves=[]}
+const e45Stage=startStage;
+startStage=function(n){
+  e45Stage(n);if(!BONUS_E.includes(n))return;reset45E();
+  ammo=n===STAGE_WOLF?6:n===STAGE_RIESE?6:5;
+  if(n===STAGE_WOLF)for(let i=0;i<3;i++)spawnBunker(120+i*160);
+  statusEl.textContent=({[STAGE_WOLF]:'Wilczy Szaniec 1945 · bunkry widać dopiero z bliska — leć nisko nad lasem, B kruszy beton',
+    [STAGE_RIESE]:'Riese 1945 · B zasypuje sztolnie, światła zacinają karabiny — na końcu Dzwon, strzelaj, gdy się otwiera',
+    [STAGE_GOLD]:'Złoty pociąg 1945 · pociąg jedzie do tunelu — bomby (B) na parowóz, zanim zniknie w górach'})[n];
+};
+const e45Start=start;
+start=function(){reset45E();e45Start()};
+const e45Update=update;
+update=function(dt){
+  e45Update(dt);
+  if(!isBonusE()||state!=='play'||paused||(typeof briefing!=='undefined'&&briefing)||(typeof intro!=='undefined'&&intro))return;
+  jamE=Math.max(0,jamE-dt);if(jamE>0)fireClock=Math.max(fireClock,.1);
+  if(finale)return;
+  if(stage===STAGE_WOLF)wolfTick(dt);
+  if(stage===STAGE_RIESE&&!bell)rieseTick(dt);
+  if(stage===STAGE_GOLD&&!boss&&t<currentBattle.bossEntrySeconds-3){flakClock-=dt;if(flakClock<=0){flakClock=rand(4,6);addVehicle('flak',rand(70,530),-40,0,0,{})}}
+};
+const e45Detonate=detonate;
+detonate=function(x,y,radius,damageBoss,source){
+  // what a bomb does to the bonus targets is settled here, before the East rules see them
+  if(isBonusE()){for(const v of vehicles)if(!v.dead&&(v.kind==='bunker'||v.kind==='adit')&&Math.hypot(v.x-x,v.y-y)<(radius||60)+10){v.hp=0;vehicleDown(v,'bomb')}
+    if(stage===STAGE_GOLD)bombTrain(x,y,radius)}
+  e45Detonate(x,y,radius,damageBoss,source);
+};
+const e45VehDown=vehicleDown;
+vehicleDown=function(v,how){
+  if(v.kind==='bunker'||v.kind==='adit'){if(v.dead)return;v.dead=true;const pts=VEH_PTS[v.kind];score+=pts*(double>0?2:1);burst(v.x,v.y,22);wrecks44.push({x:v.x,y:v.y,age:0,kind:v.kind});
+    if(v.kind==='adit')adits45Closed++;else if(!v.seen){v.seen=true;found45++}
+    label(v.x,v.y-18,(v.kind==='adit'?'SZTOLNIA ZASYPANA':'BUNKIER ZNISZCZONY')+' +'+pts,'#ffba70');return}
+  e45VehDown(v,how);
+};
+const e45Down=downFoe;
+downFoe=function(e){e45Down(e);if(e.role==='escE'){score+=500;if(e.amber){amberDown=true;label(e.x,e.y,'JU 52 ZE SKRZYNIAMI SPADA DO JEZIORA +500','#ffe09a')}else label(e.x,e.y,'JU 52 ZESTRZELONY +500','#ffba70')}};
+const e45Boss=spawnBoss,e45Tick=tickBoss,e45Battery=drawBattery;
+spawnBoss=function(){if(!isBonusE()){e45Boss();return}if(stage===STAGE_WOLF)spawnWolfBoss();else if(stage===STAGE_RIESE)spawnBell();else spawnTrain()};
+tickBoss=function(b,dt){if(b.kind==='bonusE')tickBonus(b,dt);else e45Tick(b,dt)};
+drawBattery=function(b){if(b.kind!=='bonusE')e45Battery(b)};
+const e45DrawFoe=drawFoe;
+drawFoe=function(e){if(e.role==='escE'){const b=bakedFor('ju52');if(b){drawBaked(b,e.x,e.y,0,{flash:e.flash>0?.75:0,shadow:[12,18],prop:9});
+  if(e.amber){ctx.font='bold 10px Georgia';ctx.textAlign='center';ctx.fillStyle='#ffd36e';ctx.fillText('SKRZYNIE?',e.x,e.y+52)}return}}e45DrawFoe(e)};
+
+// ---------- drawing
+const e45DrawVehicle=drawVehicle;
+drawVehicle=function(v){
+  if(v.kind==='bunker'){const d=Math.hypot(v.x-player.x,v.y-player.y),a=v.seen?1:clamp(1-(d-SEE_R)/110,.12,1);ctx.save();ctx.globalAlpha=a;ctx.translate(v.x,v.y);
+    ctx.fillStyle='rgba(0,0,0,.35)';ctx.fillRect(-13,-9,30,24);ctx.fillStyle=v.flash>0?'#eee':'#8d8f88';ctx.strokeStyle='#2a2b27';ctx.lineWidth=1.5;ctx.fillRect(-15,-12,30,24);ctx.strokeRect(-15,-12,30,24);
+    ctx.fillStyle='#3e403a';ctx.fillRect(-9,-3,18,4);if(!v.seen){ctx.strokeStyle='rgba(60,80,55,.8)';for(let i=-14;i<15;i+=5){ctx.beginPath();ctx.moveTo(i,-13);ctx.lineTo(i+6,13);ctx.stroke()}}
+    if(v.flak&&v.seen){ctx.fillStyle='#2a2b27';ctx.fillRect(-1.5,-20,3,10)}ctx.restore();return}
+  if(v.kind==='adit'){ctx.save();ctx.translate(v.x,v.y);ctx.fillStyle='#6f6a60';ctx.beginPath();ctx.ellipse(0,8,24,10,0,0,7);ctx.fill();
+    ctx.fillStyle=v.flash>0?'#555':'#0d0d0c';ctx.beginPath();ctx.arc(0,0,13,Math.PI,0);ctx.lineTo(13,6);ctx.lineTo(-13,6);ctx.closePath();ctx.fill();ctx.strokeStyle='#8a8476';ctx.lineWidth=3;ctx.stroke();ctx.restore();return}
+  e45DrawVehicle(v);
+};
+function drawTrainE(){
+  const tr=train;if(!tr)return;
+  if(stage===STAGE_GOLD){// the tunnel mouth the line runs into
+    ctx.fillStyle='#4b4a44';ctx.beginPath();ctx.ellipse(TRACK_X,TUNNEL_Y+4,46,22,0,Math.PI,0);ctx.fill();ctx.fillStyle='#070707';ctx.beginPath();ctx.ellipse(TRACK_X,TUNNEL_Y+6,30,16,0,Math.PI,0);ctx.fill()}
+  ctx.save();ctx.beginPath();ctx.rect(0,tr.gone?TUNNEL_Y+6:0,600,800);ctx.clip();
+  tr.wagons.forEach((w,i)=>{const y=wagonY(i);ctx.fillStyle='rgba(0,0,0,.35)';ctx.fillRect(TRACK_X-10,y-18,26,42);
+    ctx.fillStyle=w.hp<=0?'#2d2a26':w.kind==='flak'?'#5b604e':'#5f4a35';ctx.strokeStyle='#16140f';ctx.lineWidth=1.5;ctx.fillRect(TRACK_X-13,y-20,26,40);ctx.strokeRect(TRACK_X-13,y-20,26,40);
+    if(w.kind==='flak'&&w.hp>0){ctx.fillStyle='#22241d';ctx.beginPath();ctx.arc(TRACK_X,y,7,0,7);ctx.fill()}
+    if(w.kind==='gold'&&w.hp>0){ctx.fillStyle='#c9a24f';ctx.font='bold 12px Georgia';ctx.textAlign='center';ctx.fillText('?',TRACK_X,y+4)}});
+  ctx.fillStyle='rgba(0,0,0,.35)';ctx.fillRect(TRACK_X-11,tr.y-24,28,52);ctx.fillStyle=tr.flash>0?'#ddd':'#2f3230';ctx.strokeStyle='#0d0d0c';ctx.lineWidth=1.5;ctx.fillRect(TRACK_X-14,tr.y-26,28,52);ctx.strokeRect(TRACK_X-14,tr.y-26,28,52);
+  ctx.fillStyle='#55534c';ctx.beginPath();ctx.arc(TRACK_X,tr.y-14,6,0,7);ctx.fill();ctx.fillStyle='#8c1f17';ctx.fillRect(TRACK_X-14,tr.y-28,28,4);ctx.restore();
+  for(const s of tr.steam){ctx.fillStyle=`rgba(230,230,225,${.5*(1-s.age/1.6)})`;ctx.beginPath();ctx.arc(s.x,s.y,5+s.age*12,0,7);ctx.fill()}
+}
+function drawBellE(){
+  const g=bell;if(!g)return;const k=g.rise,open=g.state==='open';
+  ctx.fillStyle='#2e2d29';ctx.beginPath();ctx.ellipse(g.x,g.y+30,56,20,0,0,7);ctx.fill();ctx.fillStyle='#0a0a09';ctx.beginPath();ctx.ellipse(g.x,g.y+30,42,14,0,0,7);ctx.fill();
+  for(const w of bellWaves){ctx.strokeStyle=`rgba(170,255,200,${.45*(1-w.age/2.4)})`;ctx.lineWidth=3;ctx.beginPath();ctx.arc(g.x,g.y,w.r,0,7);ctx.stroke()}
+  ctx.save();ctx.translate(g.x,g.y+30-k*30);const glow=open?.6+.3*Math.sin(g.pulse*14):.15+.1*Math.sin(g.pulse*4);
+  const gr=ctx.createRadialGradient?ctx.createRadialGradient(0,0,4,0,0,70):null;if(gr){gr.addColorStop(0,`rgba(190,255,215,${glow})`);gr.addColorStop(1,'rgba(190,255,215,0)');ctx.fillStyle=gr;ctx.beginPath();ctx.arc(0,0,70,0,7);ctx.fill()}
+  ctx.fillStyle=g.flash>0?'#fff':open?'#9a8f6c':'#5c574a';ctx.strokeStyle='#1b1a16';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-10,-30);ctx.quadraticCurveTo(-26,-24,-30,22);ctx.lineTo(30,22);ctx.quadraticCurveTo(26,-24,10,-30);ctx.closePath();ctx.fill();ctx.stroke();
+  if(open){ctx.fillStyle='rgba(200,255,220,.85)';ctx.fillRect(-30,14,60,6)}ctx.restore();
+}
+const e45Background=background;
+background=function(){e45Background();if(!isBonusE()||state!=='play')return;if(stage===STAGE_GOLD)drawTrainE();if(stage===STAGE_RIESE)drawBellE()};
+const e45Draw=draw;
+draw=function(){
+  bonusEInList();e45Draw();
+  if(!isBonusE()||state!=='play'||(typeof briefing!=='undefined'&&briefing)||(typeof intro!=='undefined'&&intro))return;
+  ctx.save();
+  for(const f of lights){const a=.6+.4*Math.sin(f.age*9);ctx.fillStyle=`rgba(200,255,220,${.25*a})`;ctx.beginPath();ctx.arc(f.x,f.y,f.r*3,0,7);ctx.fill();ctx.fillStyle=`rgba(235,255,240,${a})`;ctx.beginPath();ctx.arc(f.x,f.y,f.r,0,7);ctx.fill()}
+  if(jamE>0){ctx.fillStyle='rgba(200,255,220,.07)';ctx.fillRect(0,0,600,800);ctx.fillStyle='#c8ffd8';ctx.font='bold 12px monospace';ctx.textAlign='center';ctx.fillText('ZACIĘCIE · '+jamE.toFixed(1)+' s',player.x,player.y+56)}
+  ctx.textAlign='right';ctx.font='10px monospace';ctx.fillStyle='#e8dfc7';
+  ctx.fillText(stage===STAGE_WOLF?'BUNKRY ODNALEZIONE: '+found45:stage===STAGE_RIESE?'SZTOLNIE ZASYPANE: '+adits45Closed:train?'PAROWÓZ: '+Math.max(0,train.loco)+' / '+train.max:'BOMBY: '+ammo,584,boss?152:138);
+  ctx.restore();
+};

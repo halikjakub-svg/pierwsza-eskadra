@@ -304,6 +304,7 @@ draw=function(){
     if(g){g.addColorStop(0,'rgba(232,240,248,0)');g.addColorStop(1,`rgba(232,240,248,${.93*k})`);ctx.fillStyle=g}else ctx.fillStyle=`rgba(232,240,248,${.6*k})`;ctx.fillRect(0,86,600,714);
     ctx.strokeStyle=`rgba(255,255,255,${.6*k})`;ctx.lineWidth=1.2;for(let i=0;i<70;i++){const x=(i*97+t*260)%640-20,y=(i*53+t*420)%720+86;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-7,y-12);ctx.stroke()}}
   ctx.textAlign='right';ctx.font='10px monospace';
+  if(stage>STAGE_STUD){ctx.restore();return}
   const hud=stage===STAGE_STAL?['DOTARŁO DO KOTŁA: '+delivered42,delivered42>3]:stage===STAGE_KURSK?['PRZEŁAMANIA: '+broke+' · PTAB: '+ammo,broke>2]:
     stage===STAGE_LENINO?['PIECHOTA: '+infantry.reduce((s,g)=>s+Math.max(0,g.men),0)+' / 50',infantry.reduce((s,g)=>s+Math.max(0,g.men),0)<30]:['T-34: '+allies.filter(a=>!a.dead).length+' / '+allies.length,allies.filter(a=>!a.dead).length<3];
   ctx.fillStyle=hud[1]?'#f0a27d':'#a7e0b0';ctx.fillText(hud[0],584,boss?152:138);
