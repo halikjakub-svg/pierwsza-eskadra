@@ -144,6 +144,7 @@ function bedFor(n){const src=briefBedFor(n);if(!briefSound.beds[src]){const a=ne
 function tickBriefSound(dt){
   const s=briefSound,on=briefing&&state==='play'&&!paused&&briefAudioOk();
   if(on){
+    if(typeof stopRadio==='function')stopRadio();
     const bed=bedFor(briefing.n);
     if(s.bed&&s.bed!==bed){s.bed.pause();s.bedLevel=0}
     s.bed=bed;s.bedLevel=Math.min(BED_VOLUME,s.bedLevel+dt*.5);bed.volume=s.bedLevel;if(bed.paused){bed.currentTime=0;bed.play().catch(()=>{})}
@@ -167,12 +168,18 @@ arcadeTick=function(dt){briefArcadeTick(dt);if(!briefing)return;
 // George again, filtered and with static so it sounds like a radio set. One reused player.
 const RADIO={mission:'assets/audio/voice/radio-mission.mp3',campaign:'assets/audio/voice/radio-campaign.mp3'},RADIO_AT=.5;
 let radioPlayer=null,radioFor=null;
+// Fetched ahead, at load: played only when it is needed, a late download would start the call
+// over the next briefing. And it never plays past the start of the next briefing (tickBriefSound).
+const radioCache=typeof Audio!=='undefined'?Object.fromEntries(Object.entries(RADIO).map(([k,src])=>{const a=new Audio();a.preload='auto';a.src=src;return [k,a]})):{};
+function stopRadio(){if(radioPlayer&&!radioPlayer.paused)radioPlayer.pause()}
 const radioTick=arcadeTick;
 arcadeTick=function(dt){radioTick(dt);
   if(state!=='departure'||typeof victoryFlight==='undefined'||!victoryFlight||victoryFlight===radioFor||victoryFlight.age<RADIO_AT)return;
   radioFor=victoryFlight;if(muted||typeof Audio==='undefined')return;
   const last=typeof CAMPAIGNS!=='undefined'&&CAMPAIGNS[campaignPick]&&stage===CAMPAIGNS[campaignPick].last&&(typeof practice==='undefined'||practice===null);
-  radioPlayer??=new Audio();radioPlayer.pause();radioPlayer.src=last?RADIO.campaign:RADIO.mission;radioPlayer.volume=.9;radioPlayer.play().catch(()=>{})};
+  stopRadio();radioPlayer=radioCache[last?'campaign':'mission']||new Audio(last?RADIO.campaign:RADIO.mission);
+  // still not loaded well into the fly-away: skip the call rather than let it run into the briefing
+  if(radioPlayer.readyState<2&&victoryFlight.age>1.5)return;radioPlayer.currentTime=0;radioPlayer.volume=.9;radioPlayer.play().catch(()=>{})};
 const briefUpdate=update;
 update=function(dt){tickBriefSound(dt);if(briefing&&state==='play'&&!paused){briefing.age+=dt;keys.b=keys.shift=false;return}if(state!=='play')briefing=null;briefUpdate(dt)};
 const briefDraw=draw;
