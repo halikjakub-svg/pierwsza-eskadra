@@ -206,3 +206,15 @@ BRIEFS[STAGE_303B]={map:'1940',at:[-0.42,51.55],foe:[[[1.9,50.95],[0.19,51.27]],
 GOALS[STAGE_303B]=['OSŁANIAJ KOLEGÓW','Trzy Hurricane\'y dywizjonu atakują bombowce','Messerschmitty siadają im na ogon — zestrzel je','Na koniec trzy klucze Dornierów'];
 SITS[STAGE_303B]=['6 września 1940, rano. Nad Kentem ciągnie wyprawa na Londyn.','Koledzy idą na bombowce. Ty pilnujesz ich ogonów.'];
 BRIEF_VOICES[STAGE_303B]=VO+'dyw303-kent.mp3';
+// Dieppe 1942 and Tunisia 1943 (west-1942.js).
+const TUN_COAST=[[6.9,36.88],[7.77,36.9],[8.6,36.95],[9.2,37.2],[9.87,37.27],[10.25,37.0],[10.18,36.8],[10.5,36.75],[11.05,37.08],[10.95,36.7],[10.6,36.4],[10.64,35.83],[10.83,35.77],[11.06,35.5],[10.76,34.74],[10.3,34.3],[10.1,33.88],[10.45,33.6],[10.9,33.8],[11.15,33.3],[11.5,33.15],[12.2,32.9]];
+THEATRES['1943']={b:[6.5,12.8,32.4,38.2],shapes:[{pts:TUN_COAST,color:'#b69a5a'}],cities:[[10.18,36.8,'Tunis'],[9.87,37.27,'Bizerta'],[10.76,34.74,'Sfaks'],[10.1,33.88,'Gabes']],
+  foeLabel:'Luftwaffe',ownLabel:'',note:'mapa poglądowa · wybrzeże w uproszczeniu'};
+BRIEFS[STAGE_DIEPPE]={map:'1940',at:[-0.42,51.55],foe:[[[1.6,49.6],[1.1,50.0]],[[2.3,49.9],[1.2,50.1]]],lines:['Od 1941 r. polskie dywizjony latają na Spitfire’ach nad okupowaną Francję.','19 sierpnia 1942 r. alianci lądują w Dieppe — to operacja Jubilee.','Polskie Skrzydło osłania desant i okręty przed Luftwaffe.','Dywizjon 303 zgłasza tego dnia najwięcej zestrzeleń spośród dywizjonów RAF.'],game:'W grze: trzy okręty do osłony i liczby nalotów są umowne.'};
+GOALS[STAGE_DIEPPE]=['OSŁANIAJ FLOTĘ','Spitfire nad kanałem La Manche, osłona desantu','Dorniery idą na okręty — czerwony krąg to okręt w opałach','Na koniec flota się wycofuje, a Luftwaffe rzuca wszystko'];
+SITS[STAGE_DIEPPE]=['19 sierpnia 1942, przedpołudnie. Nad Dieppe trwa walka.','Okręty czekają na powrót żołnierzy. Fw 190 i Dorniery nadlatują od lądu.'];
+BRIEF_VOICES[STAGE_DIEPPE]=VO+'west-dieppe.mp3';
+BRIEFS[STAGE_TUNIS]={map:'1943',at:[10.1,33.6],foe:[[[10.2,36.7],[10.0,34.2]],[[9.6,36.4],[9.8,34.4]]],lines:['Na początku 1943 r. do Afryki Północnej przybywa piętnastu polskich pilotów.','To Polski Zespół Myśliwski — „Cyrk Skalskiego” — w składzie 145 Dywizjonu RAF.','Od marca do maja 1943 r. walczy nad Tunezją, aż do kapitulacji wojsk Osi.','Mjr Stanisław Skalski obejmuje potem brytyjski 601 Dywizjon — jako pierwszy Polak.'],game:'W grze: stanowiska do osłony i wyprawa Stuk to wymysł dla rozgrywki.'};
+GOALS[STAGE_TUNIS]=['OSŁANIAJ STANOWISKA','Wolne polowanie nad pustynią Tunezji','Stuki nurkują na nasze stanowiska — zestrzel je przed zrzutem','Na koniec wielka wyprawa Ju 87'];
+SITS[STAGE_TUNIS]=['Kwiecień 1943, Tunezja. Front przesuwa się na północ.','Cyrk Skalskiego leci na polowanie. Pod skrzydłami nasze czołgi i działa.'];
+BRIEF_VOICES[STAGE_TUNIS]=VO+'west-tunezja.mp3';

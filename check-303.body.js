@@ -1,6 +1,6 @@
 // Assertions for check-303.cjs; runs inside the game sandbox. The two 303 missions before London.
 const westC=CAMPAIGNS.find(c=>c.id==='1940');
-assert.deepEqual(westC.stages,[STAGE_303A,STAGE_303B,STAGE_LONDYN],'the West campaign: first victory, Kent, London');
+assert.deepEqual(westC.stages,[STAGE_303A,STAGE_303B,STAGE_LONDYN,STAGE_DIEPPE,STAGE_TUNIS],'the West campaign: 303, London, Dieppe, Tunisia');
 assert.equal(nextStageId(STAGE_303A),STAGE_303B);assert.equal(nextStageId(STAGE_303B),STAGE_LONDYN);
 assert.equal(STAGE_INFO[STAGE_LONDYN].roman,'III');
 for(const s of [STAGE_303A,STAGE_303B])assert.ok(BRIEFS[s]&&GOALS[s]&&SITS[s]&&BRIEF_VOICES[s],'briefing for '+s);

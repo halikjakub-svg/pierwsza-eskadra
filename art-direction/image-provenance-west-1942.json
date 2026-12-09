@@ -1,0 +1,14 @@
+{
+  "stage": "Nad Dieppe 19 VIII 1942 (20.625), Cyrk Skalskiego IV 1943 (20.75)",
+  "generator": "Higgsfield generate_image (gpt_image_2_6) + image_background_remover",
+  "assets": [
+    {"file": "assets/dieppe-1942-v1.jpg", "job": "6ce86554-a0d6-4f5f-a48a-808556879d96", "kind": "terrain 900x1609", "note": "wybrzeże i miasto w układzie wymyślonym"},
+    {"file": "assets/tunezja-1943-v1.jpg", "job": "2140d186-c494-4f46-8091-ef98ddfed157", "kind": "terrain 900x1609", "note": "krajobraz w układzie wymyślonym"},
+    {"file": "assets/spitfire-topdown-v1.png", "job": "115b8e30-8f68-4cf4-8c8f-1195a3b7deb5", "cutout": "147cc3f1-8093-4ec1-b1ed-494967441c46", "kind": "sprite", "note": "oznaczenia to interpretacja artystyczna"},
+    {"file": "assets/fw-190-topdown-v1.png", "job": "ad4929b7-3a66-48bd-99d2-d58002e39b5d", "cutout": "d37f42cd-7ddf-4db0-aac1-eb8e97873f52", "kind": "sprite", "note": "bez oznaczeń"},
+    {"file": "assets/do-217-topdown-v1.png", "job": "ca380ac5-32c3-4c9e-8e51-33f59df38e8e", "cutout": "efbfa045-61ca-4b2c-a0b5-bb18fe95c6c0", "kind": "sprite", "note": "bez oznaczeń"}
+  ],
+  "drawn_in_code": ["okręty (niszczyciel, barki desantowe)", "stanowiska czołgów i dział"],
+  "reused": ["assets/bf-109-topdown-v1.png", "assets/ju-87b-topdown-v1.png"],
+  "audio": [{"file": "assets/audio/voice/west-dieppe.mp3", "generator": "ElevenLabs TTS (George)"}, {"file": "assets/audio/voice/west-tunezja.mp3", "generator": "ElevenLabs TTS (George)"}]
+}

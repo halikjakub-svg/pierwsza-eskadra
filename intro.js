@@ -71,3 +71,22 @@ draw=function(){introDraw();if(introOn())drawIntro()};
 const introPointer=canvas.onpointerdown;
 canvas.onpointerdown=e=>{if(introOn()){endIntro();return}introPointer&&introPointer(e)};
 if(typeof addEventListener!=='undefined')addEventListener('keydown',e=>{if(introOn()&&!e.repeat&&(e.key===' '||e.key==='Enter'||e.key==='Escape')){e.stopImmediatePropagation();endIntro()}},true);
+
+// Dieppe 1942 and Tunisia 1943 (west-1942.js): the Polish Wing over the Channel, the Fighting Team over the desert.
+INTRO_ART[STAGE_DIEPPE]=introImg('assets/dieppe-1942-v1.jpg');INTRO_ART[STAGE_TUNIS]=introImg('assets/tunezja-1943-v1.jpg');
+INTRO_TEXT[STAGE_DIEPPE]=['POLSKIE SKRZYDŁO','NAD DIEPPE · 19 SIERPNIA 1942'];INTRO_TEXT[STAGE_TUNIS]=['CYRK SKALSKIEGO','TUNEZJA · KWIECIEŃ 1943'];
+// IV: low over the Channel towards the French coast; a vic of Dorniers crosses ahead and the Spitfires turn into it.
+INTRO_SCENE[STAGE_DIEPPE]=function(a){
+  introGround(INTRO_ART[STAGE_DIEPPE],.35-a*.35,1.1);
+  for(let k=0;k<3;k++){const x=W+120-a*(W+360)+k*60,y=200+k*55;introPlane('do217',x,y,-Math.PI/2,1.3,60)}
+  for(let k=0;k<3;k++){const d=ease((a-.05-k*.08)/.8),x=120+k*150+d*60,y=H+150-d*(H*.55)+k*50,rot=d*.45;introPlane('player',x,y,rot,1.9,70);
+    if(a>.5&&a<.85&&Math.sin(a*80+k*2)>0)introTracer(x+Math.sin(rot)*60,y-Math.cos(rot)*60,90,rot-Math.PI/2,.9)}
+  introCloud(W*.8,H*.3,150,.18);introCloud(W*.1,H*.75,130,.16);
+};
+// V: over the desert the Stukas tip into their dive while the Spitfires come down on them out of the sun.
+INTRO_SCENE[STAGE_TUNIS]=function(a){
+  introGround(INTRO_ART[STAGE_TUNIS],.8-a*.4,1.1);
+  for(let k=0;k<3;k++){const dv=ease((a-.2-k*.1)/.7),x=180+k*120,y=140+k*30+dv*180;introPlane('ju87',x,y,Math.PI,1.4-dv*.45,60-dv*40)}
+  for(let k=0;k<2;k++){const d=ease((a-.1-k*.1)/.8),x=-120+k*120+d*(W*.55),y=-140-k*70+d*(H*.55),rot=Math.PI*.75-d*.2;introPlane('player',x,y,rot,1.9,80)}
+  ctx.fillStyle='rgba(255,230,170,.08)';ctx.fillRect(0,0,W,H);
+};
