@@ -147,27 +147,37 @@ function spawnArmour(){
 
 // ================= V-1
 function spawnV1(x,salvo){
-  const e={role:'v1',group:newGroup44(1),x:x??rand(70,530),y:-60,hp:3,age:0,fire:Infinity,speed:0,vy:rand(150,175),drift:rand(-12,12),tip:0,tumble:0,salvo:!!salvo,move:v1Move,sprite:'v1'};
+  const fast=t>20||salvo,e={role:'v1',group:newGroup44(1),x:x??rand(70,530),y:-60,hp:2,age:0,fire:Infinity,speed:0,vy:fast?rand(255,290):rand(225,255),drift:rand(-30,30),tip:0,tumble:0,salvo:!!salvo,move:v1Move,sprite:'v1',
+    cutY:rand(600,690),cut:0,trail:[],puff:0};
   foes.push(e);planesSent++;return e;
 }
 function v1Move(e,dt){
   if(e.tumble>0){e.tumble+=dt;e.y+=e.vy*.7*dt;e.x+=e.drift*3*dt;if(e.tumble>1.1){e.hp=0;e.y=-999;burst(e.x,e.y+200,20)}return}
+  // the pulse-jet cuts out over the target: silence, then the dive
+  if(!e.cut&&e.y>e.cutY){e.cut=.01;label(e.x,e.y-26,'SILNIK ZGASŁ · NURKUJE!','#ff9a7a');sound(90,.25,'square',.04)}
+  if(e.cut){e.cut+=dt;e.vy+=320*dt}
   e.y+=e.vy*dt;e.x=clamp(e.x+e.drift*dt,30,570);
+  e.puff-=dt;if(e.puff<=0&&!e.cut){e.puff=.035;e.trail.push({x:e.x+rand(-1.5,1.5),y:e.y-30,age:0})}for(const p of e.trail)p.age+=dt;e.trail=e.trail.filter(p=>p.age<.7);
   // alongside, wingtip to wingtip: hold it there and the V-1 tips over
   const dx=Math.abs(player.x-e.x),dy=Math.abs(player.y-e.y);
-  if(dx>=30&&dx<=54&&dy<22){e.tip+=dt;if(e.tip>=.45){e.tumble=.01;e.spin=player.x<e.x?1:-1;v1s.tipped++;const p=V1_TIP*(double>0?2:1);score+=p;label(e.x,e.y-20,'PRZEWRÓCONA SKRZYDŁEM +'+p,'#a7e0b0');sound(300,.2,'triangle',.05);groups[e.group].remaining=0}}
+  if(dx>=28&&dx<=56&&dy<28&&!e.cut){e.tip+=dt;if(e.tip>=.32){e.tumble=.01;e.spin=player.x<e.x?1:-1;v1s.tipped++;const p=V1_TIP*(double>0?2:1);score+=p;label(e.x,e.y-20,'PRZEWRÓCONA SKRZYDŁEM +'+p,'#a7e0b0');sound(300,.2,'triangle',.05);groups[e.group].remaining=0}}
   else e.tip=Math.max(0,e.tip-dt*2);
   if(e.y>BALLOON_Y-6&&e.y<BALLOON_Y+6&&!e.balloonTried){e.balloonTried=true;if(Math.random()<.25){e.hp=0;e.y=-999;v1s.balloon++;burst(e.x,BALLOON_Y,30);label(e.x,BALLOON_Y-20,'ZAPORA BALONOWA','#b6c4a6')}}
-  if(e.y>830&&!e.hitLondon){e.hitLondon=true;v1s.london++;label(clamp(e.x,80,520),770,'V-1 SPADA NA LONDYN','#ff9a7a');sound(60,.7,'sawtooth',.05)}
+  if(e.y>800&&!e.hitLondon){e.hitLondon=true;v1s.london++;burst(e.x,790,60);if(typeof blastRings!=='undefined')blastRings.push({x:e.x,y:790,r:10,life:.8});label(clamp(e.x,80,520),760,'V-1 SPADA NA LONDYN','#ff9a7a');sound(45,.9,'sawtooth',.07);e.hp=0;e.y=-999}
 }
 function v1Blast(e){
   v1s.shot++;burst(e.x,e.y,55);if(typeof blastRings!=='undefined')blastRings.push({x:e.x,y:e.y,r:8,life:.6});sound(55,.5,'sawtooth',.06);
   if(Math.hypot(player.x-e.x,player.y-e.y)<V1_BLAST){hurt();label(player.x,player.y-40,'ZA BLISKO!','#ff9a7a')}
 }
-let v1Clock=2;
+let v1Clock=2,v1Warn=[],buzzClock=0;
+// a V-1 is heard before it is seen: a red mark at the top edge, then it comes through fast
+function warnV1(x,salvo){v1Warn.push({x,at:.85,salvo});sound(70,.5,'sawtooth',.03)}
 function v1Tick(dt){
+  for(const w of v1Warn){w.at-=dt;if(w.at<=0){w.done=true;spawnV1(w.x,w.salvo)}}v1Warn=v1Warn.filter(w=>!w.done);
+  // the drone of the nearest pulse-jet
+  buzzClock-=dt;const near=foes.some(e=>e.role==='v1'&&e.hp>0&&!e.cut&&!e.tumble&&e.y>-40&&e.y<820);if(near&&buzzClock<=0){buzzClock=.11;sound(52,.07,'sawtooth',.018)}
   if(boss||finale||t>=currentBattle.bossEntrySeconds-3)return;
-  v1Clock-=dt;if(v1Clock<=0){v1Clock=t<12?rand(2.6,3.4):rand(1.8,2.6);spawnV1()}
+  v1Clock-=dt;if(v1Clock<=0){v1Clock=t<10?rand(1.9,2.4):rand(1.3,1.9);const x=rand(70,530);warnV1(x);if(t>14&&Math.random()<.4)warnV1(clamp(x+(x<300?rand(140,220):-rand(140,220)),60,540))}
 }
 function spawnSalvo(){boss={x:-500,y:0,hp:100,max:100,fire:1,aircraft:false,kind:'final44',name:'SALWA V-1',reward:9000,age:0,sent:0,clock:1,total:V1_SALVO};label(300,330,'SALWA Z WYRZUTNI · DZIESIĘĆ BOMB NA LONDYN');sound(120,.6,'sawtooth')}
 
@@ -223,8 +233,8 @@ function spawnFinalDrop(){boss={x:-500,y:0,hp:100,max:100,fire:1,aircraft:false,
 // ================= the final phase and the tally
 function tickFinal44(b,dt){
   b.age+=dt;
-  if(stage===STAGE_V1){b.clock-=dt;if(b.sent<V1_SALVO&&b.clock<=0){b.clock=b.sent%2?2.2:.5;spawnV1(b.sent%2?rand(320,520):rand(80,280),true);b.sent++}
-    const alive=foes.filter(e=>e.salvo&&e.hp>0&&e.y>-900).length;b.hp=Math.max(0,100*(1-(b.sent-alive)/V1_SALVO));if(b.sent>=V1_SALVO&&!alive)endMission44(b)}
+  if(stage===STAGE_V1){b.clock-=dt;if(b.sent<V1_SALVO&&b.clock<=0){b.clock=b.sent%2?1.5:.35;warnV1(b.sent%2?rand(320,520):rand(80,280),true);b.sent++}
+    const alive=foes.filter(e=>e.salvo&&e.hp>0&&e.y>-900).length+v1Warn.length;b.hp=Math.max(0,100*(1-(b.sent-alive)/V1_SALVO));if(b.sent>=V1_SALVO&&!alive)endMission44(b)}
   else if(stage===STAGE_WAW44){b.clock-=dt;if(b.sent<WAW_FINAL&&b.clock<=0){b.clock=1.6;spawnZone(true);b.sent++}
     const left=zones.filter(z=>z.final&&!z.hit&&!z.missed).length;b.hp=Math.max(0,100*(1-(b.sent-left)/WAW_FINAL));
     if(b.sent>=WAW_FINAL&&!left&&!containers.some(c=>!c.done))endMission44(b)}
@@ -242,7 +252,7 @@ function endMission44(b){
 }
 
 // ================= hooks
-function reset44(){vehicles=[];reached=0;wrecks44=[];v1s={shot:0,tipped:0,london:0,balloon:0};hill44=null;assaultClock=6;fleeClock=4;zones=[];containers=[];delivered=0;lost44=0;beams=[];flak44=[];caught=0;nfClock=14;zoneClock=2;tailClock=0;tracers44=[];normClock=3;v1Clock=2;warnedArmour=false}
+function reset44(){vehicles=[];reached=0;wrecks44=[];v1s={shot:0,tipped:0,london:0,balloon:0};hill44=null;assaultClock=6;fleeClock=4;zones=[];containers=[];delivered=0;lost44=0;beams=[];flak44=[];caught=0;nfClock=14;zoneClock=2;tailClock=0;tracers44=[];normClock=3;v1Clock=2;v1Warn=[];buzzClock=0;warnedArmour=false}
 let rocketsWere=null;
 const w44Stage=startStage;
 startStage=function(n){
@@ -291,10 +301,12 @@ drawBattery=function(b){if(b.kind!=='final44')w44Battery(b)};
 // a V-1 must not take the player with it on contact through the engine's body check: it explodes
 const w44DrawFoe=drawFoe;
 drawFoe=function(e){
-  if(e.role==='v1'){const b=bakedFor('v1');if(b){const rot=Math.PI+(e.tumble?e.tumble*6*e.spin:0);drawBaked(b,e.x,e.y,rot,{flash:e.flash>0?.75:0,shadow:[10,16],scale:e.tumble?1-e.tumble*.4:1});
-      // the pulse-jet flame and, when alongside, the tip gauge
-      ctx.save();ctx.globalAlpha=.6+.4*Math.sin(t*40);ctx.fillStyle='#ffb347';ctx.beginPath();ctx.ellipse(e.x,e.y-26,3,7+Math.sin(t*50)*2,0,0,7);ctx.fill();
-      if(e.tip>0&&!e.tumble){ctx.globalAlpha=1;ctx.strokeStyle='#a7e0b0';ctx.lineWidth=3;ctx.beginPath();ctx.arc(e.x,e.y,30,-Math.PI/2,-Math.PI/2+Math.PI*2*e.tip/.45);ctx.stroke()}ctx.restore();return}}
+  if(e.role==='v1'){const b=bakedFor('v1');if(b){
+      for(const p of e.trail||[]){const k=p.age/.7;ctx.fillStyle=`rgba(70,66,60,${.35*(1-k)})`;ctx.beginPath();ctx.arc(p.x+k*6,p.y-k*10,2+k*7,0,7);ctx.fill()}
+      const dive=e.cut?Math.min(1,e.cut/1):0,rot=Math.PI+(e.tumble?e.tumble*6*e.spin:0);drawBaked(b,e.x,e.y,rot,{flash:e.flash>0?.75:0,shadow:[10+dive*14,16+dive*20],scale:e.tumble?1-e.tumble*.4:1-dive*.25});
+      // the pulse-jet flame (gone once the engine cuts) and, when alongside, the tip gauge
+      ctx.save();if(!e.cut){ctx.globalAlpha=.6+.4*Math.sin(t*40);ctx.fillStyle='#ffb347';ctx.beginPath();ctx.ellipse(e.x,e.y-28,4,10+Math.sin(t*50)*4,0,0,7);ctx.fill();ctx.fillStyle='#fff3c0';ctx.beginPath();ctx.ellipse(e.x,e.y-26,1.8,5,0,0,7);ctx.fill()}
+      if(e.tip>0&&!e.tumble){ctx.globalAlpha=1;ctx.strokeStyle='#a7e0b0';ctx.lineWidth=3;ctx.beginPath();ctx.arc(e.x,e.y,30,-Math.PI/2,-Math.PI/2+Math.PI*2*e.tip/.32);ctx.stroke()}ctx.restore();return}}
   if(e.role==='nf44'){const b=bakedFor('bf110');if(b){drawBaked(b,e.x,e.y,0,{flash:e.flash>0?.75:0,shadow:[10,14]});return}}
   w44DrawFoe(e);
 };
@@ -351,6 +363,8 @@ draw=function(){
   if(!is44()||state!=='play'||(typeof briefing!=='undefined'&&briefing)||(typeof intro!=='undefined'&&intro))return;
   ctx.save();
   if(stage===STAGE_WAW44)drawNightSky();
+  if(stage===STAGE_V1)for(const w of v1Warn){const k=1-w.at/.85,y=94+Math.sin(t*20)*2;ctx.globalAlpha=.5+.5*Math.abs(Math.sin(t*14));ctx.fillStyle='#ff5a3c';ctx.beginPath();ctx.moveTo(w.x,y+16);ctx.lineTo(w.x-11,y);ctx.lineTo(w.x+11,y);ctx.closePath();ctx.fill();
+    ctx.font='bold 10px monospace';ctx.textAlign='center';ctx.fillText('V-1',w.x,y-4);ctx.strokeStyle='rgba(255,90,60,.5)';ctx.lineWidth=1;ctx.setLineDash&&ctx.setLineDash([4,6]);ctx.beginPath();ctx.moveTo(w.x,y+20);ctx.lineTo(w.x,y+20+k*120);ctx.stroke();ctx.setLineDash&&ctx.setLineDash([]);ctx.globalAlpha=1}
   ctx.textAlign='right';ctx.font='10px monospace';
   const hud=stage===STAGE_NORM?['PRZEJECHAŁO: '+reached,reached>6]:stage===STAGE_V1?['LONDYN TRAFIONY: '+v1s.london,v1s.london>3]:stage===STAGE_FAL?['MACZUGA: '+Math.max(0,hill44?hill44.hp:0)+' / '+HILL.hp,hill44&&hill44.hp<4]:['ZRZUTY: '+delivered+' · STRACONE: '+lost44,lost44>delivered];
   ctx.fillStyle=hud[1]?'#f0a27d':'#a7e0b0';ctx.fillText(hud[0],584,boss?152:138);
