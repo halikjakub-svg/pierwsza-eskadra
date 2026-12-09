@@ -61,7 +61,7 @@ body.dmenu #dhome{display:block}
 #dhome .camp:after{content:'';position:absolute;inset:0;background:linear-gradient(#0c171300 30%,#0c1713e8)}#dhome .camp:hover{border-color:#e1bd6d}
 #dhome .camp.on{border:2px solid #f0cf7f;box-shadow:0 0 0 3px #e1bd6d33,0 0 18px #e1bd6d44}
 #dhome .camp div{position:absolute;left:14px;bottom:10px;z-index:2}#dhome .camp b{display:block;font-size:24px;color:#f1e3bd;text-shadow:0 2px 6px #000}#dhome .camp i{font-style:normal;font-size:15px;color:#d7c9a6}
-#dhome .camp.lock{filter:saturate(.35) brightness(.7)}#dhome .camp .lk{position:absolute;right:10px;top:10px;z-index:2;width:26px;height:26px;color:#e7cc8b}
+#dhome .camp.lock{filter:saturate(.35) brightness(.7)}#dhome .camp.lock.on{filter:saturate(.75) brightness(.92)}#dhome .camp .lk{position:absolute;right:10px;top:10px;z-index:2;width:26px;height:26px;color:#e7cc8b}
 #dhome .camp .ok{position:absolute;right:10px;top:10px;z-index:2;font-size:12px;color:#a7e0b0;background:#0c1713cc;padding:3px 8px;border-radius:10px}
 #dhome .pilot{margin-top:auto;display:flex;gap:12px;align-items:center;padding:12px;border:1px solid #b69a5a44;border-radius:8px;background:#13211a}
 #dhome .pilot .ins{width:30px;height:45px;flex:none}#dhome .pilot b{display:block;font-size:19px;color:#ffe09a;letter-spacing:.05em}
@@ -74,7 +74,7 @@ body.dmenu #dhome{display:block}
 #dhome .node.done{border-color:#8fd16a;color:#a7ec7f;background:#14301ccc}
 #dhome .node.next{border-color:#ffd56e;box-shadow:0 0 0 4px #ffd56e44,0 0 22px #ffd56eaa;background:#2a2410}
 #dhome .node.next:before{content:'';position:absolute;inset:6px;border-radius:50%;background:#ffd56e}
-#dhome .node.locked{opacity:.75}
+#dhome .node.locked{opacity:.75}#dhome .peek{position:absolute;left:50%;top:14px;transform:translateX(-50%);z-index:3;display:flex;align-items:center;gap:8px;padding:7px 14px;border-radius:16px;background:#0c1713d9;border:1px solid #b69a5a;color:#e7cc8b;font-size:13px;letter-spacing:.06em;white-space:nowrap}#dhome .peek span{width:16px;height:16px}
 #dhome .node.sel{width:42px;height:42px;outline:2px solid #ffe09a;outline-offset:4px}
 #dhome .lab{position:absolute;transform:translateX(-50%);text-align:center;white-space:nowrap;pointer-events:none;text-shadow:0 1px 3px #000,0 0 8px #000}
 #dhome .lab b{display:block;font-size:14px;letter-spacing:.05em;color:#f4ecd6}#dhome .lab i{font-style:normal;font-size:13px;color:#e6dcc0}
@@ -168,7 +168,7 @@ body.dfly #lpanel{grid-column:1;justify-self:end;align-items:center;text-align:c
   function pilotBox(){const r=rankInfo();return `<div class="pilot"><span class="ins">${insigniaSvg(r.k)}</span><div><b>${r.name}</b><div class="pb"><i style="width:${(r.part*100).toFixed(1)}%"></i></div><small>${r.next?plN(serviceTotal)+' / '+plN(r.next)+' pkt':plN(serviceTotal)+' pkt · najwyższy stopień'}</small></div></div>`}
   function settingsBox(){return deskSettings?`<div class="sheet"><div class="row">Dźwięk<button class="tog ${muted?'':'on'}" data-set="sound">${muted?'WYŁĄCZONY':'WŁĄCZONY'}</button></div><div class="row">Muzyka<button class="tog ${musicMuted?'':'on'}" data-set="music">${musicMuted?'WYŁĄCZONA':'WŁĄCZONA'}</button></div><div class="row">Pełny ekran<button class="tog ${document.fullscreenElement?'on':''}" data-set="full">${document.fullscreenElement?'TAK':'NIE'}</button></div></div>`:''}
   function renderHome(){
-    const i=campaignPick,c=CAMPAIGNS[i],open=c.open(),n=c.stages.length,done=campaignDone(i)?n:clearedCount(i);
+    const i=viewPick(),c=CAMPAIGNS[i],open=c.open(),n=c.stages.length,done=campaignDone(i)?n:clearedCount(i);
     let body='';
     if(deskTab==='play'){
       const k=deskPick[i]!==undefined?deskPick[i]:nextMission(i),s=c.stages[k],info=STAGE_INFO[s]||{},st=open?missionState(i,k):'locked',goal=GOALS[s]||[];
@@ -180,7 +180,7 @@ body.dfly #lpanel{grid-column:1;justify-self:end;align-items:center;text-align:c
           <svg class="route" viewBox="0 0 1000 600" preserveAspectRatio="none"><path d="${path}" fill="none" stroke="#f4efe1" stroke-width="3" stroke-dasharray="9 9" vector-effect="non-scaling-stroke" opacity=".9"/></svg>
           ${pts.map((p,j)=>{const ms=open?missionState(i,j):'locked',si=STAGE_INFO[c.stages[j]]||{};return `<button class="node ${ms} ${j===k?'sel':''}" data-pick="${j}" style="left:${p.x}%;top:${p.y}%" title="${esc(si.title||'')}">${ms==='done'?D_ICON.check:''}</button>
             <div class="lab ${j===k?'sel':''}" style="left:${p.x}%;${p.up?`bottom:${100-p.y+5}%`:`top:${p.y+5}%`}"><b>MISJA ${two(j+1)}</b><i>${esc((si.title||'').toLowerCase().replace(/(^|[\s-])\S/g,m=>m.toUpperCase()))}</i></div>`}).join('')}
-          ${open?`<button class="geo" data-act="map"><span>${D_ICON.map}</span>mapa kampanii</button>`:''}</div>
+          ${open?'':`<div class="peek"><span>${D_ICON.lock}</span>PODGLĄD · ${esc(c.key||'KAMPANIA ZAMKNIĘTA')}</div>`}${open?`<button class="geo" data-act="map"><span>${D_ICON.map}</span>mapa kampanii</button>`:''}</div>
         <div class="right"><div class="art" style="background-image:url(${stageArt(s)})"></div><div class="info">
           <div class="mn">MISJA ${two(k+1)}</div><div class="mt">${esc(info.title||'')}</div><div class="md">${esc(info.date||'')}</div>
           <div class="goal">${esc((goal[0]||'').toLowerCase().replace(/^./,m=>m.toUpperCase()))}.${goal[1]?' '+esc(goal[1])+'.':''}</div>
@@ -202,8 +202,8 @@ body.dfly #lpanel{grid-column:1;justify-self:end;align-items:center;text-align:c
   }
   home.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
     try{if(typeof unlockSamples==='function')unlockSamples()}catch{}try{if(typeof musicGesture==='function')musicGesture()}catch{}
-    const i=campaignPick;
-    if(b.dataset.camp){const j=+b.dataset.camp;if(CAMPAIGNS[j].open()){pickCampaign(j,true);if(b.dataset.then)deskTab='play'}else{pickCampaign(j,true);sound(140,.12,'square',.03);if(b.dataset.then)deskTab='play'}}
+    const i=viewPick();
+    if(b.dataset.camp){const j=+b.dataset.camp;if(CAMPAIGNS[j].open()){deskPeek=null;pickCampaign(j,true)}else{deskPeek=j;sound(300,.06,'triangle',.02)}if(b.dataset.then)deskTab='play'}
     else if(b.dataset.pick){deskPick[i]=+b.dataset.pick;sound(520,.05,'triangle',.02)}
     else if(b.dataset.act==='go'){const k=deskPick[i]!==undefined?deskPick[i]:nextMission(i);if(state==='gameover')state='title';launchMission(k)}
     else if(b.dataset.act==='train'){const k=deskPick[i]!==undefined?deskPick[i]:nextMission(i);if(state==='gameover')state='title';playStage(k)}
@@ -217,7 +217,8 @@ body.dfly #lpanel{grid-column:1;justify-self:end;align-items:center;text-align:c
     tick.set='';deskSign='';tick()});
   // ---------- the flight's side panels
   function ring(part){const r=28,c=2*Math.PI*r;return `<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="${r}" fill="none" stroke="#2c3a30" stroke-width="5"/><circle cx="32" cy="32" r="${r}" fill="none" stroke="#e1bd6d" stroke-width="5" stroke-linecap="round" stroke-dasharray="${(c*part).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 32 32)"/></svg>`}
-  let ctlOpen=false;
+  let ctlOpen=false,deskPeek=null;
+  const viewPick=()=>deskPeek!==null&&CAMPAIGNS[deskPeek]&&!CAMPAIGNS[deskPeek].open()?deskPeek:campaignPick;
   const lifeIcon=()=>{try{const s=spriteSources.player()[0];if(s&&s.image&&s.image.src)return `<img src="${s.image.src}" alt="">`}catch{}return D_ICON.life};
   function renderBriefPanels(){
     const i=campaignOfStage(stage),c=CAMPAIGNS[i],k=c.stages.indexOf(stage),lives=Math.max(0,hp),rk=typeof rocketsOff!=='undefined'&&!rocketsOff&&typeof rockets!=='undefined';
@@ -259,7 +260,7 @@ body.dfly #lpanel{grid-column:1;justify-self:end;align-items:center;text-align:c
     const desk=deskMode(),menu=desk&&onMenu()&&!mapOpen,fly=desk&&!menu;
     document.body.classList.toggle('dmenu',menu);document.body.classList.toggle('dfly',fly);
     const navSign=[menu,fly,deskTab,muted].join('|');if(navSign!==tick.nav){tick.nav=navSign;renderNav()}
-    if(menu){const sign=[deskTab,campaignPick,JSON.stringify(deskPick),state,score,deskSettings,muted,musicMuted,serviceTotal,CAMPAIGNS.map((c,j)=>c.open()+':'+clearedCount(j)+':'+campaignDone(j)).join(','),recordLists.map(l=>l.length+':'+(l[0]?l[0].score:0)).join(',')].join('|');
+    if(menu){const sign=[deskTab,campaignPick,deskPeek,JSON.stringify(deskPick),state,score,deskSettings,muted,musicMuted,serviceTotal,CAMPAIGNS.map((c,j)=>c.open()+':'+clearedCount(j)+':'+campaignDone(j)).join(','),recordLists.map(l=>l.length+':'+(l[0]?l[0].score:0)).join(',')].join('|');
       if(sign!==deskSign){deskSign=sign;renderHome()}}
     if(!menu&&!fly)deskSettings=false;
     const setSign=[deskSettings,muted,musicMuted,!!document.fullscreenElement].join('|');if(setSign!==tick.set){tick.set=setSign;sheet.innerHTML=settingsBox();sheet.classList.toggle('on',deskSettings)}
