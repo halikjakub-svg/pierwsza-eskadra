@@ -125,6 +125,10 @@ body.dfly #lpanel{grid-column:1;justify-self:end;align-items:center;text-align:c
 #lpanel .rk{display:flex;align-items:center;gap:10px;justify-content:center}#lpanel .rk span{width:22px;height:33px}#lpanel .rk span svg{width:100%;height:100%}#lpanel .rk small{display:block;font-size:11px;color:#a9b5a0;letter-spacing:.08em;text-align:left}#lpanel .rk b{font-size:17px;color:#f1e3bd;letter-spacing:.05em}
 #lpanel .kn{color:#ffe09a;font-size:19px}#lpanel .types{list-style:none;margin:-8px 0 0;padding:0;width:80%;font-size:13px;color:#e8dfc7}#lpanel .types li{display:flex;justify-content:space-between;padding:1px 0}#lpanel .types em{font-style:normal;color:#ffe09a}#lpanel .types .none{justify-content:center;color:#7d8a78}#lpanel .gr{font-size:13px;color:#a9b5a0;margin-top:-8px}
 #lpanel .camp{font-size:14px;color:#a9b5a0;letter-spacing:.05em}
+#lpanel .bcamp{font-size:15px;color:#a9b5a0;letter-spacing:.08em;margin-bottom:4px}
+#rpanel .bscore{padding:4px 2px 12px;border-bottom:1px solid #b69a5a55}#rpanel .bscore small{display:block;font-size:14px;letter-spacing:.1em;color:#a9b5a0}#rpanel .bscore b{font-size:30px;color:#f1e3bd;letter-spacing:.03em}
+#rpanel .rows>div{display:flex;align-items:center;gap:12px;padding:11px 2px;border-bottom:1px solid #b69a5a33;font-size:17px;letter-spacing:.06em;color:#e8dfc7}#rpanel .rows span{width:24px;height:24px;color:#e1bd6d}#rpanel .rows b{margin-left:auto;font-size:21px;color:#f1e3bd}#rpanel .rows b.g{font-size:16px;color:#ffe09a}
+#rpanel details.ctl summary{cursor:pointer;list-style:none;font-size:18px;font-weight:700;letter-spacing:.06em;color:#f1e3bd;display:flex;justify-content:space-between}#rpanel details.ctl summary::-webkit-details-marker{display:none}#rpanel details.ctl summary:after{content:'▾';color:#e1bd6d}#rpanel details.ctl[open] summary{margin-bottom:10px}#rpanel details.ctl[open] summary:after{content:'▴'}
 #rpanel .ctl{border:1px solid #b69a5a55;border-radius:8px;background:#101d17;padding:14px 16px}
 #rpanel h6{margin:0 0 10px;font-size:20px;letter-spacing:.06em;color:#f1e3bd;font-weight:700}
 #rpanel .k{display:flex;align-items:center;gap:8px;padding:4px 0;font-size:15px}#rpanel .k span{flex:1;text-align:right;display:flex;gap:4px;justify-content:flex-end;flex-wrap:wrap}#rpanel .k em{font-style:normal;width:76px;color:#d7c9a6}
@@ -213,7 +217,23 @@ body.dfly #lpanel{grid-column:1;justify-self:end;align-items:center;text-align:c
     tick.set='';deskSign='';tick()});
   // ---------- the flight's side panels
   function ring(part){const r=28,c=2*Math.PI*r;return `<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="${r}" fill="none" stroke="#2c3a30" stroke-width="5"/><circle cx="32" cy="32" r="${r}" fill="none" stroke="#e1bd6d" stroke-width="5" stroke-linecap="round" stroke-dasharray="${(c*part).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 32 32)"/></svg>`}
+  let ctlOpen=false;
+  function renderBriefPanels(){
+    const i=campaignOfStage(stage),c=CAMPAIGNS[i],k=c.stages.indexOf(stage),lives=Math.max(0,hp),rk=typeof rocketsOff!=='undefined'&&!rocketsOff&&typeof rockets!=='undefined';
+    lp.innerHTML=`<div class="bcamp">${practice!==null?'TRENING · ':''}${esc(c.name)} / MISJA ${k+1} Z ${c.stages.length}</div>
+      <div class="steps">${PHASES.map((p,j)=>`<div class="${j===0?'n':''}"><i></i>${p}</div>`).join('')}</div><hr>
+      <div class="rk"><span>${insigniaSvg(rankInfo().k)}</span><div><small>STOPIEŃ</small><b>${esc(rankInfo().name)}</b></div></div><hr>
+      <div class="lbl">ŻYCIA</div><div class="hearts">${Array.from({length:Math.max(3,lives)},(_,j)=>`<span class="${j<lives?'':'x'}">${D_ICON.life}</span>`).join('')}</div>`;
+    rp.innerHTML=`<div class="bscore"><small>WYNIK</small><b>${String(score).padStart(7,'0').replace(/(d)(?=(d{3})+$)/g,'$1 ')}</b></div>
+      <div class="rows"><div><span>${D_ICON.bomb}</span>BOMBY<b>${ammo}</b></div>${rk?`<div><span>${D_ICON.rocket}</span>RAKIETY<b>${rockets}</b></div>`:''}<div><span>${D_ICON.loop}</span>UNIK<b class="g">${loops>0?'GOTOWY ×'+loops:'BRAK'}</b></div></div>
+      <details class="ctl"${ctlOpen?' open':''}><summary>STEROWANIE</summary>
+      <div class="k"><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / <kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd></span><em>— Ruch</em></div>
+      <div class="k"><span><kbd>SPACJA</kbd></span><em>— Ogień</em></div><div class="k"><span><kbd>B</kbd></span><em>— Bomba</em></div><div class="k"><span><kbd>X</kbd></span><em>— Unik</em></div>
+      ${rk?'<div class="k"><span><kbd>R</kbd></span><em>— Rakiety</em></div>':''}<div class="k"><span><kbd>ESC</kbd> <kbd>P</kbd></span><em>— Pauza</em></div></details>`;
+    const d=rp.querySelector('details');if(d)d.addEventListener('toggle',()=>{ctlOpen=d.open});
+  }
   function renderFly(){
+    if(typeof briefing!=='undefined'&&briefing&&state==='play')return renderBriefPanels();
     const info=STAGE_INFO[stage]||{},ph=flightPhase(),i=campaignOfStage(stage),c=CAMPAIGNS[i],k=c.stages.indexOf(stage),goal=GOALS[stage]||[];
     const patrol=clamp(t/((typeof currentBattle!=='undefined'&&currentBattle&&currentBattle.bossEntrySeconds)||45),0,1),aim=boss?clamp(1-boss.hp/boss.max,0,1):ph>2?1:0;
     const part=ph===1?patrol:ph===2?aim:1,lives=Math.max(0,hp);
@@ -242,7 +262,7 @@ body.dfly #lpanel{grid-column:1;justify-self:end;align-items:center;text-align:c
       if(sign!==deskSign){deskSign=sign;renderHome()}}
     if(!menu&&!fly)deskSettings=false;
     const setSign=[deskSettings,muted,musicMuted,!!document.fullscreenElement].join('|');if(setSign!==tick.set){tick.set=setSign;sheet.innerHTML=settingsBox();sheet.classList.toggle('on',deskSettings)}
-    if(fly){const sign=[stageStats.kills,stageStats.men,stageStats.trenches,rankInfo().k,stage,state,flightPhase(),Math.round(t*2),boss?Math.round(boss.hp):'',hp,ammo,loops,typeof evade!=='undefined'?Math.ceil(evade*10):0,typeof rockets!=='undefined'?rockets:0,practice].join('|');
+    if(fly){const sign=[typeof briefing!=='undefined'&&!!briefing,stageStats.kills,stageStats.men,stageStats.trenches,rankInfo().k,stage,state,flightPhase(),Math.round(t*2),boss?Math.round(boss.hp):'',hp,ammo,loops,typeof evade!=='undefined'?Math.ceil(evade*10):0,typeof rockets!=='undefined'?rockets:0,practice].join('|');
       if(sign!==flySign){flySign=sign;renderFly()}}
   }
   setInterval(tick,120);tick();

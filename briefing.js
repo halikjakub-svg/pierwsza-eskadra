@@ -125,6 +125,67 @@ function drawBrief(){
   if(a>.5){ctx.globalAlpha=.6+.4*Math.sin(a*5);centerText('SPACJA — DO MASZYN',722,16,'#ffe09a');ctx.globalAlpha=1}
   ctx.restore();
 }
+
+// On a computer the order card is laid out like the user's mock-up: the mission's ground large on
+// top (the map of the theatre small in its corner), the order under it, the goal, two hints and one
+// warning, and a big ROZPOCZNIJ LOT that the mouse and ENTER both press. SPACE (or a click
+// elsewhere) still turns to the history page with the large map. Phones keep drawGoal.
+const deskBrief=()=>typeof document!=='undefined'&&!!document.body&&!!document.body.classList&&document.body.classList.contains('dfly');
+const ORDER_ART={x:14,y:14,w:572,h:400},ORDER_MAP={x:438,y:28,w:134,h:100},ORDER_GO={x:36,y:706,w:528,h:54};
+function wrapText(text,maxW,font){ctx.font=font;const out=[];let line='';
+  for(const w of String(text).split(' ')){const tryL=line?line+' '+w:w;if(line&&ctx.measureText&&ctx.measureText(tryL).width>maxW){out.push(line);line=w}else line=tryL}
+  if(line)out.push(line);return out}
+function roundRect(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.lineTo(x+w-r,y);ctx.quadraticCurveTo(x+w,y,x+w,y+r);ctx.lineTo(x+w,y+h-r);ctx.quadraticCurveTo(x+w,y+h,x+w-r,y+h);ctx.lineTo(x+r,y+h);ctx.quadraticCurveTo(x,y+h,x,y+h-r);ctx.lineTo(x,y+r);ctx.quadraticCurveTo(x,y,x+r,y);ctx.closePath()}
+function ruleTitle(text,y,color,font){ctx.font=font;const w=ctx.measureText?ctx.measureText(text).width:200;ctx.strokeStyle='#b69a5a77';ctx.lineWidth=1;
+  ctx.beginPath();ctx.moveTo(70,y-4);ctx.lineTo(300-w/2-14,y-4);ctx.moveTo(300+w/2+14,y-4);ctx.lineTo(530,y-4);ctx.stroke();ctx.textAlign='center';ctx.fillStyle=color;ctx.fillText(text,300,y)}
+function drawOrderDesk(){
+  const g=GOALS[briefing.n]||[],info=STAGE_INFO[briefing.n]||{},a=briefing.age,b=BRIEFS[briefing.n],fade=k=>clamp((a-k)/.4,0,1);
+  ctx.save();ctx.fillStyle='#0f1c16';ctx.fillRect(0,0,600,800);
+  // the ground, drifting slowly as in the run-in
+  ctx.save();roundRect(ORDER_ART.x,ORDER_ART.y,ORDER_ART.w,ORDER_ART.h,8);ctx.clip();
+  const keep=t;try{t=24+Math.min(a,14)*.5;background()}catch(e){}t=keep;
+  const sh=ctx.createLinearGradient?ctx.createLinearGradient(0,ORDER_ART.y+ORDER_ART.h*.55,0,ORDER_ART.y+ORDER_ART.h):null;
+  if(sh){sh.addColorStop(0,'rgba(15,28,22,0)');sh.addColorStop(1,'rgba(15,28,22,1)');ctx.fillStyle=sh;ctx.fillRect(ORDER_ART.x,ORDER_ART.y,ORDER_ART.w,ORDER_ART.h)}
+  ctx.restore();
+  ctx.strokeStyle='#b69a5a66';ctx.lineWidth=1;roundRect(ORDER_ART.x,ORDER_ART.y,ORDER_ART.w,ORDER_ART.h,8);ctx.stroke();
+  // the theatre, small, in the corner
+  if(b&&THEATRES[b.map]){const th=THEATRES[b.map],m=ORDER_MAP,bb=th.b,xy=([lon,lat])=>[m.x+(lon-bb[0])/(bb[1]-bb[0])*m.w,m.y+(bb[3]-lat)/(bb[3]-bb[2])*m.h];
+    ctx.globalAlpha=fade(.3);ctx.fillStyle='rgba(12,23,19,.86)';roundRect(m.x-6,m.y-6,m.w+12,m.h+26,6);ctx.fill();ctx.strokeStyle='#b69a5a99';ctx.stroke();
+    ctx.save();ctx.beginPath();ctx.rect(m.x,m.y,m.w,m.h);ctx.clip();
+    for(const p of th.shapes){ctx.beginPath();p.pts.forEach((q,i)=>{const [x,y]=xy(q);if(i)ctx.lineTo(x,y);else ctx.moveTo(x,y)});if(p.close){ctx.closePath();ctx.fillStyle=p.fill;ctx.fill()}ctx.strokeStyle=p.color;ctx.lineWidth=1;ctx.stroke()}
+    for(const [p,q]of (b.own||[])){const [x0,y0]=xy(p),[x1,y1]=xy(q);ctx.strokeStyle='#f0e6c8aa';ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(x0,y0);ctx.lineTo(x1,y1);ctx.stroke()}
+    for(const [p,q]of (b.foe||th.foe||[])){const [x0,y0]=xy(p),[x1,y1]=xy(q);ctx.strokeStyle='#c8553caa';ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(x0,y0);ctx.lineTo(x1,y1);ctx.stroke()}
+    const [ax,ay]=xy(b.at);ctx.strokeStyle='#ffe09a';ctx.lineWidth=1.6;ctx.beginPath();ctx.arc(ax,ay,5+2*Math.sin(a*5),0,7);ctx.stroke();ctx.fillStyle='#ffe09a';ctx.beginPath();ctx.arc(ax,ay,2.2,0,7);ctx.fill();
+    ctx.restore();ctx.font='9px monospace';ctx.textAlign='center';ctx.fillStyle='#a9b5a0';ctx.fillText('MAPA I HISTORIA · SPACJA',m.x+m.w/2,m.y+m.h+13);ctx.globalAlpha=1}
+  // the order
+  ctx.globalAlpha=fade(.1);ruleTitle('ROZKAZ BOJOWY  ·  ETAP '+(info.roman||''),438,'#a9b5a0','13px Georgia');
+  ctx.textAlign='center';ctx.font='bold 46px Georgia';ctx.fillStyle='#f1e3bd';ctx.fillText(info.title||'',300,490);
+  const sit=(SITS[briefing.n]||[])[0]||info.date||'';const sl=wrapText(sit,520,'italic 15px Georgia');
+  ctx.font='italic 15px Georgia';ctx.fillStyle='#c9d1bd';sl.slice(0,2).forEach((l,k)=>ctx.fillText(l,300,520+k*19));
+  const gy=sl.length>1?578:566;
+  ctx.globalAlpha=fade(.5);ruleTitle('CEL MISJI',gy,'#e1bd6d','bold 13px Georgia');
+  ctx.textAlign='center';ctx.font='bold 26px Georgia';ctx.fillStyle='#f0deaa';ctx.fillText(g[0]||'',300,gy+34);
+  // two hints side by side, then the warning
+  ctx.globalAlpha=fade(.8);const hints=g.slice(1,3),hy=gy+64;
+  hints.forEach((h,k)=>{const cx=hints.length===1?300:k?452:148,ls=wrapText(h,256,'14px Georgia');ctx.font='14px Georgia';ctx.fillStyle='#e8dfc7';ctx.textAlign='center';ls.slice(0,2).forEach((l,j)=>ctx.fillText(l,cx,hy+j*18))});
+  if(hints.length>1){ctx.strokeStyle='#b69a5a55';ctx.beginPath();ctx.moveTo(300,hy-14);ctx.lineTo(300,hy+22);ctx.stroke()}
+  if(g[3]){ctx.font='13px Georgia';ctx.fillStyle='#c9b48a';ctx.textAlign='center';ctx.fillText('⚠  '+wrapText(g[3],500,'13px Georgia')[0],300,hy+48)}
+  // ROZPOCZNIJ LOT
+  ctx.globalAlpha=fade(.5);const o=ORDER_GO,hot=briefHover,glow=.5+.5*Math.sin(a*4);
+  const bg=ctx.createLinearGradient?ctx.createLinearGradient(0,o.y,0,o.y+o.h):null;if(bg){bg.addColorStop(0,hot?'#ffe7a6':'#f0d185');bg.addColorStop(1,hot?'#d9ad52':'#c39a45');ctx.fillStyle=bg}else ctx.fillStyle='#e1bd6d';
+  ctx.shadowColor='rgba(255,224,154,'+(.25+.25*glow)+')';ctx.shadowBlur=14;roundRect(o.x,o.y,o.w,o.h,6);ctx.fill();ctx.shadowBlur=0;ctx.strokeStyle='#ffe09a';ctx.lineWidth=1;ctx.stroke();
+  ctx.fillStyle='#1a1d12';ctx.beginPath();ctx.moveTo(o.x+130,o.y+16);ctx.lineTo(o.x+150,o.y+27);ctx.lineTo(o.x+130,o.y+38);ctx.closePath();ctx.fill();
+  ctx.font='bold 26px Georgia';ctx.textAlign='left';ctx.fillText('ROZPOCZNIJ LOT',o.x+168,o.y+36);
+  ctx.strokeStyle='#1a1d1288';ctx.beginPath();ctx.moveTo(o.x+o.w-106,o.y+12);ctx.lineTo(o.x+o.w-106,o.y+o.h-12);ctx.stroke();
+  roundRect(o.x+o.w-88,o.y+14,70,26,4);ctx.lineWidth=1.4;ctx.strokeStyle='#1a1d12';ctx.stroke();ctx.font='bold 13px monospace';ctx.textAlign='center';ctx.fillText('ENTER',o.x+o.w-53,o.y+32);
+  ctx.globalAlpha=fade(.9)*.85;ctx.font='12px Georgia';ctx.fillStyle='#8e9b84';ctx.fillText(b?'SPACJA — mapa i historia misji':'SPACJA — do maszyn',300,784);
+  ctx.globalAlpha=1;ctx.restore();
+}
+let briefHover=false;
+function orderPoint(e){const r=canvas.getBoundingClientRect?canvas.getBoundingClientRect():null;if(!r||!r.width)return null;return {x:(e.clientX-r.left)/r.width*600,y:(e.clientY-r.top)/r.height*800}}
+const inRect=(p,o)=>p&&p.x>=o.x&&p.x<=o.x+o.w&&p.y>=o.y&&p.y<=o.y+o.h;
+if(typeof addEventListener==='function')addEventListener('pointermove',e=>{if(!briefing||briefing.page!==0||!deskBrief()){if(briefHover){briefHover=false;canvas.style.cursor=''}return}
+  const p=orderPoint(e),h=inRect(p,ORDER_GO);if(h!==briefHover){briefHover=h;canvas.style.cursor=h?'pointer':''}});
 const briefStage=startStage;
 startStage=function(n){briefStage(n);briefing=briefsOn&&(GOALS[n]||BRIEFS[n])?{n,age:0,page:GOALS[n]?0:1}:null};
 // A new game sets up its first stage without startStage (Gorlice), so the card is put up here.
@@ -183,10 +244,10 @@ arcadeTick=function(dt){radioTick(dt);
 const briefUpdate=update;
 update=function(dt){tickBriefSound(dt);if(briefing&&state==='play'&&!paused){briefing.age+=dt;keys.b=keys.shift=false;return}if(state!=='play')briefing=null;briefUpdate(dt)};
 const briefDraw=draw;
-draw=function(){briefDraw();if(briefing&&state==='play'&&!paused){if(briefing.page===0)drawGoal();else drawBrief()}};
+draw=function(){briefDraw();if(briefing&&state==='play'&&!paused){if(briefing.page===0){if(deskBrief())drawOrderDesk();else drawGoal()}else drawBrief()}};
 addEventListener('keydown',e=>{if(briefing&&!e.repeat&&(e.key===' '||e.key==='Enter'))endBrief(e.key==='Enter')});
 const briefPointer=canvas.onpointerdown;
-canvas.onpointerdown=e=>{if(briefing&&state==='play'){endBrief();return}briefPointer(e)};
+canvas.onpointerdown=e=>{if(briefing&&state==='play'){if(briefing.page===0&&deskBrief()&&inRect(orderPoint(e),ORDER_GO)){if(endBrief(true)){briefHover=false;canvas.style.cursor=''}return}endBrief();return}briefPointer(e)};
 // Słotwina-Brzesko, 5 September 1939 (brzesko-1939.js).
 BRIEFS[STAGE_BRZESKO]={map:'1939',at:[20.61,49.97],foe:[[[19.3,50.25],[20.4,50.0]]],lines:['Od 4 września niemieckie lotnictwo atakuje węzeł kolejowy Słotwina-Brzesko.','Koleją na wschód jadą pociągi z ewakuowanymi i uchodźcami ze Śląska.','5 września po południu bomby spadają na pociąg ewakuacyjny na stacji.','Ginie około 200–300 cywilów. Brzesko wspomina ich co roku 5 września.'],game:'W grze: polski myśliwiec broniący stacji to fikcja. Pamięci ofiar.'};
 GOALS[STAGE_BRZESKO]=['OBROŃ POCIĄG NA STACJI SŁOTWINA','Heinkle przelatują nad torem: zestrzel je przed zrzutem','Stukasy nurkują na wagony: przerwij nurkowanie','Każdy cały wagon to premia'];
