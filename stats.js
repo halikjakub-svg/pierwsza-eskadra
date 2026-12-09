@@ -61,3 +61,18 @@ draw=function(){statsDraw();
   ctx.fillStyle='#b6a274';ctx.font='10px monospace';ctx.fillText('ZESTRZ.',492,72);ctx.fillStyle='#ffe09a';ctx.font='bold 13px monospace';ctx.fillText(String(stageStats.kills),540,73);
   ctx.restore();
 };
+
+// ---------- incoming from above: the top bar covers the first 86 px of the play, so every enemy still
+// behind it (or just above the edge) gets a red arrow on the bar's lower edge where it will come out.
+const HUD_EDGE=86;
+const incomingFoes=()=>foes.filter(e=>e.hp>0&&e.y<=HUD_EDGE+4&&e.y>=-170&&e.x>=-20&&e.x<=W+20&&!e.friend&&e.role!=='friend');
+const incomingDraw=draw;
+draw=function(){incomingDraw();
+  if(state!=='play'||typeof foes==='undefined'||(typeof briefing!=='undefined'&&briefing)||(typeof intro!=='undefined'&&intro))return;
+  ctx.save();
+  for(const e of incomingFoes()){
+    const near=clamp((e.y+170)/(HUD_EDGE+170),0,1),x=clamp(e.x,10,W-10),y=HUD_EDGE+3;
+    ctx.globalAlpha=.55+.45*near*(.75+.25*Math.sin(t*10));ctx.fillStyle="#ff5a3c";ctx.strokeStyle="#1b0b06";ctx.lineWidth=1.5;
+    ctx.beginPath();ctx.moveTo(x-12,y);ctx.lineTo(x+12,y);ctx.lineTo(x,y+13+near*5);ctx.closePath();ctx.stroke();ctx.fill()}
+  ctx.restore();
+};

@@ -23,3 +23,5 @@ draw();
 const page=controlsPage(false),tpage=controlsPage(true);
 for(const w of ['STEROWANIE','ZRZUTY NA SPADOCHRONACH','NA POLU WALKI','PUNKTY ZA CELE NAZIEMNE','Tarcza','Okop'])assert.ok(page.includes(w),w);
 assert.ok(tpage.includes('Przeciągaj palcem'));
+// enemies behind the top bar are marked on its lower edge
+{credits=1;start();startStage(1);briefing=null;intro=null;foes=[{x:300,y:20,hp:3},{x:300,y:300,hp:3},{x:100,y:-90,hp:3}];assert.equal(incomingFoes().length,2,'two behind or above the bar');draw()}
