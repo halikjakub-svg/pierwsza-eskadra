@@ -138,16 +138,24 @@ function wrapText(text,maxW,font){ctx.font=font;const out=[];let line='';
 function roundRect(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.lineTo(x+w-r,y);ctx.quadraticCurveTo(x+w,y,x+w,y+r);ctx.lineTo(x+w,y+h-r);ctx.quadraticCurveTo(x+w,y+h,x+w-r,y+h);ctx.lineTo(x+r,y+h);ctx.quadraticCurveTo(x,y+h,x,y+h-r);ctx.lineTo(x,y+r);ctx.quadraticCurveTo(x,y,x+r,y);ctx.closePath()}
 function ruleTitle(text,y,color,font){ctx.font=font;const w=ctx.measureText?ctx.measureText(text).width:200;ctx.strokeStyle='#b69a5a77';ctx.lineWidth=1;
   ctx.beginPath();ctx.moveTo(70,y-4);ctx.lineTo(300-w/2-14,y-4);ctx.moveTo(300+w/2+14,y-4);ctx.lineTo(530,y-4);ctx.stroke();ctx.textAlign='center';ctx.fillStyle=color;ctx.fillText(text,300,y)}
+const hintsW=g=>g.length>2?262:540;
 function drawOrderDesk(){
   const g=GOALS[briefing.n]||[],info=STAGE_INFO[briefing.n]||{},a=briefing.age,b=BRIEFS[briefing.n],fade=k=>clamp((a-k)/.4,0,1);
   ctx.save();ctx.fillStyle='#0f1c16';ctx.fillRect(0,0,600,800);
+  // measure the text first; the picture gets whatever height is left above it
+  const sit=(SITS[briefing.n]||[]).join(' ')||info.date||'';let sf=15,sl=wrapText(sit,540,'italic 15px Georgia');if(sl.length>2){sf=13;sl=wrapText(sit,552,'italic 13px Georgia')}sl=sl.slice(0,3);
+  let gf=26;ctx.font='bold 26px Georgia';while(gf>15&&ctx.measureText&&ctx.measureText(g[0]||'').width>548){gf--;ctx.font='bold '+gf+'px Georgia'}
+  const hints=g.slice(1,3).map(h=>wrapText(h,hintsW(g),'14px Georgia').slice(0,3)),hl=Math.max(1,...hints.map(h=>h.length));
+  const wl=g[3]?wrapText('⚠  '+g[3],548,'13px Georgia').slice(0,2):[];
+  const textH=26+50+sl.length*(sf+4)+20+32+30+hl*17+(wl.length?8+wl.length*16:0);
+  const A={x:ORDER_ART.x,y:ORDER_ART.y,w:ORDER_ART.w,h:clamp(ORDER_GO.y-14-textH-ORDER_ART.y,190,ORDER_ART.h)};
   // the ground, drifting slowly as in the run-in
-  ctx.save();roundRect(ORDER_ART.x,ORDER_ART.y,ORDER_ART.w,ORDER_ART.h,8);ctx.clip();
+  ctx.save();roundRect(A.x,A.y,A.w,A.h,8);ctx.clip();
   const keep=t;try{t=24+Math.min(a,14)*.5;background()}catch(e){}t=keep;
-  const sh=ctx.createLinearGradient?ctx.createLinearGradient(0,ORDER_ART.y+ORDER_ART.h*.55,0,ORDER_ART.y+ORDER_ART.h):null;
-  if(sh){sh.addColorStop(0,'rgba(15,28,22,0)');sh.addColorStop(1,'rgba(15,28,22,1)');ctx.fillStyle=sh;ctx.fillRect(ORDER_ART.x,ORDER_ART.y,ORDER_ART.w,ORDER_ART.h)}
+  const sh=ctx.createLinearGradient?ctx.createLinearGradient(0,A.y+A.h*.55,0,A.y+A.h):null;
+  if(sh){sh.addColorStop(0,'rgba(15,28,22,0)');sh.addColorStop(1,'rgba(15,28,22,1)');ctx.fillStyle=sh;ctx.fillRect(A.x,A.y,A.w,A.h)}
   ctx.restore();
-  ctx.strokeStyle='#b69a5a66';ctx.lineWidth=1;roundRect(ORDER_ART.x,ORDER_ART.y,ORDER_ART.w,ORDER_ART.h,8);ctx.stroke();
+  ctx.strokeStyle='#b69a5a66';ctx.lineWidth=1;roundRect(A.x,A.y,A.w,A.h,8);ctx.stroke();
   // the theatre, small, in the corner
   if(b&&THEATRES[b.map]){const th=THEATRES[b.map],m=ORDER_MAP,bb=th.b,xy=([lon,lat])=>[m.x+(lon-bb[0])/(bb[1]-bb[0])*m.w,m.y+(bb[3]-lat)/(bb[3]-bb[2])*m.h];
     ctx.globalAlpha=fade(.3);ctx.fillStyle='rgba(12,23,19,.86)';roundRect(m.x-6,m.y-6,m.w+12,m.h+26,6);ctx.fill();ctx.strokeStyle='#b69a5a99';ctx.stroke();
@@ -158,24 +166,23 @@ function drawOrderDesk(){
     const [ax,ay]=xy(b.at);ctx.strokeStyle='#ffe09a';ctx.lineWidth=1.6;ctx.beginPath();ctx.arc(ax,ay,5+2*Math.sin(a*5),0,7);ctx.stroke();ctx.fillStyle='#ffe09a';ctx.beginPath();ctx.arc(ax,ay,2.2,0,7);ctx.fill();
     ctx.restore();ctx.font='9px monospace';ctx.textAlign='center';ctx.fillStyle='#a9b5a0';ctx.fillText('MAPA I HISTORIA · SPACJA',m.x+m.w/2,m.y+m.h+13);ctx.globalAlpha=1}
   // the order
-  ctx.globalAlpha=fade(.1);ruleTitle('ROZKAZ BOJOWY  ·  ETAP '+(info.roman||''),438,'#a9b5a0','13px Georgia');
-  ctx.textAlign='center';ctx.font='bold 46px Georgia';ctx.fillStyle='#f1e3bd';ctx.fillText(info.title||'',300,490);
-  const sit=(SITS[briefing.n]||[])[0]||info.date||'';const sl=wrapText(sit,520,'italic 15px Georgia');
-  ctx.font='italic 15px Georgia';ctx.fillStyle='#c9d1bd';sl.slice(0,2).forEach((l,k)=>ctx.fillText(l,300,520+k*19));
-  const gy=sl.length>1?578:566;
-  ctx.globalAlpha=fade(.5);ruleTitle('CEL MISJI',gy,'#e1bd6d','bold 13px Georgia');
-  ctx.textAlign='center';ctx.font='bold 26px Georgia';ctx.fillStyle='#f0deaa';ctx.fillText(g[0]||'',300,gy+34);
+  let y=A.y+A.h+24+Math.max(0,ORDER_GO.y-14-textH-ORDER_ART.y-A.h)*.45;ctx.globalAlpha=fade(.1);ruleTitle('ROZKAZ BOJOWY  ·  ETAP '+(info.roman||''),y,'#a9b5a0','13px Georgia');
+  y+=48;ctx.textAlign='center';let tf=44;ctx.font='bold 44px Georgia';while(tf>26&&ctx.measureText&&ctx.measureText(info.title||'').width>556){tf--;ctx.font='bold '+tf+'px Georgia'}ctx.fillStyle='#f1e3bd';ctx.fillText(info.title||'',300,y);
+  y+=4;ctx.font='italic '+sf+'px Georgia';ctx.fillStyle='#c9d1bd';ctx.textAlign='center';for(const l of sl){y+=sf+4;ctx.fillText(l,300,y)}
+  y+=26;ctx.globalAlpha=fade(.5);ruleTitle('CEL MISJI',y,'#e1bd6d','bold 13px Georgia');
+  y+=32;ctx.font='bold '+gf+'px Georgia';ctx.textAlign='center';ctx.fillStyle='#f0deaa';ctx.fillText(g[0]||'',300,y);
   // two hints side by side, then the warning
-  ctx.globalAlpha=fade(.8);const hints=g.slice(1,3),hy=gy+64;
-  hints.forEach((h,k)=>{const cx=hints.length===1?300:k?452:148,ls=wrapText(h,256,'14px Georgia');ctx.font='14px Georgia';ctx.fillStyle='#e8dfc7';ctx.textAlign='center';ls.slice(0,2).forEach((l,j)=>ctx.fillText(l,cx,hy+j*18))});
-  if(hints.length>1){ctx.strokeStyle='#b69a5a55';ctx.beginPath();ctx.moveTo(300,hy-14);ctx.lineTo(300,hy+22);ctx.stroke()}
-  if(g[3]){ctx.font='13px Georgia';ctx.fillStyle='#c9b48a';ctx.textAlign='center';ctx.fillText('⚠  '+wrapText(g[3],500,'13px Georgia')[0],300,hy+48)}
+  y+=28;ctx.globalAlpha=fade(.8);ctx.font='14px Georgia';ctx.fillStyle='#e8dfc7';
+  hints.forEach((ls,k)=>{const cx=hints.length===1?300:k?452:148;ls.forEach((l,j)=>ctx.fillText(l,cx,y+j*17))});
+  if(hints.length>1){ctx.strokeStyle='#b69a5a55';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(300,y-13);ctx.lineTo(300,y+(hl-1)*17+4);ctx.stroke()}
+  y+=(hl-1)*17;if(wl.length){y+=8;ctx.font='13px Georgia';ctx.fillStyle='#c9b48a';for(const l of wl){y+=16;ctx.fillText(l,300,y)}}briefing.textEnd=y;briefing.artH=A.h;
   // ROZPOCZNIJ LOT
   ctx.globalAlpha=fade(.5);const o=ORDER_GO,hot=briefHover,glow=.5+.5*Math.sin(a*4);
   const bg=ctx.createLinearGradient?ctx.createLinearGradient(0,o.y,0,o.y+o.h):null;if(bg){bg.addColorStop(0,hot?'#ffe7a6':'#f0d185');bg.addColorStop(1,hot?'#d9ad52':'#c39a45');ctx.fillStyle=bg}else ctx.fillStyle='#e1bd6d';
   ctx.shadowColor='rgba(255,224,154,'+(.25+.25*glow)+')';ctx.shadowBlur=14;roundRect(o.x,o.y,o.w,o.h,6);ctx.fill();ctx.shadowBlur=0;ctx.strokeStyle='#ffe09a';ctx.lineWidth=1;ctx.stroke();
-  ctx.fillStyle='#1a1d12';ctx.beginPath();ctx.moveTo(o.x+130,o.y+16);ctx.lineTo(o.x+150,o.y+27);ctx.lineTo(o.x+130,o.y+38);ctx.closePath();ctx.fill();
-  ctx.font='bold 26px Georgia';ctx.textAlign='left';ctx.fillText('ROZPOCZNIJ LOT',o.x+168,o.y+36);
+  ctx.font='bold 26px Georgia';const lw=ctx.measureText?ctx.measureText('ROZPOCZNIJ LOT').width:220,lx=o.x+(o.w-106-(lw+38))/2;
+  ctx.fillStyle='#1a1d12';ctx.beginPath();ctx.moveTo(lx,o.y+16);ctx.lineTo(lx+20,o.y+27);ctx.lineTo(lx,o.y+38);ctx.closePath();ctx.fill();
+  ctx.textAlign='left';ctx.fillText('ROZPOCZNIJ LOT',lx+38,o.y+36);
   ctx.strokeStyle='#1a1d1288';ctx.beginPath();ctx.moveTo(o.x+o.w-106,o.y+12);ctx.lineTo(o.x+o.w-106,o.y+o.h-12);ctx.stroke();
   roundRect(o.x+o.w-88,o.y+14,70,26,4);ctx.lineWidth=1.4;ctx.strokeStyle='#1a1d12';ctx.stroke();ctx.font='bold 13px monospace';ctx.textAlign='center';ctx.fillText('ENTER',o.x+o.w-53,o.y+32);
   ctx.globalAlpha=fade(.9)*.85;ctx.font='12px Georgia';ctx.fillStyle='#8e9b84';ctx.fillText(b?'SPACJA — mapa i historia misji':'SPACJA — do maszyn',300,784);
