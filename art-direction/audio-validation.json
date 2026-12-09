@@ -1,0 +1,86 @@
+[
+  {
+    "effect": "engine",
+    "duration": 10,
+    "sampleRate": 44100,
+    "peak": 0.6426225900650024,
+    "rms": 0.16790609619530317,
+    "audibleOnsetSeconds": 0,
+    "errors": [],
+    "runtimeGain": 0.7146851884425907,
+    "runtimePeak": 0.4629393898575288,
+    "runtimeRms": 0.12
+  },
+  {
+    "effect": "wind",
+    "duration": 8,
+    "sampleRate": 44100,
+    "peak": 0.04041748121380806,
+    "rms": 0.008493876931683679,
+    "audibleOnsetSeconds": 0.09426303854875283,
+    "errors": [],
+    "runtimeGain": 10.007208802724092,
+    "runtimePeak": 0.40446617378675565,
+    "runtimeRms": 0.08500000000000002
+  },
+  {
+    "effect": "gun",
+    "duration": 0.48,
+    "sampleRate": 44100,
+    "peak": 1.233101487159729,
+    "rms": 0.1813626094685384,
+    "audibleOnsetSeconds": 0.000022675736961451248,
+    "errors": [],
+    "runtimeGain": 0.5513815680808637,
+    "runtimePeak": 0.6799094315929763,
+    "runtimeRms": 0.1
+  },
+  {
+    "effect": "explosion",
+    "duration": 2,
+    "sampleRate": 44100,
+    "peak": 0.9687609076499939,
+    "rms": 0.1268216323475814,
+    "audibleOnsetSeconds": 0,
+    "errors": [],
+    "runtimeGain": 0.8704311854923025,
+    "runtimePeak": 0.85,
+    "runtimeRms": 0.11038950379037421
+  },
+  {
+    "effect": "artillery",
+    "duration": 12,
+    "sampleRate": 44100,
+    "peak": 0.043748870491981506,
+    "rms": 0.008325906604961679,
+    "audibleOnsetSeconds": 0.34775510204081633,
+    "errors": [],
+    "runtimeGain": 8.407492819855165,
+    "runtimePeak": 0.367818314538108,
+    "runtimeRms": 0.07
+  },
+  {
+    "effect": "bomb",
+    "duration": 1.2,
+    "sampleRate": 44100,
+    "peak": 0.7923340201377869,
+    "rms": 0.232931771845704,
+    "audibleOnsetSeconds": 0,
+    "errors": [],
+    "runtimeGain": 0.4293102620034199,
+    "runtimePeak": 0.34015712577957624,
+    "runtimeRms": 0.1
+  },
+  {
+    "effect": "music",
+    "duration": 60,
+    "sampleRate": 48000,
+    "peak": 0.8717090487480164,
+    "rms": 0.09853266712489141,
+    "audibleOnsetSeconds": 0.000020833333333333333,
+    "errors": [],
+    "runtimeGain": 0.9691941529062164,
+    "runtimePeak": 0.85,
+    "runtimeRms": 0.09549728484769932
+  }
+]

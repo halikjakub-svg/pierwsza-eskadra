@@ -1,0 +1,39 @@
+{
+ "generator": "Higgsfield · gpt_image_2_6 (quality high)",
+ "date": "2026-12-08",
+ "assets": [
+  {
+   "file": "assets/lwow-fields-v1.jpg",
+   "source": "1024x3072 PNG, converted to JPEG q90",
+   "styleReference": "assets/san-valley-v1.jpg",
+   "jobId": "a413cd31-2cbd-4f4f-b380-efb4ae0668c6",
+   "subject": "Farmland, village with wooden church and railway halt, trenches, river with rail and road bridges; outskirts of Lwow, August 1920. Rail is a straight vertical line at 72.8% of the width."
+  },
+  {
+   "file": "assets/balilla-topdown-v1.png",
+   "source": "2048x2048 transparent PNG, faint alpha removed, cropped, resized to 1000x900",
+   "styleReference": "assets/muromets-topdown-v1.png",
+   "jobId": "d5fcaa10-a0c5-42b9-921b-9fa78f64dc82",
+   "subject": "Ansaldo A.1 Balilla, top-down plan view, Polish checkerboards"
+  },
+  {
+   "file": "assets/armoured-train-v1.png",
+   "source": "1520x2688 transparent PNG cut into an atlas: four 150x340 hull cells (gun barrels painted out) and one 290x290 turret; red stars painted on the wagon roofs afterwards (Pillow)",
+   "jobId": "83a2fe30-8adc-458f-98c9-4be92c13bd45",
+   "subject": "Armoured train of 1920, top-down: artillery wagon, armoured locomotive, infantry wagon, artillery wagon"
+  },
+  {
+   "file": "assets/morane-l-red-star-v1.png",
+   "source": "assets/morane-l-topdown-v1.png with the wing roundels covered by cloned wing linen and red stars painted in (Pillow, no generation)",
+   "subject": "Stage III opponent markings"
+  },
+  {
+   "file": "assets/supply-train-v1.png",
+   "source": "1520x2688 transparent PNG cut into an atlas of five 150x340 cells",
+   "styleReference": "armoured train job 83a2fe30-8adc-458f-98c9-4be92c13bd45",
+   "jobId": "59f590de-5156-4f5a-8380-60e9f3840fd5",
+   "subject": "Supply train, top-down: steam locomotive, tender, box wagon, open wagon with crates, flat wagon under tarpaulin (generic rolling stock)"
+  }
+ ],
+ "historicalNote": "AI-generated concept art. Terrain is inspired by the region, not a map. The Balilla is an artistic interpretation (lower wing shown shorter and further aft than on the real aircraft; generic checkerboards, no identified serial) and is drawn at the 66 px player span, larger than true scale (7.68 m). The armoured train is a generic design, not an identified train; its presence at the crossing and the air patrols are arcade fiction. Red stars on the enemy aircraft and on the train roofs are identification marks for the player; roof stars in particular are a readability device, not a documented scheme."
+}

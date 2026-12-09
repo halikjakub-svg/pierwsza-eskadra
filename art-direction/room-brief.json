@@ -1,0 +1,79 @@
+{
+  "schema": "game-room.room-brief.v1",
+  "roomId": "gorlice-1915",
+  "family": "custom",
+  "purpose": "Visual preproduction for Gorlice 1915 top-down arcade shooter; outdoor custom adapter, not an interior room",
+  "runtimeSurface": "Existing local HTML Canvas 2D; optional offline 3D assets rendered to sprites after approved gates",
+  "boundsMeters": [
+    0,
+    0,
+    0
+  ],
+  "hero": {
+    "id": "albatros-bi",
+    "role": "Player aircraft; recognizable silhouette at 61 px wingspan",
+    "reservedBoundsMeters": [
+      15,
+      10,
+      4
+    ]
+  },
+  "symmetry": {
+    "mode": "bilateral",
+    "order": 2,
+    "appliesTo": [
+      "aircraft wings and undercarriage"
+    ],
+    "exceptions": [
+      "Terrain is naturally asymmetric; fixed weapon gameplay is arcade fiction"
+    ]
+  },
+  "circulation": {
+    "description": "Player free movement in 600x800 portrait canvas; maintain current collision and control behavior",
+    "minimumClearanceMeters": 0
+  },
+  "productionCamera": {
+    "viewport": [
+      600,
+      800
+    ],
+    "location": [
+      0,
+      0,
+      100
+    ],
+    "target": [
+      0,
+      0,
+      0
+    ],
+    "verticalFovDegrees": 0,
+    "projection": "orthographic top-down",
+    "referenceCamera": "Elevated three-quarter asset approval only; does not prove gameplay readability"
+  },
+  "performanceBudget": {
+    "maxSceneTriangles": 150000,
+    "maxVLowBytes": 5000000,
+    "maxHighTextureBytes": 32000000,
+    "targetFps": 60
+  },
+  "creditBudget": {
+    "maximumCredits": 0,
+    "approvalRequired": true
+  },
+  "environment": {
+    "type": "outdoor",
+    "identity": "gorlice-2-may-1915",
+    "source": "Google Maps visual reference and WBC historical map catalog; tactical layout remains fictional",
+    "assignmentKey": "gorlice-1915"
+  },
+  "artifacts": {
+    "floorPlan": "",
+    "reflectedCeilingPlan": "",
+    "planMetadata": "plan-metadata.json",
+    "wallElevations": [],
+    "visualTarget": "",
+    "openingContactSheet": ""
+  },
+  "scopeStatus": "Function preproduction only; no Meshy submission, Blender composition, runtime export or deployment authorized by this package"
+}

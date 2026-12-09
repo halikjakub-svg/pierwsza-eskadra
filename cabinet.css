@@ -1,0 +1,24 @@
+:root{color-scheme:dark}body{background:radial-gradient(ellipse at 68% 30%,#30382a 0,#141d18 48%,#080e0c 100%);font-family:Georgia,serif}main{gap:44px}aside{padding:24px 0;border-top:1px solid #b69a5a66;border-bottom:1px solid #b69a5a33}aside small{font-size:10px;letter-spacing:2px;color:#d4bd85}h1{font-size:34px;line-height:1.15;letter-spacing:1px;color:#e8d8ae;text-shadow:0 2px 8px #0008}p{font-size:14px;color:#b9c1ae}kbd{font:11px monospace;background:#d7c38c10;border:1px solid #c8b47c33;padding:3px 5px;border-radius:3px;white-space:nowrap}button{width:100%;border:1px solid #e6d3a077;background:linear-gradient(#d3b775,#a88a4d);box-shadow:0 3px 0 #59482d,0 8px 24px #0005;letter-spacing:1px;font-size:12px;transition:filter .15s,transform .15s}button:hover{filter:brightness(1.12)}button:active{transform:translateY(2px)}button:focus-visible{outline:2px solid #f4e3b2;outline-offset:5px}canvas{border:3px solid #84714a;outline:1px solid #c8b58144;outline-offset:4px;box-shadow:0 0 0 9px #0e1712,0 24px 100px #000b;border-radius:3px}#status{font:11px/1.7 monospace;color:#c5b88e}aside p:last-child{font-size:12px;color:#8f9e89}@media(max-width:850px){canvas{border:0;outline:0;box-shadow:none;border-radius:0}}
+#audio-panel{margin:18px 0;padding:14px 0;border-top:1px solid #b69a5a33}#audio-panel button{font-size:10px;padding:10px 6px}#audio-state{font:10px/1.5 monospace;color:#c2d7b3;margin:10px 0}#audio-panel summary{cursor:pointer;color:#cdbb8c;font:12px Georgia}#audio-panel label{display:block;color:#aab59e;font:11px Georgia;margin-top:12px}#audio-panel audio{display:block;width:100%;height:30px;margin-top:5px}
+
+/* Side panel, ordered: title, coin and campaigns, then folding sections with icons, sound last. */
+aside{width:262px;max-height:96vh;overflow-y:auto;padding-right:8px;scrollbar-width:thin;scrollbar-color:#b69a5a55 transparent}
+aside header p{margin:6px 0 14px}
+#campaigns{margin-bottom:4px}#status{margin:10px 0 4px}
+.panel{margin-top:14px;border-top:1px solid #b69a5a33;padding-top:8px}
+.panel summary{cursor:pointer;list-style:none;font:bold 11px Georgia;letter-spacing:2px;text-transform:uppercase;color:#d4bd85;padding:4px 0}
+.panel summary::-webkit-details-marker{display:none}
+.panel summary::after{content:'▾';float:right;color:#8e9b84}.panel:not([open]) summary::after{content:'▸'}
+.keys{display:grid;grid-template-columns:auto 1fr;gap:5px 10px;margin:8px 0;align-items:center;font-size:13px}
+.keys dt{white-space:nowrap}.keys dt kbd+kbd{margin-left:3px}.keys dd{margin:0;color:#b9c1ae}.keys dd.hot{color:#e8d8ae;font-weight:bold;text-transform:uppercase;font-size:12px;letter-spacing:.5px}
+.note{font-size:12px!important;color:#8f9e89!important;margin:6px 0 0;line-height:1.5}
+.legend{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:4px}
+.legend li{display:flex;align-items:center;gap:10px;font-size:12px;line-height:1.35;color:#b9c1ae}
+.legend li b{color:#e8d8ae;font-weight:normal}
+.legend .icon{display:block;width:34px;height:34px;flex:none;border:0;outline:0;box-shadow:none;background:none;aspect-ratio:auto;border-radius:0}
+#audio-panel .row{display:flex;gap:8px}
+#enable-audio,#music-toggle{display:none}
+.icon-toggle{display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 4px!important;font:bold 9px Georgia!important;letter-spacing:1px}
+.icon-toggle svg{width:24px;height:24px}
+.icon-toggle .off{display:none}.icon-toggle.is-off .off{display:inline}.icon-toggle.is-off .on{display:none}
+.icon-toggle.is-off{background:linear-gradient(#5a5240,#3d3729);color:#cdbb8c;box-shadow:0 3px 0 #241e14,0 8px 24px #0005}

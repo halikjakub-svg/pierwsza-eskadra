@@ -1,0 +1,12 @@
+{
+  "generated": "2026-12-08",
+  "tool": "Higgsfield (model gpt_image_2_6, quality high)",
+  "note": "Generated illustrations in the game's painted style; not photographs and not reconstructions of the real ground, of Radomsko as it stood, or of identified aircraft or vehicles. Aircraft sprites were lightened and given bevel shading, and the vehicle sheet was cut into four sprites, by .tools/gen/radomsko.py.",
+  "assets": [
+    {"file": "assets/radomsko-road-v1.jpg", "job": "5122ce06-cfac-485a-9450-e87d5ea64457", "use": "Radomsko stage terrain: one straight highway up the middle through fields, over a river bridge and a level crossing into a small town with a crossroads. Invented layout; the column's vehicles are placed on the painted road."},
+    {"file": "assets/pzl-p23-topdown-v1.png", "job": "b0f84534-c85d-4aaf-a623-e758b209eae7", "use": "Player aircraft of the stage: PZL.23 Karaś."},
+    {"file": "assets/bf-109-topdown-v1.png", "job": "1db9fd88-f48c-447d-9831-40ef73ace688", "use": "Enemy aircraft: Bf 109. A first request (job b4e9be70-d28a-49ef-8530-a4f299699054) was refused by the service's filter and produced nothing."},
+    {"file": "assets/panzer-topdown-v1.png, assets/lorry-topdown-v1.png, assets/bowser-topdown-v1.png, assets/flak-halftrack-topdown-v1.png", "job": "880ded66-32bc-4247-a335-aaea9d3becd1", "use": "Column vehicles, cut from one sheet: generic light tank, cargo lorry, fuel tanker and flak half-track. Not models of identified types."}
+  ],
+  "history": "The Bomber Brigade's PZL.23 Karaś attacks of 2-3 September 1939 on the armoured columns of the 1st and 4th Panzer Divisions around Radomsko and Częstochowa, and the heavy losses to fighters and flak, are real. One aircraft against a column, a bomb rack that reloads in the air, an observer's gun that never misses, the fuel-bowser chain and every placement are arcade fiction."
+}

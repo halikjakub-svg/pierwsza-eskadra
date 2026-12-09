@@ -1,0 +1,9 @@
+{
+  "generator": "Higgsfield · gpt_image_2_6 (quality high)",
+  "date": "2026-12-07",
+  "assets": [
+    {"file": "assets/san-valley-v1.jpg", "source": "1024x3072 PNG, converted to JPEG q90", "styleReference": "assets/gorlice-valley-v1.png", "jobId": "1e0bcfc1-5270-498b-a24c-69abe4790731", "subject": "San valley near Przemysl, June 1915: village and railway halt, ruined fortress-ring earthwork fort, San with wrecked truss bridge and pontoon bridge"},
+    {"file": "assets/muromets-topdown-v1.png", "source": "2048x1360 transparent PNG, partial-alpha fringe removed", "styleReference": "assets/morane-l-topdown-v1.png", "jobId": "102ca64b-26a9-4490-a283-19da277a68d7", "subject": "Sikorsky Ilya Muromets, top-down plan view"}
+  ],
+  "historicalNote": "AI-generated concept art. Terrain is inspired by the area, not a map. The Muromets engine layout (aft of the upper wing), glazing and markings are an artistic interpretation and need checking against photographs; the encounter over the San is fictional. In game the bomber is drawn at 1.25x true scale."
+}

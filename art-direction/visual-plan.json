@@ -1,0 +1,50 @@
+{
+  "schema": "gorlice.visual-plan.v1",
+  "visualDirection": "Warm linen and varnished wood aircraft above muted spring-green terrain, angled sunlight, soft altitude shadows; copper arcade HUD",
+  "camera": "Keep top-down play; 3D is an optional asset-authoring pipeline",
+  "assets": [
+    {
+      "id": "albatros-bi",
+      "priority": 1,
+      "role": "hero",
+      "stage": "reference image pending review",
+      "historicalVerification": "Specific variant, construction, markings and May 1915 fit require further reference checks"
+    },
+    {
+      "id": "terrain",
+      "priority": 2,
+      "role": "Ropa valley, fields, woodland, village and town blocks",
+      "stage": "schematic prototype; not georeferenced"
+    },
+    {
+      "id": "ground-targets",
+      "priority": 3,
+      "role": "artillery, earthworks and ammunition depot with intact/damaged/destroyed states"
+    },
+    {
+      "id": "effects",
+      "priority": 4,
+      "role": "propeller blur, brief muzzle flashes, impact sparks, smoke and bomb explosions"
+    },
+    {
+      "id": "interface",
+      "priority": 5,
+      "role": "compact readable brass/ivory score, lives, credits and bonus icons"
+    }
+  ],
+  "gates": {
+    "function": "pending human approval of layout and reference assets",
+    "form": "not started",
+    "runtime": "not started"
+  },
+  "paidServices": {
+    "provider": "Meshy",
+    "budgetCredits": 0,
+    "submittedTasks": []
+  },
+  "sources": [
+    "https://www.google.com/maps/place/Gorlice/@49.6669307,21.1247425,11255m/",
+    "https://www.wbc.poznan.pl/publication/449960",
+    "https://www.samolotypolskie.pl/samoloty/278/126/Albatros-B-I"
+  ]
+}

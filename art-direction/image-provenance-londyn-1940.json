@@ -1,0 +1,9 @@
+{
+  "stage": "Bitwa o Anglię 15 IX 1940 (kampania Na Zachodzie, etap 20.5)",
+  "generator": "Higgsfield generate_image (gpt_image_2_6, quality high)",
+  "assets": [
+    {"file": "assets/london-1940-v1.jpg", "job": "ec8da426-7c99-4fef-9612-22144e708db0", "kind": "terrain 1024x3072", "note": "ilustracja wygenerowana; lotnisko, przedmieścia i Tamiza w układzie wymyślonym, inspirowanym Londynem"},
+    {"file": "assets/hurricane-303-topdown-v1.png", "job": "d4d905e4-6087-44d1-b3ea-d009bfbadb4f", "kind": "sprite", "postprocess": ".tools/gen/anglia.py", "note": "oznaczenia to interpretacja artystyczna"}
+  ],
+  "audio": [{"file": "assets/audio/voice/londyn.mp3", "generator": "ElevenLabs TTS (George)"}]
+}

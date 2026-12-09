@@ -1,0 +1,39 @@
+{
+  "generator": "image_gen.imagegen",
+  "prompt": "Production background only for a polished top-down vertical arcade aircraft game. Portrait 3:4 composition, camera orthographic overhead (no horizon). Original historically informed landscape representing Hill 357, Korczak hill at Gorlice, Galicia, morning 2 May 1915, later called Cemetery Hill. It is the hill DURING THE BATTLE, BEFORE the monumental cemetery was built: absolutely no graves, crosses, cemetery walls, triumphal gate, memorial buildings or monuments. One broad low grassy hill fills the upper two thirds, readable terrain relief through natural soft upper-left daylight and muted olive/brown contour bands. Some small deciduous trees on flanks, open summit upper center. Russian field fortifications: irregular shallow zigzag earth trenches, dark timber revetments, communicating trenches, a few low earth-covered timber dugouts with log roofs, sparse barbed wire obstacles on wooden stakes. Leave an open earth emplacement around image coordinate 50 percent across, 22 percent down for live game artillery and ammo crates: do not paint weapons or crates at that spot. Trenches visibly lead to this position. Lower third: dirt approach lane winding uphill from bottom left, patchwork spring fields, only a few small period Galician cottages at far bottom edges. Clear open lanes and restrained detail at center/bottom so player aircraft and bright projectiles remain readable. Crisp realistic miniature-diorama terrain textures, continuous natural landscape, no grid, no modern concrete pillboxes, no tanks, no flak towers, no aircraft, no UI, no lettering, no icons, no explosions, no smoke effects. Soft realistic shadows, medium contrast muted daylight palette matching linen and wood WWI aircraft. Not a certified archaeological reconstruction.",
+  "asset": "../assets/hill-357-v1.png",
+  "historicalContext": {
+    "place": "Hill 357 / Korczak, today Góra Cmentarna, Gorlice",
+    "date": "2 May 1915",
+    "confidence": "Place and later cemetery chronology sourced; exact fortification positions and flight path fictionalized for arcade play",
+    "excluded": "Later monumental cemetery no.91, its gates, walls and memorial cross",
+    "fortifications": "Earth trenches, timber revetments, log-and-earth dugouts, sandbag nests, early wheeled machine guns and field artillery; not WWII concrete pillboxes"
+  },
+  "sources": [
+    {
+      "url": "https://grobywojenne.malopolska.uw.gov.pl/pl-PL/Home/Obiekt/317",
+      "supports": "Korczak / Góra Cmentarna cemetery location"
+    },
+    {
+      "url": "https://archiv.ub.uni-heidelberg.de/artdok/8680/1/Nykiel_Beata_Eternal_memory_the_Galician_way_2022.pdf",
+      "supports": "Temporary cemetery after battle replaced by permanent no.91 in 1917"
+    },
+    {
+      "url": "https://www.tandfonline.com/doi/full/10.1080/13518046.2025.2533627",
+      "supports": "Regional 1915 Russian trench timber lining, dugouts and machine-gun nest context; not exact Hill357 positions"
+    },
+    {
+      "url": "https://royalarmouries.org/collection/object/object-270379",
+      "supports": "Russian Maxim Model1910"
+    }
+  ],
+  "gameplay": {
+    "groundFire": "Slow aimed arcade shots, brief advance firing cue, capped active ground bullets; not a simulation of historical anti-aircraft doctrine",
+    "rewards": "MG nests and dugouts: shield; artillery and depots: ammo",
+    "finale": "Fade to original Hill357 scene from seconds36–43, artillery/ammo position at second45; existing 65hp and explosive weakpoints retained"
+  },
+  "validation": {
+    "simulation": "ground fire, destruction, reward and hill-transition tests passed",
+    "browserReview": "Not visually verified in running browser"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "stage": "Kresy 17 IX 1939 (etap 12.5)",
+  "generator": "Higgsfield generate_image (gpt_image_2_6, quality high)",
+  "assets": [
+    {"file": "assets/kresy-station-v1.jpg", "job": "8ae15b64-e78a-4be1-a527-58a48bf968a3", "kind": "terrain 1024x3072", "note": "ilustracja wygenerowana; układ terenu wymyślony w duchu Pokucia"},
+    {"file": "assets/sb-topdown-v1.png", "job": "5dc2fdb9-7763-44ec-a87b-e8e1dbb20eaf", "kind": "sprite", "postprocess": ".tools/gen/kresy.py"},
+    {"file": "assets/i-16-topdown-v1.png", "job": "b69917db-b99e-4693-9e1e-1e2c455b4639", "kind": "sprite", "postprocess": ".tools/gen/kresy.py"},
+    {"file": "assets/i-153-topdown-v1.png", "job": "ef6aef35-c4cc-4da8-91b4-a838216ee167", "kind": "sprite", "postprocess": ".tools/gen/kresy.py"},
+    {"file": "assets/r-5-topdown-v1.png", "job": "8218f0f5-c806-4425-ae20-4d3be81f506d", "kind": "sprite", "postprocess": ".tools/gen/kresy.py"}
+  ]
+}

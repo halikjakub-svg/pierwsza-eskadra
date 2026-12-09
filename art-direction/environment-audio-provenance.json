@@ -1,0 +1,30 @@
+{
+  "generator": "image_gen.imagegen",
+  "prompt": "Create a production-ready background texture for a polished top-down vertical-scrolling WWI arcade aircraft game. This is ONLY TERRAIN, no aircraft, no UI, no lettering, no icons, no bullets, no explosion effects. Very tall portrait image approx 1024 by 3072. True orthographic overhead camera, no horizon, no isometric perspective. Original environment inspired by the Ropa valley at Gorlice in southern Poland in spring 1915; an artistic landscape, not a historically certified map. Realistic miniature diorama surface detail, physically believable scale. A winding narrow blue-green river runs along the right third with muddy irregular banks, two small period timber/stone bridges. Irregular small agricultural parcels in muted spring olive, faded wheat stubble, brown freshly tilled soil, thin hedgerows and dirt tracks; no modern rectangular grid. Several softly shaded wooded hills and dense small deciduous trees gathered in irregular clusters along the left edge and occasional right edge. Middle stretch has a modest 1915 Galician town with compact plaster houses and reddish weathered clay roofs arranged along irregular lanes near a small market square, distinct from quieter farmland at bottom and wooded trenches at top. Very restrained sparse trenches, shell craters and earthworks concentrated toward upper area; no large weapons or target depots (game places destructible targets). Natural fine textures, terrain relief, roof highlights, convincing tiny tree crowns, soft upper-left late-morning sunlight and shadows lower-right. Muted medium-value background so ivory aircraft, golden bullets and bright orange projectiles will remain readable; no crushed black patches, no oversaturation, no vignette. Tiny buildings roughly 25-35px wide at image width 1024. Crop terrain continuously at all edges. Top and bottom edges should meet visually for scrolling repeat: both subdued olive farmland, matching river position on right. No cinematic depth of field, no map labels, no modern roads or cars, no tanks, no WW2 objects.",
+  "asset": "../assets/gorlice-valley-v1.png",
+  "sourceStatus": "Original AI landscape inspired by the Gorlice region; not a georeferenced map or exact reconstruction of 1915",
+  "integration": {
+    "projection": "top-down styled diorama",
+    "displayWidth": 900,
+    "travel": "Bottom to top over first 45 seconds; camera holds for boss",
+    "runtimeObjects": "Destructible depots, bunkers and final artillery battery rendered separately",
+    "fallback": "Previous procedural environment if image loading fails"
+  },
+  "audio": {
+    "file": "../battle-audio.js",
+    "source": "Original Web Audio synthesis; no third-party samples or historical aircraft recordings",
+    "layers": [
+      "piston-engine harmonics and propeller pulse",
+      "filtered airflow",
+      "weapon transients",
+      "positional multi-layer explosions",
+      "distant artillery ambience"
+    ],
+    "voiceLimit": 32
+  },
+  "validation": {
+    "gameplay": "node check.cjs passed",
+    "audio": "node check-audio.cjs passed",
+    "browserVisualReview": "Not verified in automated browser; previous local-file access limitations remain"
+  }
+}

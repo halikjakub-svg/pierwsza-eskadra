@@ -1,0 +1,11 @@
+{
+  "generated": "2026-12-08",
+  "tool": "Higgsfield (model gpt_image_2_6, quality high)",
+  "note": "Generated illustrations in the game's painted style; not photographs and not reconstructions of the real ground, of Warsaw as it stood, or of identified aircraft. The two aircraft sprites were lightened and given bevel shading by .tools/gen/shade39b.py, as the Kraków ones were.",
+  "assets": [
+    {"file": "assets/warszawa-1939-v1.jpg", "job": "7dc74fff-ecdd-43ed-903e-e2a147297a08", "use": "Warsaw stage terrain: a field strip by a pine wood, a lowland river with a truss bridge and a small fort, suburbs, then a city on a broad river with two bridges. Invented layout, drawn with some perspective in the buildings."},
+    {"file": "assets/he-111-topdown-v1.png", "job": "e3b17a64-c418-40a9-ab25-551e5d367960", "use": "He 111: raiders on the way in and the boss formation of five, drawn at 0.72x true scale. A first request (job 55a95986-17b2-4631-beea-8f3e4051cb95) was refused by the service's filter and produced nothing."},
+    {"file": "assets/bf-110-topdown-v1.png", "job": "b355af91-5431-4b4d-b62e-f2536946dc31", "use": "Enemy aircraft: Bf 110, drawn at 0.7x true scale."}
+  ],
+  "history": "The Pursuit Brigade (Brygada Pościgowa) defending Warsaw, its field strips at Zielonka and Poniatów, and the interception of He 111s escorted by Bf 110s near Nieporęt on 1 September 1939 are real. One aircraft against a whole raid, bombs under a P.11c, bombers breaking out of formation one at a time, double damage out of formation, the city bonus and every placement are arcade fiction."
+}

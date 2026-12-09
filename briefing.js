@@ -1,0 +1,199 @@
+'use strict';
+// Briefings: before a stage, a short interlude that says where and when this is and what really
+// happened there - a schematic map that draws itself (borders, the main thrusts, the place) and
+// a few lines of text, with one line that separates history from what the game invents.
+// The game stands still underneath until SPACE, ENTER or a click.
+// Every stage of both campaigns has one; a stage without an entry simply starts.
+// The maps (THEATRES) are hand-simplified schematics, not surveys.
+// Loaded last. In the test sandbox briefings are off unless a test switches them on.
+let briefsOn=typeof navigator!=='undefined',briefing=null;
+const PL39=[[18.0,54.83],[17.4,54.1],[17.0,53.6],[16.3,53.2],[15.8,52.6],[15.9,52.1],[16.3,51.7],[17.2,51.3],[17.8,51.1],[18.2,51.0],[18.6,50.7],[18.9,50.4],[18.4,50.1],[18.8,49.5],[19.5,49.4],[20.1,49.2],[20.9,49.3],[22.0,49.1],[22.9,49.0],[23.9,48.6],[24.6,47.95],[25.4,48.1],[26.2,48.45],[26.3,49.2],[26.4,50.0],[27.2,50.6],[27.0,51.5],[27.5,52.2],[26.9,53.2],[27.6,54.0],[28.2,55.1],[27.5,55.7],[26.8,55.7],[25.7,54.9],[24.9,54.4],[24.0,54.0],[23.5,54.25],[22.8,54.36],[22.2,53.6],[21.5,53.45],[20.5,53.3],[19.8,53.3],[19.3,53.5],[18.9,53.8],[18.75,54.1],[18.5,54.2],[18.4,54.5],[18.55,54.55]];
+const CITIES39=[[21.01,52.23,'Warszawa'],[19.94,50.06,'Kraków'],[16.93,52.41,'Poznań'],[19.46,51.76,'Łódź'],[24.03,49.84,'Lwów'],[25.28,54.69,'Wilno'],[18.53,54.52,'Gdynia']];
+const THRUSTS39=[[[16.5,53.7],[18.4,53.5]],[[20.4,53.6],[20.9,52.7]],[[17.6,50.9],[19.5,51.5]],[[19.8,49.2],[20.3,49.95]]];
+// A theatre is one schematic map: bounds, lines to draw, towns, default arrows and the legend.
+// All of them are hand-simplified sketches for orientation, not surveys.
+const GALICIA_BORDER=[[19.2,50.05],[19.9,50.07],[20.7,50.25],[21.3,50.4],[21.75,50.68],[22.5,50.5],[23.3,50.4],[24.2,50.5],[25.1,50.12],[26.1,49.55],[26.2,48.6]];
+const FRONT_MAY15=[[20.72,50.25],[20.85,50.0],[20.95,49.8],[21.08,49.66],[21.3,49.5],[21.7,49.38],[22.3,49.12],[22.9,49.0],[23.6,48.85],[24.5,48.5]];
+const BORDER_1914=[[18.75,53.05],[18.7,52.87],[18.3,52.6],[17.8,52.3],[18.05,51.8],[18.2,51.2],[18.5,51.0]];
+const RISING_1919=[[16.0,52.6],[16.6,52.9],[17.2,53.0],[17.7,53.1],[18.3,52.95],[18.6,52.8],[18.3,52.6],[17.8,52.3],[18.05,51.8],[18.1,51.5],[17.6,51.6],[17.0,51.75],[16.5,51.95],[16.1,52.1],[15.95,52.3]];
+const THEATRES={
+  '1939':{b:[14.6,28.6,47.8,55.9],shapes:[{pts:PL39,close:true,fill:'#1b2a21',color:'#b69a5a'}],cities:CITIES39,foe:THRUSTS39,foeLabel:'główne uderzenia niemieckie',ownLabel:'polski zwrot zaczepny',note:'mapa poglądowa · granice z 1939 r. w uproszczeniu'},
+  '1915':{b:[18.6,25.6,48.0,51.7],shapes:[{pts:GALICIA_BORDER,color:'#6f7d6c'},{pts:FRONT_MAY15,color:'#c8553c',dash:[5,4],width:2}],
+    cities:[[19.94,50.06,'Kraków'],[20.99,50.01,'Tarnów'],[21.16,49.66,'Gorlice'],[22.77,49.78,'Przemyśl'],[24.03,49.84,'Lwów'],[22.68,50.02,'Jarosław']],
+    ownLabel:'ofensywa państw centralnych',note:'mapa poglądowa · szara: granica Galicji · przerywana: front 1 maja 1915'},
+  '1919':{b:[13.6,19.4,51.0,53.9],shapes:[{pts:RISING_1919,close:true,fill:'#1b2a21',color:'#b69a5a'},{pts:BORDER_1914,color:'#6f7d6c'}],
+    cities:[[16.93,52.41,'Poznań'],[14.55,52.34,'Frankfurt n. Odrą'],[18.0,53.12,'Bydgoszcz'],[16.57,51.84,'Leszno'],[18.09,51.76,'Kalisz']],
+    foeLabel:'naloty niemieckie',ownLabel:'nalot odwetowy (wg relacji)',note:'mapa poglądowa · obszar powstania w lutym 1919 · szara: granica z 1914 r.'},
+  '1920':{b:[18.0,27.6,49.2,54.6],shapes:[{pts:PL39,close:true,fill:'#17231c',color:'#6f7d6c'}],
+    cities:[[21.01,52.23,'Warszawa'],[24.03,49.84,'Lwów'],[25.28,54.69,'Wilno'],[23.83,53.68,'Grodno'],[22.57,51.25,'Lublin'],[19.94,50.06,'Kraków'],[23.69,52.1,'Brześć'],[23.25,50.72,'Zamość']],
+    foeLabel:'uderzenia Armii Czerwonej',ownLabel:'polskie uderzenia',note:'mapa poglądowa · zarys późniejszych granic II RP dla orientacji'}};
+const BRIEFS={
+  [STAGE_KRAKOW]:{map:'1939',at:[19.94,50.06],lines:['Świt 1 września. Luftwaffe bombarduje lotnisko Rakowice, ale myśliwce','121. Eskadry stoją już na polowym lotnisku w Balicach.','Przy starcie ginie kpt. Mieczysław Medwecki. Chwilę później ppor. Władysław','Gnyś zestrzeliwuje dwa Dorniery Do 17: pierwsze zwycięstwa aliantów w tej wojnie.'],game:'W grze: jeden samolot przeciw całemu nalotowi i bomby pod P.11c to fikcja.'},
+  [STAGE_WARSZAWA]:{map:'1939',at:[21.01,52.23],lines:['Stolicy broni Brygada Pościgowa płk. Stefana Pawlikowskiego: pięć eskadr,','ponad pięćdziesiąt myśliwców P.11 i P.7 na polowych lotniskach pod miastem.','1 września pod Nieporętem przechwytuje wyprawę He 111 w osłonie Bf 110.','W sześć dni zgłasza ponad 40 zestrzeleń i traci większość własnych maszyn.'],game:'W grze: wyłamujące się bombowce i premia za miasto to wymysł zręcznościowy.'},
+  [STAGE_RADOMSKO]:{map:'1939',at:[19.45,51.07],lines:['Brygada Bombowa płk. Władysława Hellera rzuca Karasie i Łosie na kolumny','pancerne idące od Częstochowy na Radomsko i Piotrków (2–4 września).','Ataki z małej wysokości opóźniają marsz, ale myśliwce i działka','przeciwlotnicze zadają załogom ciężkie straty.'],game:'W grze: samoładujące się bomby i nieomylny strzelec to fikcja.'},
+  [STAGE_BZURA]:{map:'1939',at:[19.9,52.15],own:[[[19.2,52.3],[19.5,51.95]]],lines:['Największa bitwa kampanii. 9 września Armie „Poznań” i „Pomorze”','gen. Tadeusza Kutrzeby uderzają znad Bzury w skrzydło niemieckiej 8. Armii.','Lotnictwo Armii „Poznań”, z III/3 Dywizjonem Myśliwskim, walczy do połowy','września. W ostatnich dniach bitwy zmasowane naloty rozbijają przeprawy.'],game:'W grze: jeden most i jeden samolot nad nim to uproszczenie.'},
+  1:{map:'1915',at:[21.16,49.66],own:[[[21.3,49.7],[22.3,49.86]]],lines:['Rankiem 2 maja 1915 r. niemiecka 11. Armia gen. Augusta von Mackensena','i austro-węgierska 4. Armia uderzają między Gorlicami a Tarnowem.','Po kilkugodzinnym ogniu artylerii, kierowanym też z samolotów, pęka front','rosyjskiej 3. Armii. Polacy służą w mundurach wszystkich trzech armii.'],game:'W grze: samotny zwiadowca rozstrzygający bitwę to fikcja.'},
+  [STAGE_PRZEMYSL]:{map:'1915',at:[22.77,49.78],own:[[[22.1,50.0],[22.62,49.84]]],lines:['Twierdza Przemyśl skapitulowała przed Rosjanami 22 marca 1915 r.','Po przełamaniu pod Gorlicami wojska niemieckie i austro-węgierskie wracają','pod jej mury. 30–31 maja ciężkie moździerze kruszą północne forty,','a piechota bawarska wdziera się do Fortu XI „Duńkowiczki”.'],game:'W grze: fort zdobywany z powietrza to fikcja; lotnicy prowadzili rozpoznanie.'},
+  2:{map:'1915',at:[22.77,49.78],own:[[[22.9,49.8],[23.85,49.84]]],lines:['3 czerwca 1915 r. wojska państw centralnych wkraczają do Przemyśla.','Rosjanie cofają się za San i dalej na wschód; 22 czerwca pada Lwów.','Zaczyna się wielki odwrót armii rosyjskiej z Galicji i Królestwa Polskiego.','Samoloty śledzą kolumny, mosty i przeprawy.'],game:'W grze: walka o jeden most na Sanie to scena umowna.'},
+  [STAGE_LAWICA]:{map:'1919',at:[16.83,52.42],foe:[[[14.75,52.22],[16.55,52.3]]],own:[[[16.6,52.52],[14.8,52.44]]],lines:['Powstanie wielkopolskie wybucha 27 grudnia 1918 r. w Poznaniu.','Nocą 5/6 stycznia powstańcy zdobywają lotnisko Ławica i setki samolotów.','Niemieckie maszyny z Frankfurtu nad Odrą bombardują lotnisko.','Odwetowy nalot na Frankfurt 9 stycznia znamy tylko z relacji; bywa podważany.'],game:'W grze: nalot wygląda tak, jak opisują go wspomnienia.'},
+  3:{map:'1920',at:[25.15,50.08],foe:[[[26.7,50.45],[25.5,50.18]]],own:[[[24.3,50.55],[24.95,50.22]]],lines:['Od 29 lipca do 3 sierpnia 1920 r. polska 2. i 6. Armia atakują pod Brodami','1. Armię Konną Siemiona Budionnego, idącą na Lwów.','Bitwę trzeba przerwać: dywizje jadą na północ, pod Warszawę.','Lotnicy, wśród nich Amerykanie z 7. Eskadry, szturmują kolumny jazdy.'],game:'W grze: pojedynek z pociągiem pancernym to scena umowna.'},
+  [STAGE_LWOW]:{map:'1920',at:[24.03,49.84],foe:[[[25.5,50.15],[24.4,49.92]]],lines:['W połowie sierpnia 1920 r. Armia Konna podchodzi pod Lwów.','III Dywizjon Lotniczy mjr. Cedrica Fauntleroya z lotniska na Lewandówce','wykonuje 16–18 sierpnia po kilkadziesiąt lotów dziennie na kolumny jazdy.','17 sierpnia pod Zadwórzem ginie ponad 300 ochotników osłaniających miasto.'],game:'W grze: Ilja Muromiec nad Lwowem to fikcja.'},
+  [STAGE_WKRA]:{map:'1920',at:[20.6,52.62],foe:[[[23.6,53.05],[21.5,52.7]],[[23.3,52.25],[21.6,52.22]]],own:[[[20.7,52.5],[21.15,52.85]],[[22.1,51.5],[22.4,52.4]]],lines:['Bitwa Warszawska. 14 sierpnia 1920 r. 5. Armia gen. Władysława Sikorskiego','uderza nad Wkrą na północne skrzydło wojsk Michaiła Tuchaczewskiego.','16 sierpnia rusza kontruderzenie znad Wieprza i pada Nasielsk.','W kilka dni odwraca się los wojny.'],game:'W grze: „eskadra asów” przeciwnika to fikcja.'},
+  [STAGE_KOMAROW]:{map:'1920',at:[23.48,50.63],foe:[[[24.9,50.25],[23.85,50.55]]],own:[[[22.7,50.95],[23.3,50.72]]],lines:['31 sierpnia 1920 r. pod Komarowem koło Zamościa 1. Dywizja Jazdy','płk. Juliusza Rómmla rozbija oddziały 1. Armii Konnej.','To największa bitwa kawalerii tej wojny; szarże toczą się o wzgórze 255.','Armia Konna wycofuje się na wschód.'],game:'W grze: kolumna pancerna jako główny przeciwnik to uproszczenie.'},
+  [STAGE_NIEMEN]:{map:'1920',at:[23.83,53.68],own:[[[22.7,53.5],[23.6,53.65]],[[23.3,54.12],[25.1,53.92]]],lines:['Ostatnia wielka bitwa wojny, 20–26 września 1920 r.','Wojska Józefa Piłsudskiego wiążą przeciwnika pod Grodnem, a grupa','manewrowa obchodzi go od północy, przez Sejny i Druskieniki na Lidę.','Grodno pada nocą 25/26 września; 12 października zostaje podpisany rozejm.'],game:'W grze: fort jako jeden wielki cel to uproszczenie.'}};
+// The order card: what the sortie is for, in a headline and two or three short lines.
+const GOALS={
+  1:['WESPRZYJ SZTURM NA GÓRĘ CMENTARNĄ','Leć doliną Ropy nad rosyjskie okopy','Bomby na baterie i składy amunicji','Nad wzgórzem czeka Morane-Saulnier L'],
+  [STAGE_PRZEMYSL]:['UCISZ BATERIE FORTU XI','Po drodze wysadzaj parki amunicyjne','Pancerza baterii karabin nie ruszy','Strzelaj w wózki z amunicją tuż przy działach'],
+  2:['UTRZYMAJ NIEBO NAD SANEM','Leć wzdłuż rzeki, nad most pod Przemyślem','Zbieraj zasobniki na spadochronach','Nadlatuje czterosilnikowy Ilja Muromiec'],
+  [STAGE_LAWICA]:['SPAL TRZY HANGARY WE FRANKFURCIE','Zimowy lot odwetowy za Odrę','Samoloty na płycie płoną parami','Nie daj maszynom uciec z pasa'],
+  3:['ZATRZYMAJ POCIĄG PANCERNY POD BRODAMI','Szturmuj kolumny Armii Konnej','Uważaj na patrole i balon obserwacyjny','Pociąg rozbijaj wagon po wagonie'],
+  [STAGE_LWOW]:['OBROŃ PRZEDMIEŚCIA LWOWA','Ucisz baterie pod miastem','Kolumny jazdy idą na rogatki','Nad miasto ciągnie czerwony Ilja Muromiec'],
+  [STAGE_WKRA]:['OCZYŚĆ NIEBO NAD WKRĄ','Bombarduj przeprawy na rzece','W finale: trzech asów na SPAD-ach'],
+  [STAGE_KOMAROW]:['ROZBIJ KOLUMNĘ PANCERNĄ POD KOMAROWEM','Szarżujące ławy jazdy to tutaj cel','Niebo prawie puste, patrz w dół','Przy wzgórzu 255: trzy samochody pancerne'],
+  [STAGE_NIEMEN]:['ZDOBĄDŹ FORT POD GRODNEM','Bombarduj barki na Niemnie','Najpierw działa na barkach fortu','Dopiero potem otworzy się kazamata'],
+  [STAGE_KRAKOW]:['OBROŃ KRAKÓW PRZED NALOTEM','Stukasy nurkują ze świstem: zejdź im z celu','Przerwij nalot klucza Dornierów','Każda seria bomb na miasto zabiera premię'],
+  [STAGE_WARSZAWA]:['NIE PRZEPUŚĆ BOMBOWCÓW NAD WARSZAWĘ','Bf 110 osłaniają wyprawę','He 111, który minie dół ekranu, trafia w miasto','W finale pięć Heinkli: łap te, które się wyłamują'],
+  [STAGE_RADOMSKO]:['ROZBIJ KOLUMNĘ PANCERNĄ POD RADOMSKIEM','Czołgi niszczą tylko bomby','Trafiona cysterna zabiera sąsiadów','Myśliwce siadają na ogon: strzelec pilnuje tyłu'],
+  [STAGE_BZURA]:['OSŁOŃ MOST NA BZURZE','Kolumna musi przejść na drugi brzeg','Zestrzel Stukasy, zanim zrzucą bomby','Szturmowce wpadają z boków ekranu']};
+// The situation, two lines of fact above the goal: who is attacking, what is at stake.
+const SITS={
+  1:['Świt 2 maja 1915. Po czterech godzinach ognia artylerii piechota','gen. von Mackensena rusza na okopy. O Górę Cmentarną w Gorlicach trwa zacięta walka.'],
+  [STAGE_PRZEMYSL]:['Koniec maja 1915. Twierdza Przemyśl od marca jest w rosyjskich rękach.','Pod jej północne forty podeszły pułki bawarskie z najcięższą artylerią.'],
+  2:['Czerwiec 1915. Przemyśl odbity, Rosjanie cofają się za San ku Lwowowi.','Sztab chce wiedzieć, co dzieje się na mostach i drogach odwrotu.'],
+  [STAGE_LAWICA]:['Styczeń 1919. Powstańcy wielkopolscy trzymają zdobyte lotnisko Ławica.','Niemieckie samoloty z Frankfurtu nad Odrą zrzucają na nie bomby.'],
+  3:['Przełom lipca i sierpnia 1920. Armia Konna Budionnego prze na Lwów.','Polska 2. i 6. Armia próbują zatrzymać ją pod Brodami.'],
+  [STAGE_LWOW]:['Połowa sierpnia 1920. Armia Konna stoi u bram Lwowa, piechoty brakuje.','Lotnicy z Lewandówki startują raz za razem, żeby zatrzymać jazdę.'],
+  [STAGE_WKRA]:['14 sierpnia 1920. Armia Czerwona stoi pod Warszawą i obchodzi ją od północy.','5. Armia gen. Sikorskiego rusza do natarcia nad Wkrą.'],
+  [STAGE_KOMAROW]:['31 sierpnia 1920. Armia Konna, osaczona pod Zamościem, przebija się na wschód.','Drogę zagradza jej 1. Dywizja Jazdy płk. Rómmla.'],
+  [STAGE_NIEMEN]:['Wrzesień 1920. Po klęsce pod Warszawą Tuchaczewski odbudowuje front nad Niemnem.','Piłsudski uderza na Grodno i obchodzi je od północy.'],
+  [STAGE_KRAKOW]:['1 września 1939, świt. Bez wypowiedzenia wojny Luftwaffe uderza na Kraków.','121. Eskadra Myśliwska startuje z polowego lotniska w Balicach.'],
+  [STAGE_WARSZAWA]:['1 września 1939. Wyprawy bombowe idą na Warszawę od strony Prus Wschodnich.','Brygada Pościgowa wychodzi im naprzeciw.'],
+  [STAGE_RADOMSKO]:['3 września 1939. Niemieckie dywizje pancerne przełamały front pod Częstochową','i szosą na Radomsko idą w głąb kraju. Brygada Bombowa ma je opóźnić.'],
+  [STAGE_BZURA]:['16 września 1939. Zwrot zaczepny nad Bzurą załamał się; armie gen. Kutrzeby','przebijają się ku Warszawie. Nad przeprawami krąży Luftwaffe.']};
+const MAP={x:117,y:168,w:366,h:300};
+let mapB=THEATRES['1939'].b;
+const mapXY=([lon,lat])=>[MAP.x+(lon-mapB[0])/(mapB[1]-mapB[0])*MAP.w,MAP.y+(mapB[3]-lat)/(mapB[3]-mapB[2])*MAP.h];
+function endBrief(all){if(!briefing||briefing.age<.5)return false;keys[' ']=false;if(briefing.page===0&&!all&&BRIEFS[briefing.n]){briefing.page=1;briefing.age=0;return true}briefing=null;return true}
+function mapArrow(a,b,k,color){
+  const [x0,y0]=mapXY(a),[x1,y1]=mapXY(b),x=x0+(x1-x0)*k,y=y0+(y1-y0)*k,an=Math.atan2(y1-y0,x1-x0);
+  ctx.strokeStyle=color;ctx.fillStyle=color;ctx.lineWidth=3.2;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(x0,y0);ctx.lineTo(x,y);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(x+Math.cos(an)*9,y+Math.sin(an)*9);ctx.lineTo(x+Math.cos(an+2.5)*8,y+Math.sin(an+2.5)*8);ctx.lineTo(x+Math.cos(an-2.5)*8,y+Math.sin(an-2.5)*8);ctx.closePath();ctx.fill();
+}
+// Page 0: the order. The ground ahead rolls past underneath as a preview of the run-in, between
+// two black bars, and the goal is typed out. Page 1 (drawBrief) is the history with its map.
+function typed(text,from,a,rate=38){return text.slice(0,Math.max(0,Math.floor((a-from)*rate)))}
+function drawGoal(){
+  const g=GOALS[briefing.n],info=STAGE_INFO[briefing.n]||{},a=briefing.age;
+  ctx.save();ctx.beginPath();ctx.rect(0,57,600,743);ctx.clip();
+  const keep=t;try{t=Math.min(44,22+a*1.4);background()}catch(e){}t=keep;
+  ctx.fillStyle='#050a08';ctx.globalAlpha=.2;ctx.fillRect(0,57,600,743);ctx.globalAlpha=1;
+  const bar=clamp(a/.5,0,1);ctx.fillRect(0,57,600,112*bar);ctx.fillRect(0,800-262*bar,600,262*bar);
+  for(let k=0;k<12;k++){ctx.globalAlpha=bar*(1-k/12)*.9;ctx.fillRect(0,169+k*4,600,4);ctx.fillRect(0,534-k*4,600,4)}
+  ctx.globalAlpha=bar;centerText('ROZKAZ BOJOWY · ETAP '+(info.roman||''),92,12,'#8e9b84');centerText(info.title||'',126,30,'#e1bd6d');centerText(info.date||'',149,13,'#b6c4a6');
+  ctx.globalAlpha=1;const sit=SITS[briefing.n]||[];let from=.5;
+  sit.forEach((line,k)=>{ctx.textAlign='center';ctx.font='italic 13px Georgia';ctx.fillStyle='#b6c4a6';ctx.fillText(typed(line,from,a,60),300,566+k*19);from+=line.length/60+.15});
+  ctx.globalAlpha=clamp((a-from)/.3,0,1);centerText('— CEL MISJI —',618,12,'#c8553c');ctx.globalAlpha=1;from+=.3;
+  ctx.textAlign='center';ctx.font='bold 20px Georgia';ctx.fillStyle='#f0deaa';ctx.fillText(typed(g[0],from,a),300,648);from+=g[0].length/38+.25;
+  for(let k=1;k<g.length;k++){const line='▸ '+g[k];centerText(typed(line,from,a,46),652+k*24,14,'#e8dfc7');from+=line.length/46+.2}
+  if(a>.5){ctx.globalAlpha=.6+.4*Math.sin(a*5);centerText(BRIEFS[briefing.n]?'SPACJA — DALEJ':'SPACJA — DO MASZYN',756,16,'#ffe09a');ctx.globalAlpha=.75;if(BRIEFS[briefing.n])centerText('ENTER — od razu do maszyn',776,11,'#8e9b84');ctx.globalAlpha=1}
+  ctx.restore();
+}
+function drawBrief(){
+  const b=BRIEFS[briefing.n],info=STAGE_INFO[briefing.n]||{},a=briefing.age;
+  ctx.save();ctx.fillStyle='#0c1713';ctx.globalAlpha=.96;ctx.fillRect(0,57,600,743);ctx.globalAlpha=1;
+  centerText('ODPRAWA · ETAP '+(info.roman||''),96,12,'#8e9b84');centerText(info.title||'',128,30,'#e1bd6d');centerText(info.date||'',150,13,'#b6c4a6');
+  // The map draws itself, then the arrows, then the place.
+  const th=THEATRES[b.map],foe=b.foe||th.foe||[],own=b.own||[];mapB=th.b;
+  ctx.save();ctx.beginPath();ctx.rect(MAP.x-70,MAP.y-6,MAP.w+140,MAP.h+12);ctx.clip();
+  for(const sh of th.shapes){const n=Math.max(2,Math.round(sh.pts.length*clamp(a/1.2,0,1)));
+    ctx.beginPath();sh.pts.slice(0,n).forEach((p,i)=>{const [x,y]=mapXY(p);if(i)ctx.lineTo(x,y);else ctx.moveTo(x,y)});
+    if(sh.close&&n>=sh.pts.length){ctx.closePath();ctx.fillStyle=sh.fill;ctx.fill()}ctx.setLineDash(sh.dash||[]);ctx.strokeStyle=sh.color;ctx.lineWidth=sh.width||1.6;ctx.lineJoin='round';ctx.stroke();ctx.setLineDash([])}
+  ctx.restore();
+  const [ax,ay]=mapXY(b.at);
+  if(a>1){ctx.globalAlpha=clamp((a-1)/.5,0,1);ctx.font='9px monospace';ctx.textAlign='left';
+    for(const [lon,lat,name]of th.cities){const [x,y]=mapXY([lon,lat]);if(Math.hypot(x-ax,y-ay)<16)continue;ctx.fillStyle='#9fae96';ctx.beginPath();ctx.arc(x,y,2,0,7);ctx.fill();ctx.fillText(name,x+5,y+3)}ctx.globalAlpha=1}
+  if(a>1.4)for(const [p,q]of foe)mapArrow(p,q,clamp((a-1.4)/1.1,0,1),'#c8553c');
+  if(a>2.4)for(const [p,q]of own)mapArrow(p,q,clamp((a-2.4)/.9,0,1),'#f0e6c8');
+  if(a>2){const k=clamp((a-2)/.4,0,1);ctx.strokeStyle='#ffe09a';ctx.lineWidth=2;ctx.globalAlpha=k;ctx.beginPath();ctx.arc(ax,ay,7+3*Math.sin(a*5),0,7);ctx.stroke();ctx.fillStyle='#ffe09a';ctx.beginPath();ctx.arc(ax,ay,3,0,7);ctx.fill();
+    ctx.font='bold 11px Georgia';ctx.textAlign=ax>300?'right':'left';ctx.fillText(info.title||'',ax+(ax>300?-14:14),ay-10);ctx.globalAlpha=1}
+  ctx.font='9px monospace';ctx.textAlign='left';let lx=44;
+  if(foe.length){ctx.fillStyle='#c8553c';ctx.fillText('▬▶ '+th.foeLabel,lx,484);lx=250}if(own.length){ctx.fillStyle='#f0e6c8';ctx.fillText('▬▶ '+th.ownLabel,lx,484)}
+  ctx.textAlign='right';ctx.fillStyle='#5f6d5e';ctx.fillText(th.note,556,500);
+  b.lines.forEach((line,i)=>{const k=clamp((a-2.6-i*.5)/.5,0,1);if(k<=0)return;ctx.globalAlpha=k;centerText(line,534+i*23,14,'#e8dfc7')});
+  const kg=clamp((a-2.6-b.lines.length*.5)/.5,0,1);ctx.globalAlpha=kg;centerText(b.game,534+b.lines.length*23+16,12,'#a7c8b0');ctx.globalAlpha=1;
+  if(a>.5){ctx.globalAlpha=.6+.4*Math.sin(a*5);centerText('SPACJA — DO MASZYN',722,16,'#ffe09a');ctx.globalAlpha=1}
+  ctx.restore();
+}
+const briefStage=startStage;
+startStage=function(n){briefStage(n);briefing=briefsOn&&(GOALS[n]||BRIEFS[n])?{n,age:0,page:GOALS[n]?0:1}:null};
+// A new game sets up its first stage without startStage (Gorlice), so the card is put up here.
+const briefStart=start;
+start=function(){const before=credits;briefStart();if(credits<before&&briefsOn&&!briefing&&(GOALS[stage]||BRIEFS[stage]))briefing={n:stage,age:0,page:GOALS[stage]?0:1}};
+// Narrator and music (ElevenLabs Music, one track per campaign). The order card is read aloud (voice
+// "George", eleven_multilingual_v2); a quiet looping bed plays under both pages and fades out
+// when the flight starts. SPACE cuts the voice. Both follow the master mute (M).
+const VO='assets/audio/voice/',BRIEF_VOICES={1:VO+'gorlice.mp3',[STAGE_PRZEMYSL]:VO+'przemysl.mp3',2:VO+'san.mp3',[STAGE_LAWICA]:VO+'lawica.mp3',3:VO+'brody.mp3',[STAGE_LWOW]:VO+'lwow.mp3',[STAGE_WKRA]:VO+'wkra.mp3',[STAGE_KOMAROW]:VO+'komarow.mp3',[STAGE_NIEMEN]:VO+'niemen.mp3',[STAGE_KRAKOW]:VO+'krakow.mp3',[STAGE_WARSZAWA]:VO+'warszawa.mp3',[STAGE_RADOMSKO]:VO+'radomsko.mp3',[STAGE_BZURA]:VO+'bzura.mp3'},
+  briefBedFor=n=>n>8?'assets/audio/brief-bed-1939.mp3':'assets/audio/brief-bed.mp3',BED_VOLUME=.3,VOICE_DELAY=.6;
+// One voice player and one bed player per campaign, made once and reused: Chrome refuses new
+// media players after a few dozen, and the game itself already keeps a pool of them.
+const briefSound={beds:{},bed:null,voice:null,voiceFor:null,bedLevel:0};
+function briefAudioOk(){return typeof Audio!=='undefined'&&!muted}
+function stopVoice(){if(briefSound.voice&&!briefSound.voice.paused)briefSound.voice.pause()}
+function bedFor(n){const src=briefBedFor(n);if(!briefSound.beds[src]){const a=new Audio(src);a.loop=true;a.preload='auto';briefSound.beds[src]=a}return briefSound.beds[src]}
+function tickBriefSound(dt){
+  const s=briefSound,on=briefing&&state==='play'&&!paused&&briefAudioOk();
+  if(on){
+    const bed=bedFor(briefing.n);
+    if(s.bed&&s.bed!==bed){s.bed.pause();s.bedLevel=0}
+    s.bed=bed;s.bedLevel=Math.min(BED_VOLUME,s.bedLevel+dt*.5);bed.volume=s.bedLevel;if(bed.paused){bed.currentTime=0;bed.play().catch(()=>{})}
+    const src=BRIEF_VOICES[briefing.n];
+    if(briefing.page===0&&src&&s.voiceFor!==briefing&&briefing.age>=VOICE_DELAY){
+      s.voiceFor=briefing;s.voice??=new Audio();s.voice.pause();s.voice.src=src;s.voice.volume=1;s.voice.play().catch(()=>{})}
+    if(briefing.page!==0)stopVoice();
+  }else{
+    stopVoice();
+    if(s.bed){s.bedLevel=Math.max(0,s.bedLevel-dt*(muted||paused?9:.35));s.bed.volume=s.bedLevel;if(s.bedLevel<=0){s.bed.pause();s.bed=null}}
+  }
+}
+// The flight music waits until the briefing is over.
+const briefArcadeTick=arcadeTick;
+// Under a briefing the engine, wind and guns-in-the-distance loops drop to a murmur.
+arcadeTick=function(dt){briefArcadeTick(dt);if(!briefing)return;
+  if(typeof warTrack!=='undefined'&&warTrack&&!warTrack.paused)warTrack.pause();
+  if(typeof sampleAudio!=='undefined')for(const id of ['engine','wind','artillery']){const m=sampleAudio.tracks[id];if(m)m.volume=Math.min(m.volume,id==='engine'?.08:.02)}
+  if(typeof battleAudio!=='undefined'&&battleAudio.ready&&typeof audioParam==='function')audioParam(battleAudio.engineBus.gain,.08,.2)};
+// The radio call after a mission: "Misja wykonana! Dobra robota!" (or the campaign's end),
+// George again, filtered and with static so it sounds like a radio set. One reused player.
+const RADIO={mission:'assets/audio/voice/radio-mission.mp3',campaign:'assets/audio/voice/radio-campaign.mp3'},RADIO_AT=.5;
+let radioPlayer=null,radioFor=null;
+const radioTick=arcadeTick;
+arcadeTick=function(dt){radioTick(dt);
+  if(state!=='departure'||typeof victoryFlight==='undefined'||!victoryFlight||victoryFlight===radioFor||victoryFlight.age<RADIO_AT)return;
+  radioFor=victoryFlight;if(muted||typeof Audio==='undefined')return;
+  const last=typeof CAMPAIGNS!=='undefined'&&CAMPAIGNS[campaignPick]&&stage===CAMPAIGNS[campaignPick].last&&(typeof practice==='undefined'||practice===null);
+  radioPlayer??=new Audio();radioPlayer.pause();radioPlayer.src=last?RADIO.campaign:RADIO.mission;radioPlayer.volume=.9;radioPlayer.play().catch(()=>{})};
+const briefUpdate=update;
+update=function(dt){tickBriefSound(dt);if(briefing&&state==='play'&&!paused){briefing.age+=dt;keys.b=keys.shift=false;return}if(state!=='play')briefing=null;briefUpdate(dt)};
+const briefDraw=draw;
+draw=function(){briefDraw();if(briefing&&state==='play'&&!paused){if(briefing.page===0)drawGoal();else drawBrief()}};
+addEventListener('keydown',e=>{if(briefing&&!e.repeat&&(e.key===' '||e.key==='Enter'))endBrief(e.key==='Enter')});
+const briefPointer=canvas.onpointerdown;
+canvas.onpointerdown=e=>{if(briefing&&state==='play'){endBrief();return}briefPointer(e)};
+// Słotwina-Brzesko, 5 September 1939 (brzesko-1939.js).
+BRIEFS[STAGE_BRZESKO]={map:'1939',at:[20.61,49.97],foe:[[[19.3,50.25],[20.4,50.0]]],lines:['Od 4 września niemieckie lotnictwo atakuje węzeł kolejowy Słotwina-Brzesko.','Koleją na wschód jadą pociągi z ewakuowanymi i uchodźcami ze Śląska.','5 września po południu bomby spadają na pociąg ewakuacyjny na stacji.','Ginie około 200–300 cywilów. Brzesko wspomina ich co roku 5 września.'],game:'W grze: polski myśliwiec broniący stacji to fikcja. Pamięci ofiar.'};
+GOALS[STAGE_BRZESKO]=['OBROŃ POCIĄG NA STACJI SŁOTWINA','Heinkle przelatują nad torem: zestrzel je przed zrzutem','Stukasy nurkują na wagony: przerwij nurkowanie','Każdy cały wagon to premia'];
+SITS[STAGE_BRZESKO]=['5 września 1939, po południu. Na stacji Słotwina-Brzesko stoi pociąg','ewakuacyjny ze Śląska, pełen cywilów. Nadlatują niemieckie samoloty.'];
+BRIEF_VOICES[STAGE_BRZESKO]=VO+'brzesko.mp3';
+// 17 September 1939 (kresy-1939.js).
+BRIEFS[STAGE_KRESY]={map:'1939',at:[24.55,48.72],foe:[[[27.2,50.2],[25.3,49.3]],[[27.0,52.6],[25.2,52.4]]],lines:['17 września 1939 r. Armia Czerwona bez wypowiedzenia wojny przekracza','wschodnią granicę. Resztki polskiego lotnictwa stoją na południowym wschodzie.','Nad stacją Tarnowica Leśna samotny P.11 zestrzeliwuje dwa z trzech SB;','pilota nie ustalono. Lotnictwo dostaje rozkaz przelotu do Rumunii.'],game:'W grze: trzy SB i ich powtarzane naloty to uproszczenie.'};
+GOALS[STAGE_KRESY]=['ZATRZYMAJ BOMBOWCE SB NAD STACJĄ','Zwiadowcze R-5 lecą wolno, ale strzelec pilnuje tyłu','I-16 i dwupłatowe I-153 atakują falami','Trzy SB wracają nad stację, dopóki latają'];
+SITS[STAGE_KRESY]=['17 września 1939, rano. Od wschodu wkracza Armia Czerwona; nad Kresami','pojawiają się samoloty z czerwonymi gwiazdami. Polscy piloci stają do walki.'];
+BRIEF_VOICES[STAGE_KRESY]=VO+'kresy.mp3';
+// The West, 1940-1945 (anglia-1940.js): Britain and the coast of the continent.
+THEATRES['1940']={b:[-6.5,9.5,47.6,56.2],shapes:[{pts:WEST_GB,close:true,fill:'#1b2a21',color:'#b69a5a'},{pts:WEST_COAST,color:'#b69a5a'}],cities:[[-0.12,51.5,'Londyn'],[2.35,48.86,'Paryż'],[1.85,50.95,'Calais'],[4.9,52.37,'Amsterdam']],
+  foeLabel:'wyprawy Luftwaffe',ownLabel:'',note:'mapa poglądowa · wybrzeża w uproszczeniu'};
+BRIEFS[STAGE_LONDYN]={map:'1940',at:[-0.42,51.55],foe:[[[1.9,50.95],[0.25,51.4]],[[1.6,50.5],[0.1,51.2]]],lines:['Latem 1940 r. Luftwaffe chce zniszczyć RAF przed inwazją na Wyspy.','Polski Dywizjon 303 lata z lotniska Northolt pod Londynem.','15 września na Londyn lecą dwie wielkie wyprawy Luftwaffe.','303 kończy bitwę jako najskuteczniejszy dywizjon myśliwski RAF.'],game:'W grze: jeden Hurricane przeciw całej wyprawie to uproszczenie.'};
+GOALS[STAGE_LONDYN]=['ROZBIJ WYPRAWĘ NA LONDYN','Dorniery lecą kluczami prosto na miasto','Każdy, który minie dół ekranu, bombarduje Londyn','Messerschmitty spadają z góry na ogon'];
+SITS[STAGE_LONDYN]=['15 września 1940, południe. Nad kanałem La Manche nadciąga wielka wyprawa:','Dorniery w osłonie Messerschmittów. Dywizjon 303 startuje z Northolt.'];
+BRIEF_VOICES[STAGE_LONDYN]=VO+'londyn.mp3';

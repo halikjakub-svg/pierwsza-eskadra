@@ -1,0 +1,9 @@
+{
+  "stage": "Słotwina-Brzesko 1939 (etap 11.25)",
+  "generator": "Higgsfield generate_image (gpt_image_2_6, quality high)",
+  "assets": [
+    {"file": "assets/brzesko-slotwina-v1.jpg", "job": "5ea5f887-e8d3-428e-8187-90df5ccb4971", "kind": "terrain 1024x3072", "note": "ilustracja wygenerowana, nie fotografia archiwalna; układ terenu wymyślony w duchu miejsca"},
+    {"file": "assets/evacuation-train-topdown-v1.png", "job": "8867ddfe-429f-442e-b764-83bb3bc97ddc", "kind": "sprite, przezroczyste tło", "postprocess": "przycięty do kanału alfa"}
+  ],
+  "unused": [{"job": "a49157fc-815f-4fc9-8314-1351cc18f5f5", "note": "pierwsza próba terenu w 9:16, odrzucona (zły format)"}]
+}

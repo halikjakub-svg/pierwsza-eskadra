@@ -1,0 +1,12 @@
+{
+  "generated": "2026-12-08",
+  "tool": "Higgsfield (model gpt_image_2_6, quality high)",
+  "note": "Generated illustrations in the game's painted style; not photographs and not reconstructions of the real ground, of the real aerodromes or of identified aircraft. The three aircraft sprites were lightened and given bevel shading (lit from the upper right as flown on screen) by .tools/gen/shade39.py so that they read against green terrain and do not look like cut-outs.",
+  "assets": [
+    {"file": "assets/krakow-dawn-v1.jpg", "job": "2e1cf041-bb78-4b75-8c5c-6468a8f9645e", "use": "Kraków stage terrain: a grass strip and stubble fields, a village, river meadows and a railway, an aerodrome with four hangars on the edge of a city. Invented layout."},
+    {"file": "assets/pzl-p11c-topdown-v1.png", "job": "94dfffdf-4a9c-49dd-92a8-dcc34170d65c", "use": "Player aircraft of the 1939 campaign."},
+    {"file": "assets/ju-87b-topdown-v1.png", "job": "b10e6d60-62ce-492d-9c3d-395d5bfea09c", "use": "Enemy aircraft: Ju 87 B, drawn at 0.8x true scale."},
+    {"file": "assets/do-17-topdown-v1.png", "job": "f135caea-359f-416b-a76c-fdad071e2e28", "use": "Boss aircraft: Do 17, three flown as a vic. A first request (job bea397d5-4470-4436-a2dd-5c5f93b423e4) was refused by the service's filter and produced nothing."}
+  ],
+  "history": "The dawn raids of 1 September 1939 on Kraków-Rakowice, the scramble of 121 Eskadra from the field strip at Balice and the first aerial victories of the campaign (two Do 17Es credited to W. Gnyś) are real. One aircraft against a whole raid, bombs under a P.11c on this sortie, breaking off a bomb run by gunfire, the aerodrome bonus and every placement are arcade fiction."
+}

@@ -1,0 +1,7 @@
+# Secrets and local generation tools never leave this computer.
+.env
+.tools/
+node_modules/
+# Local backups and scratch samples
+.backup-*/
+probka-*.mp3

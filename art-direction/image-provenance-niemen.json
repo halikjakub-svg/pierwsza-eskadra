@@ -1,0 +1,10 @@
+{
+  "generated": "2026-12-08",
+  "tool": "Higgsfield (model gpt_image_2_6, quality high)",
+  "note": "Generated illustrations in the game's painted style; not photographs and not reconstructions of the real ground or of an identified fort.",
+  "assets": [
+    {"file": "assets/niemen-grodno-v1.jpg", "job": "0aa88595-6479-4d68-90a8-ab2270c817dd", "use": "Stage VII terrain: forest, the Niemen with a wooden bridge, the edge of a town and an open field for the fort. Invented layout."},
+    {"file": "assets/grodno-fort-v1.png", "job": "9af659d5-9fbd-4ab2-812b-5b842b62ed42", "use": "Stage VII boss: a generic fort of the Grodno fortress ring. Guns, cupola state and damage are drawn over it in code."}
+  ],
+  "history": "The battle of the Niemen (September 1920), Grodno and its ring of forts are real. An air assault reducing a fort gun by gun, the barges on the river and every placement are arcade fiction."
+}

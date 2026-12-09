@@ -1,0 +1,23 @@
+{
+  "generated": "2026-12-08",
+  "tool": "Higgsfield (model gpt_image_2_6, quality high)",
+  "note": "Generated illustrations in the game's painted style; not photographs and not reconstructions of an identified vehicle or of the real ground.",
+  "assets": [
+    {
+      "file": "assets/komarow-fields-v1.jpg",
+      "job": "79bd4a92-d38c-4d9f-a6e5-3fd97b15a85b",
+      "use": "Stage VI terrain: farmland of the Zamość region, a bare hill at the top standing in for hill 255. Invented layout."
+    },
+    {
+      "file": "assets/armoured-car-v1.png",
+      "job": "6f68cfb6-2f95-43ed-b026-ea7eed94ae9b",
+      "use": "Stage VI boss vehicles, Austin-Putilov type. Drawn about a third over true scale for readability; the red star on the bonnet is a readability marking."
+    },
+    {
+      "file": "assets/cavalry-gallop-v1.png",
+      "job": "541fcb4e-ce3d-475b-aaf4-e051f8f7b50e",
+      "use": "Four gallop frames of a Red cavalryman, used for all horsemen (charges at Komarów and background riders in the 1920 stages). Cut into equal cells locally; a darker horse set is tinted in code. Drawn about 1.8x over true scale for readability."
+    }
+  ],
+  "history": "The battle of Komarów (31 August 1920), Wolica Śniatycka and hill 255 are real, and the Konarmia fielded Austin-Putilov armoured cars. The 'staff column' as a single objective, scoring cavalry charges and every placement are arcade fiction."
+}

@@ -1,0 +1,4 @@
+assets/audio/enemy-engine-loop.wav — made 2026-12-08 from a recording supplied by the author
+("Distant_airplane_eng_#2", 10 s, 48 kHz stereo): tail cross-faded into the head for a seamless
+9.2 s loop and normalized. Used for enemy aircraft engines in sound-plus.js.
+assets/audio/engine-loop-v2.wav — the same loop, used from 2026-12-08 as the player's engine (replaces the ElevenLabs engine-loop.wav, which stays in the folder unused).

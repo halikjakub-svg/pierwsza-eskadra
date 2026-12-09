@@ -1,0 +1,8 @@
+{
+  "stage": "Bzura 1939 (etap 11.5)",
+  "generator": "Higgsfield generate_image (gpt_image_2_6, quality high)",
+  "assets": [
+    {"file": "assets/bzura-crossing-v1.jpg", "job": "042b2847-1dc3-491a-b907-976aff4d1021", "kind": "terrain 1024x3072", "note": "ilustracja wygenerowana, nie fotografia archiwalna"},
+    {"file": "assets/hs-123-topdown-v1.png", "job": "d7a151f7-160b-4313-ba06-e1f9d1a6124f", "kind": "sprite, przezroczyste tło", "postprocess": ".tools/gen/bzura.py"}
+  ]
+}

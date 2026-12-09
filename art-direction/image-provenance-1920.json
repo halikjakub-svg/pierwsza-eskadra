@@ -1,0 +1,14 @@
+{
+  "generated": "2026-12-08",
+  "tool": "Higgsfield (model gpt_image_2_6, quality high)",
+  "note": "Generated illustrations in the game's painted style. Not photographs, not reconstructions of identified aircraft or places. Red stars are plain readability markings.",
+  "assets": [
+    {"file": "assets/lwow-city-v1.jpg", "job": "53a1718f-0e51-4623-9d84-2e24b4154c80", "use": "Stage IV terrain: fields, suburb, city edge. Scenery inspired by the area, no real street plan."},
+    {"file": "assets/wkra-valley-v1.jpg", "job": "514de1f2-e631-495a-bb3d-3ef2c46667cf", "use": "Stage V terrain: Mazovian fields, field HQ, river with two pontoon bridges. Invented layout."},
+    {"file": "assets/nieuport-24bis-topdown-v1.png", "job": "13b12f95-de22-4ad6-8280-bb752d34a85f", "use": "Enemy fighter, stages III and V."},
+    {"file": "assets/sopwith-strutter-topdown-v1.png", "job": "2d51ca4d-1935-4521-b298-65b7777ba574", "use": "Enemy two-seater, stage IV."},
+    {"file": "assets/spad-vii-topdown-v1.png", "job": "a53f87b3-aaf2-44fe-8592-30e41ce38fdb", "use": "Stage V boss flight. Red cowling and tail are invented leader markings."},
+    {"file": "assets/muromets-red-star-v1.png", "source": "assets/muromets-topdown-v1.png", "use": "Stage IV boss. Roundels painted over and red stars added locally with Pillow (.tools/gen/cut1920.py)."}
+  ],
+  "history": "The Red Air Fleet did fly Nieuport 24bis, Sopwith 1 1/2 Strutter, SPAD VII and Ilya Muromets aircraft in 1920. Every encounter in the game, the three-ace flight, the bomber over Lwów and all placements are arcade fiction. Stage order follows the design brief, not the calendar."
+}

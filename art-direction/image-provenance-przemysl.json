@@ -1,0 +1,10 @@
+{
+  "generated": "2026-12-08",
+  "tool": "Higgsfield (model gpt_image_2_6, quality high)",
+  "note": "Generated illustrations in the game's painted style; not photographs and not reconstructions of the real ground or of the real Fort XI.",
+  "assets": [
+    {"file": "assets/przemysl-ring-v1.jpg", "job": "13146ade-cea8-45d2-88c1-2ae2ece0b8ef", "use": "Przemyśl stage terrain: village and fields, the belt of wire and trenches with a ruined outwork, an open glacis for the fort. Invented layout."},
+    {"file": "assets/przemysl-fort-v1.png", "job": "d3dad384-f90e-4ab5-aab4-92b12095bbde", "use": "Przemyśl boss: a generic artillery fort with three gun pits, a magazine and trolley rails. Guns, trolleys and damage are drawn over it in code."}
+  ],
+  "history": "The fortress of Przemyśl, its ring of forts and the storming of Fort XI Duńkowiczki on 31 May 1915 are real. The fort's layout, the ammunition trolleys, the ammunition parks, the air attack and every placement are arcade fiction. Le Prieur rockets are real but date from 1916 and were fired at balloons; carrying them here is an invention."
+}

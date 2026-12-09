@@ -1,0 +1,71 @@
+{
+  "provider": "ElevenLabs",
+  "model": "eleven_text_to_sound_v2",
+  "outputFormat": "mp3_44100_128",
+  "status": "generated via connected ElevenLabs plugin; six normalized WAV files integrated",
+  "historicalNote": "Generated approximations of early piston aircraft and period weapons, not verified historical recordings.",
+  "assets": [
+    {
+      "id": "engine",
+      "file": "engine-loop.mp3",
+      "durationSeconds": 10,
+      "loop": true,
+      "promptInfluence": 0.6,
+      "prompt": "Seamless steady loop of an early 1915 two-seat propeller aircraft with a six-cylinder inline piston engine, heard from an open cockpit. Rhythmic mechanical puttering, woody propeller thrum and restrained metal vibration. Constant cruising RPM, warm low-mid mechanical body. Clean isolated game sound, no speech, no music, no gunfire, no jet whine, no dramatic flyby, no start or stop, no clipping. Gentle treble.",
+      "runtimeFile": "engine-loop.wav"
+    },
+    {
+      "id": "wind",
+      "file": "wind-loop.mp3",
+      "durationSeconds": 8,
+      "loop": true,
+      "promptInfluence": 0.55,
+      "prompt": "Seamless restrained open-cockpit airflow loop for a slow early biplane. Soft continuous wind moving around linen wings and tension wires, slight natural gust variation. Isolated atmospheric sound, no engine, no birds, no voice, no music, no harsh microphone buffeting, no sudden events. Suitable as a quiet background layer beneath a piston engine.",
+      "runtimeFile": "wind-loop.wav"
+    },
+    {
+      "id": "gun",
+      "file": "machinegun.mp3",
+      "durationSeconds": 0.5,
+      "loop": false,
+      "promptInfluence": 0.7,
+      "prompt": "A single very brief two-round burst from an early WWI belt-fed machine gun, close and dry with a sharp mechanical crack and short metal action rattle. Starts immediately, short natural tail. Isolated game weapon effect, no voices, no music, no shelling, no continuous automatic firing, no long reverberation, no sci-fi sounds.",
+      "runtimeFile": "machinegun.wav"
+    },
+    {
+      "id": "explosion",
+      "file": "explosion.mp3",
+      "durationSeconds": 2,
+      "loop": false,
+      "promptInfluence": 0.6,
+      "prompt": "One early aerial bomb detonating on soft soil near a timber field emplacement. Immediate sharp crack, deep compact boom, gritty dirt and small wood debris, rolling low rumble that naturally decays. Outdoor open field with very short diffuse reflection. Isolated game effect, no voices, no music, no repeated blasts, no metallic science fiction sounds, no long silence before impact.",
+      "runtimeFile": "explosion.wav"
+    },
+    {
+      "id": "artillery",
+      "file": "artillery-loop.mp3",
+      "durationSeconds": 12,
+      "loop": true,
+      "promptInfluence": 0.5,
+      "prompt": "Seamless quiet distant WWI battlefield ambience: widely spaced muted field-artillery reports across a rural valley, low rolling thunder and faint open-air wind. Distant and diffuse, subdued enough to sit under an aircraft engine. No close explosions, no screaming, no dialogue, no marching, no music, no modern vehicles or automatic cannon. Avoid abrupt events at loop boundaries.",
+      "runtimeFile": "artillery-loop.wav"
+    },
+    {
+      "id": "bomb",
+      "file": "bomb-release.mp3",
+      "durationSeconds": 1.2,
+      "loop": false,
+      "promptInfluence": 0.6,
+      "prompt": "Short isolated early biplane bomb-release effect: small mechanical latch clunk immediately followed by a restrained falling-air whistle that descends and fades within one second. No explosion, no voices, no music, no modern missile motor, no long reverb. Clean arcade game feedback with grounded mechanical texture.",
+      "runtimeFile": "bomb-release.wav"
+    },
+    {
+      "id": "music",
+      "file": "war-rhythm.mp3",
+      "runtimeFile": "war-rhythm.wav",
+      "durationSeconds": 60,
+      "loop": true,
+      "provider": "ElevenLabs Music v2"
+    }
+  ]
+}

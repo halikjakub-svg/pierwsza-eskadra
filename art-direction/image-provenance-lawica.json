@@ -1,0 +1,12 @@
+{
+  "generated": "2026-12-08",
+  "tool": "Higgsfield (model gpt_image_2_6, quality high)",
+  "note": "Generated illustrations in the game's painted style; not photographs and not reconstructions of the real ground, of the real aerodrome or of identified aircraft.",
+  "assets": [
+    {"file": "assets/lawica-oder-v1.jpg", "job": "6ec3854b-bdf8-4100-8048-f576f76aaa8c", "use": "Ławica stage terrain: snowbound village and fields, forest with a railway, the Oder with a bridge, an empty fenced field for the aerodrome. Invented layout."},
+    {"file": "assets/frankfurt-airfield-v1.png", "job": "7252953d-f2ea-4386-b8f9-ecdf1e55949d", "use": "Ławica boss: a generic air station with three hangars, aprons, a runway, two gun pits and a fuel store. Aircraft, fire and damage are drawn over it in code."},
+    {"file": "assets/lvg-cv-topdown-v1.png", "job": "0abfc6c5-c466-4989-b694-569cb344ea9c", "use": "Player aircraft of the stage: LVG C.V with red-and-white chessboards. The plan view shows one wing; marking placement is an interpretation."},
+    {"file": "assets/fokker-dvii-topdown-v1.png", "job": "78aa8fa1-da48-47c1-a7fd-c150b7edf38a", "use": "Enemy aircraft of the stage: Fokker D.VII. Lightened by 40% and drawn at 1.2x true scale for legibility over the forest."}
+  ],
+  "history": "The insurgents of Greater Poland took the Ławica air station on 6 January 1919 with a large stock of aircraft. The reprisal raid of 9 January on the aerodrome at Frankfurt an der Oder by LVG C.V crews is told in Polish accounts; German confirmation is lacking and some historians doubt it took place. The aerodrome's layout, its defences, the Fokkers in the air, the alarm starts, rockets and every placement are arcade fiction."
+}

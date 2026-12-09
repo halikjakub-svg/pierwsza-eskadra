@@ -1,0 +1,33 @@
+{
+  "generator": "image_gen.imagegen",
+  "prompt": "Use case: historical-scene / product-mockup. Asset type: isolated mesh-ready reference for the main player aircraft in a premium top-down 2.5D arcade game set at Gorlice in May 1915. Create ONE complete Albatros B.I early WWI Austro-Hungarian reconnaissance biplane, not an Albatros D.III fighter. Historically informed long broad three-bay biplane wings, modest stagger, visible timber interplane struts and fine bracing wires, two separate open tandem cockpits, slender early plywood fuselage, exposed inline engine detail in nose, large wooden two-blade tractor propeller at FRONT, conventional small tail and rudder, fixed two-wheel undercarriage with axle and rear tailskid. Material palette: warm ivory unbleached linen with subtle rib shadows and stitching, varnished honey amber plywood fuselage with restrained panel seams, dark metal engine and rubber tires. Early Austro-Hungarian black cross pattée insignia with pale backing, no modern flags, no swastikas, no invented text or serial numbers. Neutral elevated front three-quarter perspective, whole airplane uncropped including wing tips, propeller, tail and all landing gear, nose towards bottom left. Orthographic-like long-lens engineering clarity, realistic physically plausible proportions and construction, restrained miniature-diorama realism, crisp silhouettes, excellent readable surface separation. Even soft studio daylight from upper left, subtle contact shadow, plain seamless warm gray studio background. No people, no room, no landscape, no pedestal, no labels, no weapons added, no missiles, no dramatic lighting or motion blur. This is a concept reference, not a certified historical reconstruction.",
+  "referenceOnly": true,
+  "approval": "approved visual direction by user",
+  "attempts": [
+    {
+      "image": "images/albatros-reference-v1.png",
+      "status": "revision-requested",
+      "reason": "Insufficient margin at left wing tip; request full silhouette and review three-bay construction"
+    },
+    {
+      "image": "images/albatros-reference-v2.png",
+      "status": "approved-visual-direction",
+      "generator": "image_gen.imagegen",
+      "editPrompt": "Preserve aircraft identity, materials and camera; zoom out for complete silhouette with 8% margin; request three bays per wing; no new objects",
+      "review": "Full silhouette now framed. AI image remains a concept; photographic checks needed before geometry approval."
+    }
+  ],
+  "historicalAccuracy": "AI concept; exact variant, wing structure, engine, radiator and insignia need photographic verification",
+  "approvalEvidence": "User: tak, bardzo dobra wizja",
+  "approvalScope": "Reference v2 material and visual direction; does not approve full room Function gate, historical accuracy, paid services or final 3D geometry",
+  "runtimeDerivative": {
+    "path": "../assets/albatros-topdown-v1.png",
+    "generator": "image_gen.imagegen",
+    "source": "images/albatros-reference-v2.png",
+    "projection": "orthographic overhead nose up",
+    "background": "transparent RGBA",
+    "integration": "2D sprite, no 3D service used",
+    "review": "Source image inspected; game browser inspection blocked by local URL/connection restrictions; logic smoke tests passed",
+    "historicalStatus": "AI artwork; detailed historical verification pending"
+  }
+}

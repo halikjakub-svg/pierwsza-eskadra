@@ -1,0 +1,279 @@
+{
+  "provider": "ElevenLabs plugin",
+  "flowId": "ydDJyhgUnzMaggH3pgM5",
+  "flowUrl": "https://elevenlabs.io/app/flows/ydDJyhgUnzMaggH3pgM5",
+  "status": "completed; see elevenlabs-runtime.json for selected assets and validation",
+  "model": "eleven_text_to_sound_v2",
+  "nodes": [
+    {
+      "id": "engine",
+      "node_id": "iWAwlljaXnoj4pLFCYnP"
+    },
+    {
+      "id": "wind",
+      "node_id": "uSxkrKgHl9hwbrbC0OAN"
+    },
+    {
+      "id": "gun",
+      "node_id": "ZA6PS58RpO1dpTRCszP8"
+    },
+    {
+      "id": "explosion",
+      "node_id": "uiuLIaSXFNC1532uZVY3"
+    },
+    {
+      "id": "artillery",
+      "node_id": "Lmhe3gyKHOttNcljq46b"
+    },
+    {
+      "id": "bomb",
+      "node_id": "btxw2wWolhKtse5GlIjj"
+    }
+  ],
+  "sessions": [
+    {
+      "success": true,
+      "node_id": "iWAwlljaXnoj4pLFCYnP",
+      "session_id": "9ZFcqwspbqnjC7tGpWOE",
+      "credit_costs": {
+        "3DAC6LHz7NCCNS48Ni5y": 33
+      }
+    },
+    {
+      "success": true,
+      "node_id": "iWAwlljaXnoj4pLFCYnP",
+      "session_id": "6kOvzJQGpO0ac0altQc8",
+      "credit_costs": {
+        "JCIjons1lnRMnAxSBrm3": 33
+      }
+    },
+    {
+      "success": true,
+      "node_id": "iWAwlljaXnoj4pLFCYnP",
+      "session_id": "xH7TjeWkpoJG8VBZrOfm",
+      "credit_costs": {
+        "yKdJmEPXdeaNQn19DDdN": 33
+      }
+    },
+    {
+      "success": true,
+      "node_id": "iWAwlljaXnoj4pLFCYnP",
+      "session_id": "8rBZ9ugWfAZWNbUY6J6G",
+      "credit_costs": {
+        "1x2UiCPayQsGtiELk3HS": 33
+      }
+    },
+    {
+      "success": true,
+      "node_id": "uSxkrKgHl9hwbrbC0OAN",
+      "session_id": "XRA2twRpvyr11mJGbETg",
+      "credit_costs": {
+        "D7KTliGF3PeWMXaFWMpW": 27
+      }
+    },
+    {
+      "success": true,
+      "node_id": "uSxkrKgHl9hwbrbC0OAN",
+      "session_id": "YPtmGkLcTk9VMwMZukta",
+      "credit_costs": {
+        "2WWNnp5CGv5ie7y5epXN": 27
+      }
+    },
+    {
+      "success": true,
+      "node_id": "uSxkrKgHl9hwbrbC0OAN",
+      "session_id": "FA7PmwkBGORaYzjLH0NU",
+      "credit_costs": {
+        "OjYmCLKqp0KOHzUOOTJ7": 27
+      }
+    },
+    {
+      "success": true,
+      "node_id": "uSxkrKgHl9hwbrbC0OAN",
+      "session_id": "eBID3dRhr0yLjwWvSecw",
+      "credit_costs": {
+        "MzivoHzBSSv8xZXImqz8": 27
+      }
+    },
+    {
+      "success": true,
+      "node_id": "ZA6PS58RpO1dpTRCszP8",
+      "session_id": "tqhoRPcFe90GblKG0FXW",
+      "credit_costs": {
+        "DPdRHUCQQi8e4dqsaPgx": 2
+      }
+    },
+    {
+      "success": true,
+      "node_id": "ZA6PS58RpO1dpTRCszP8",
+      "session_id": "9WJzwmy9xsqzMFV7B3T9",
+      "credit_costs": {
+        "8iXF0YakeJOnZIAnjyz4": 2
+      }
+    },
+    {
+      "success": true,
+      "node_id": "ZA6PS58RpO1dpTRCszP8",
+      "session_id": "dQ4Kh6Cja7l9sLOouJNN",
+      "credit_costs": {
+        "6Yqwtr2Ibhfm0ko1BBtN": 2
+      }
+    },
+    {
+      "success": true,
+      "node_id": "ZA6PS58RpO1dpTRCszP8",
+      "session_id": "TxiZLgiWxZ7fJgIbZedf",
+      "credit_costs": {
+        "t0Ow3qZ4vyf9czzMloRl": 2
+      }
+    },
+    {
+      "success": true,
+      "node_id": "uiuLIaSXFNC1532uZVY3",
+      "session_id": "Fj8yyBt8k3d1oWzUwWXS",
+      "credit_costs": {
+        "Lf9O0VfrJXFtLutU9Gln": 7
+      }
+    },
+    {
+      "success": true,
+      "node_id": "uiuLIaSXFNC1532uZVY3",
+      "session_id": "xOfDVwGy8aJ3ofp2NLZd",
+      "credit_costs": {
+        "CKYF9QgJnOrRpaqdjlcG": 7
+      }
+    },
+    {
+      "success": true,
+      "node_id": "uiuLIaSXFNC1532uZVY3",
+      "session_id": "ABdfl6WLaVYPDRFeSbKn",
+      "credit_costs": {
+        "VtmOJADGSuKgVZo1vB8X": 7
+      }
+    },
+    {
+      "success": true,
+      "node_id": "uiuLIaSXFNC1532uZVY3",
+      "session_id": "llk9qTIqDmRCwPTo1tXP",
+      "credit_costs": {
+        "mm1yAx5akKyGxVdLT5Qu": 7
+      }
+    },
+    {
+      "success": true,
+      "node_id": "Lmhe3gyKHOttNcljq46b",
+      "session_id": "2l8vF6UVHhUvlzd8BE6C",
+      "credit_costs": {
+        "KBZK2RTtDtLQTH0Mo4Hl": 40
+      }
+    },
+    {
+      "success": true,
+      "node_id": "Lmhe3gyKHOttNcljq46b",
+      "session_id": "XX2BGzgAaJMw5Yw4zWLv",
+      "credit_costs": {
+        "Dh1ouW4qDGqy1WEjWLnR": 40
+      }
+    },
+    {
+      "success": true,
+      "node_id": "Lmhe3gyKHOttNcljq46b",
+      "session_id": "kYOgTIO2gxNYkg6n2MWA",
+      "credit_costs": {
+        "q8aXqWu6G1GAPiuFuM6h": 40
+      }
+    },
+    {
+      "success": true,
+      "node_id": "Lmhe3gyKHOttNcljq46b",
+      "session_id": "0qiKPOXXPsNx3Avm9vX7",
+      "credit_costs": {
+        "hpYRpR0ynwDTMbNmCE7n": 40
+      }
+    },
+    {
+      "success": true,
+      "node_id": "btxw2wWolhKtse5GlIjj",
+      "session_id": "BSTnY8F3xWOTKZ6eDFkO",
+      "credit_costs": {
+        "6zwGJp0RADTqJKC83Dut": 4
+      }
+    },
+    {
+      "success": true,
+      "node_id": "btxw2wWolhKtse5GlIjj",
+      "session_id": "u9ZD0sfMYJPTxtpTk7PN",
+      "credit_costs": {
+        "7wj4CxbFIps0LYsBVKg4": 4
+      }
+    },
+    {
+      "success": true,
+      "node_id": "btxw2wWolhKtse5GlIjj",
+      "session_id": "cjEdjp8t7K8A1vEhznJc",
+      "credit_costs": {
+        "uMGatfRFamj9SOCO34lF": 4
+      }
+    },
+    {
+      "success": true,
+      "node_id": "btxw2wWolhKtse5GlIjj",
+      "session_id": "pKreGeiS0o1cpQ6itXrU",
+      "credit_costs": {
+        "ITPpW7CPXHAwYuRFSdHJ": 4
+      }
+    }
+  ],
+  "assets": [
+    {
+      "id": "engine",
+      "file": "engine-loop.mp3",
+      "durationSeconds": 10,
+      "loop": true,
+      "promptInfluence": 0.6,
+      "prompt": "Seamless steady loop of an early 1915 two-seat propeller aircraft with a six-cylinder inline piston engine, heard from an open cockpit. Rhythmic mechanical puttering, woody propeller thrum and restrained metal vibration. Constant cruising RPM, warm low-mid mechanical body. Clean isolated game sound, no speech, no music, no gunfire, no jet whine, no dramatic flyby, no start or stop, no clipping. Gentle treble."
+    },
+    {
+      "id": "wind",
+      "file": "wind-loop.mp3",
+      "durationSeconds": 8,
+      "loop": true,
+      "promptInfluence": 0.55,
+      "prompt": "Seamless restrained open-cockpit airflow loop for a slow early biplane. Soft continuous wind moving around linen wings and tension wires, slight natural gust variation. Isolated atmospheric sound, no engine, no birds, no voice, no music, no harsh microphone buffeting, no sudden events. Suitable as a quiet background layer beneath a piston engine."
+    },
+    {
+      "id": "gun",
+      "file": "machinegun.mp3",
+      "durationSeconds": 0.5,
+      "loop": false,
+      "promptInfluence": 0.7,
+      "prompt": "A single very brief two-round burst from an early WWI belt-fed machine gun, close and dry with a sharp mechanical crack and short metal action rattle. Starts immediately, short natural tail. Isolated game weapon effect, no voices, no music, no shelling, no continuous automatic firing, no long reverberation, no sci-fi sounds."
+    },
+    {
+      "id": "explosion",
+      "file": "explosion.mp3",
+      "durationSeconds": 2,
+      "loop": false,
+      "promptInfluence": 0.6,
+      "prompt": "One early aerial bomb detonating on soft soil near a timber field emplacement. Immediate sharp crack, deep compact boom, gritty dirt and small wood debris, rolling low rumble that naturally decays. Outdoor open field with very short diffuse reflection. Isolated game effect, no voices, no music, no repeated blasts, no metallic science fiction sounds, no long silence before impact."
+    },
+    {
+      "id": "artillery",
+      "file": "artillery-loop.mp3",
+      "durationSeconds": 12,
+      "loop": true,
+      "promptInfluence": 0.5,
+      "prompt": "Seamless quiet distant WWI battlefield ambience: widely spaced muted field-artillery reports across a rural valley, low rolling thunder and faint open-air wind. Distant and diffuse, subdued enough to sit under an aircraft engine. No close explosions, no screaming, no dialogue, no marching, no music, no modern vehicles or automatic cannon. Avoid abrupt events at loop boundaries."
+    },
+    {
+      "id": "bomb",
+      "file": "bomb-release.mp3",
+      "durationSeconds": 1.2,
+      "loop": false,
+      "promptInfluence": 0.6,
+      "prompt": "Short isolated early biplane bomb-release effect: small mechanical latch clunk immediately followed by a restrained falling-air whistle that descends and fades within one second. No explosion, no voices, no music, no modern missile motor, no long reverb. Clean arcade game feedback with grounded mechanical texture."
+    }
+  ],
+  "configuration": "Connected plugin; no API key saved; local CLI OAuth attempt canceled",
+  "browserAttempt": "Earlier v3 submission did not create an asset; validation later identified overlong 452-character engine prompt; corrected before plugin generation"
+}

@@ -1,0 +1,49 @@
+{
+  "schema": "game-room.prop-manifest.v1",
+  "roomId": "gorlice-1915",
+  "generation": {
+    "provider": "meshy",
+    "apiModel": "meshy-5",
+    "pricingSource": "https://docs.meshy.ai/en/api/pricing",
+    "pricingVerifiedAt": "",
+    "creditsPerTexturedTask": null,
+    "hardCreditCeiling": 0,
+    "maxChargedAttemptsPerAsset": 2
+  },
+  "assets": [
+    {
+      "id": "albatros-bi",
+      "function": "Main player aircraft; final top-down sprite must read at 61 px wingspan",
+      "dimensionsMeters": [
+        14.48,
+        8.56,
+        3.15
+      ],
+      "dimensionsStatus": "Provisional generic B.I dimensions; verify specific Austro-Hungarian variant before 3D",
+      "attachmentFace": "landing gear contact; airborne in gameplay",
+      "semanticFront": "nose with tractor propeller",
+      "reuseClass": "hero",
+      "target_polycount": 18000,
+      "intendedInstances": 1,
+      "symmetry": "bilateral aircraft structure",
+      "imagePromptSource": "image-provenance.json",
+      "referenceImage": "images/albatros-reference-v2.png",
+      "imageApproval": {
+        "status": "approved visual direction",
+        "approvedBy": "user",
+        "evidence": "tak, bardzo dobra wizja",
+        "scope": "reference-v2 visual direction only"
+      },
+      "rejectionCriteria": [
+        "Clipped wings or tail",
+        "Wrong Albatros fighter variant",
+        "Incorrect wing-bay count",
+        "Fused bracing wires",
+        "Missing landing gear",
+        "Modern markings",
+        "Poor silhouette at gameplay size"
+      ],
+      "attempts": []
+    }
+  ]
+}

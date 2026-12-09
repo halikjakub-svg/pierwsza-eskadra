@@ -1,0 +1,188 @@
+{
+  "provider": "ElevenLabs plugin",
+  "model": "eleven_text_to_sound_v2",
+  "status": "generated, downloaded and integrated",
+  "flowId": "ydDJyhgUnzMaggH3pgM5",
+  "flowUrl": "https://elevenlabs.io/app/flows/ydDJyhgUnzMaggH3pgM5",
+  "assets": [
+    {
+      "id": "engine",
+      "runtimeFile": "engine-loop.wav",
+      "selectedVariant": 1,
+      "variants": [
+        {
+          "id": "3DAC6LHz7NCCNS48Ni5y",
+          "file": "audio/variants/engine-1.mp3",
+          "duration": 10
+        },
+        {
+          "id": "JCIjons1lnRMnAxSBrm3",
+          "file": "audio/variants/engine-2.mp3",
+          "duration": 10
+        },
+        {
+          "id": "yKdJmEPXdeaNQn19DDdN",
+          "file": "audio/variants/engine-3.mp3",
+          "duration": 10
+        },
+        {
+          "id": "1x2UiCPayQsGtiELk3HS",
+          "file": "audio/variants/engine-4.mp3",
+          "duration": 10
+        }
+      ]
+    },
+    {
+      "id": "wind",
+      "runtimeFile": "wind-loop.wav",
+      "selectedVariant": 1,
+      "variants": [
+        {
+          "id": "D7KTliGF3PeWMXaFWMpW",
+          "file": "audio/variants/wind-1.mp3",
+          "duration": 8
+        },
+        {
+          "id": "2WWNnp5CGv5ie7y5epXN",
+          "file": "audio/variants/wind-2.mp3",
+          "duration": 8
+        },
+        {
+          "id": "OjYmCLKqp0KOHzUOOTJ7",
+          "file": "audio/variants/wind-3.mp3",
+          "duration": 8
+        },
+        {
+          "id": "MzivoHzBSSv8xZXImqz8",
+          "file": "audio/variants/wind-4.mp3",
+          "duration": 8
+        }
+      ]
+    },
+    {
+      "id": "gun",
+      "runtimeFile": "machinegun.wav",
+      "selectedVariant": 1,
+      "variants": [
+        {
+          "id": "DPdRHUCQQi8e4dqsaPgx",
+          "file": "audio/variants/gun-1.mp3",
+          "duration": 0.48
+        },
+        {
+          "id": "8iXF0YakeJOnZIAnjyz4",
+          "file": "audio/variants/gun-2.mp3",
+          "duration": 0.48
+        },
+        {
+          "id": "6Yqwtr2Ibhfm0ko1BBtN",
+          "file": "audio/variants/gun-3.mp3",
+          "duration": 0.48
+        },
+        {
+          "id": "t0Ow3qZ4vyf9czzMloRl",
+          "file": "audio/variants/gun-4.mp3",
+          "duration": 0.48
+        }
+      ]
+    },
+    {
+      "id": "explosion",
+      "runtimeFile": "explosion.wav",
+      "selectedVariant": 1,
+      "variants": [
+        {
+          "id": "Lf9O0VfrJXFtLutU9Gln",
+          "file": "audio/variants/explosion-1.mp3",
+          "duration": 2
+        },
+        {
+          "id": "CKYF9QgJnOrRpaqdjlcG",
+          "file": "audio/variants/explosion-2.mp3",
+          "duration": 2
+        },
+        {
+          "id": "VtmOJADGSuKgVZo1vB8X",
+          "file": "audio/variants/explosion-3.mp3",
+          "duration": 2
+        },
+        {
+          "id": "mm1yAx5akKyGxVdLT5Qu",
+          "file": "audio/variants/explosion-4.mp3",
+          "duration": 2
+        }
+      ]
+    },
+    {
+      "id": "artillery",
+      "runtimeFile": "artillery-loop.wav",
+      "selectedVariant": 1,
+      "variants": [
+        {
+          "id": "KBZK2RTtDtLQTH0Mo4Hl",
+          "file": "audio/variants/artillery-1.mp3",
+          "duration": 12
+        },
+        {
+          "id": "Dh1ouW4qDGqy1WEjWLnR",
+          "file": "audio/variants/artillery-2.mp3",
+          "duration": 12
+        },
+        {
+          "id": "q8aXqWu6G1GAPiuFuM6h",
+          "file": "audio/variants/artillery-3.mp3",
+          "duration": 12
+        },
+        {
+          "id": "hpYRpR0ynwDTMbNmCE7n",
+          "file": "audio/variants/artillery-4.mp3",
+          "duration": 12
+        }
+      ]
+    },
+    {
+      "id": "bomb",
+      "runtimeFile": "bomb-release.wav",
+      "selectedVariant": 1,
+      "variants": [
+        {
+          "id": "6zwGJp0RADTqJKC83Dut",
+          "file": "audio/variants/bomb-1.mp3",
+          "duration": 1.2
+        },
+        {
+          "id": "7wj4CxbFIps0LYsBVKg4",
+          "file": "audio/variants/bomb-2.mp3",
+          "duration": 1.2
+        },
+        {
+          "id": "uMGatfRFamj9SOCO34lF",
+          "file": "audio/variants/bomb-3.mp3",
+          "duration": 1.2
+        },
+        {
+          "id": "ITPpW7CPXHAwYuRFSdHJ",
+          "file": "audio/variants/bomb-4.mp3",
+          "duration": 1.2
+        }
+      ]
+    }
+  ],
+  "credentials": "No API key stored; plugin connection used. Extra local CLI login was canceled.",
+  "processing": "MP3 originals retained; selected takes decoded to 44.1 kHz PCM WAV, RMS balanced and peak limited before integration.",
+  "validation": "Automated gameplay and audio checks passed, including music toggle, master mute and pause. Six effects loaded and engine playback observed in Chrome. Latest music integration has automated validation; listening review remains.",
+  "changes": {
+    "health": "100 percent hull, hits cost40 percent; three lives retained; bombs award35 percent repair on first and every third destroyed ground target; full hull converts repair to250 points",
+    "power": "Three firing-rate levels from ammo/rapid pickups; one level lost on damage",
+    "controls": "SPACJA STRZAŁ and B BOMBY always visible",
+    "boss": "Morane-Saulnier L aircraft; 200hp; bomb damage8, weakpoint damage14; visible aim lock and alternating aimed/fan volleys. Target25-35s, pending player testing."
+  },
+  "music": {
+    "model": "eleven_music_v2",
+    "file": "assets/audio/war-rhythm.wav",
+    "durationSeconds": 60,
+    "selectedGeneration": "GgtH8TfSwJWQxcoxTade",
+    "controls": "N music; M master; P pause",
+    "historicalStatus": "Generated original instrumental score, not a period recording"
+  }
+}
