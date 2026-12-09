@@ -1,0 +1,9 @@
+{"generator":"Higgsfield (image generation and background removal)","note":"Generated for this game; plan views of the aircraft types with markings left out; terrains are invented scenery inspired by the places.",
+ "assets":{
+  "assets/jak1-topdown-v1.png":{"job":"24a6aa1c-d902-4a3e-86e7-b9d05096e828","cutout":"4aed8aec-d8a8-4e3d-8d66-7e192f179156"},
+  "assets/il2-topdown-v1.png":{"job":"7889435f-be0e-4ffb-9376-d9dbd923fc78","cutout":"cd78e913-b64f-4590-abdd-7b481481300e"},
+  "assets/ju52-topdown-v1.png":{"job":"a68df159-8a7a-4045-8645-f57a7c2e84d3","cutout":"9afb01b3-3708-43bc-9216-fe57667baa7b"},
+  "assets/stalingrad-1943-v1.jpg":{"job":"85305711-578c-44c9-ba95-f282ff3959cb"},
+  "assets/kursk-1943-v1.jpg":{"job":"eb24750e-671b-466e-9df8-9a8de491bcb2"},
+  "assets/lenino-1943-v1.jpg":{"job":"dcd55908-61af-4210-83b2-f9686fca4255"},
+  "assets/studzianki-1944-v1.jpg":{"job":"cce6e317-8d18-4d78-aed8-bb1f3038ce5d"}}}

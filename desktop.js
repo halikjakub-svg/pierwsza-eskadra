@@ -98,7 +98,7 @@ body.dmenu #dhome{display:block}
 #dhome .foot .dots i+i{margin-left:9px;position:relative}#dhome .foot .dots i+i:before{content:'';position:absolute;right:100%;top:7px;width:9px;height:2px;background:#b69a5a}
 #dhome .foot .dots i.d{background:#e1bd6d;border-color:#e1bd6d}#dhome .foot .dots i.n{border-color:#ffe09a;box-shadow:0 0 8px #ffe09a}
 #dhome .foot .sep{width:1px;height:30px;background:#b69a5a66;margin-left:auto}#dhome .foot .best{display:flex;gap:10px;align-items:center}#dhome .foot .best span{width:24px;height:24px;color:#e1bd6d}#dhome .foot .best b{font-size:28px;color:#ffe09a;letter-spacing:.02em}
-#dhome .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;padding:20px}
+#dhome .grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px;padding:20px}
 #dhome .big{position:relative;height:clamp(300px,58vh,520px);border-radius:10px;border:1px solid #b69a5a66;background:#1b2a21 center/cover;overflow:hidden;cursor:pointer;text-align:left;font:inherit;color:inherit;padding:0}
 #dhome .big:after{content:'';position:absolute;inset:0;background:linear-gradient(#0c171300 35%,#0c1713f2)}#dhome .big.on{border:2px solid #f0cf7f}#dhome .big.lock{filter:saturate(.35) brightness(.7)}
 #dhome .big div{position:absolute;left:20px;right:20px;bottom:18px;z-index:2}#dhome .big b{display:block;font-size:36px;color:#f1e3bd}#dhome .big i{font-style:normal;font-size:18px;color:#d7c9a6}#dhome .big p{margin:10px 0 0;font-size:15px;color:#a7e0b0}#dhome .big.lock p{color:#d99a72}
@@ -121,7 +121,7 @@ body.dfly #lpanel{grid-column:1;justify-self:end;align-items:center;text-align:c
 #lpanel .steps .d i{background:#e1bd6d;border-color:#e1bd6d}#lpanel .steps .n i{border-color:#ffe09a;box-shadow:0 0 10px #ffe09a}#lpanel .steps .n{color:#ffe09a}
 #lpanel .bar{width:80%;height:6px;border-radius:3px;background:#2c3a30;overflow:hidden}#lpanel .bar i{display:block;height:100%;background:linear-gradient(90deg,#c9a24f,#ffe09a)}
 #lpanel .goal{font-size:15px;color:#e8dfc7;max-width:280px;line-height:1.3}
-#lpanel .hearts{display:flex;gap:6px;justify-content:center}#lpanel .hearts span{width:30px;height:30px;color:#e1bd6d;filter:drop-shadow(0 1px 2px #000)}#lpanel .hearts span.x{color:#3a443b}
+#lpanel .hearts{display:flex;gap:6px;justify-content:center}#lpanel .hearts span{width:30px;height:30px;color:#e1bd6d;filter:drop-shadow(0 1px 2px #000)}#lpanel .hearts span.x{color:#3a443b}#lpanel .hearts img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 2px 2px #000)}#lpanel .hearts span.x img{opacity:.18;filter:grayscale(1)}#lpanel .hearts span{width:38px;height:38px}
 #lpanel .rk{display:flex;align-items:center;gap:10px;justify-content:center}#lpanel .rk span{width:22px;height:33px}#lpanel .rk span svg{width:100%;height:100%}#lpanel .rk small{display:block;font-size:11px;color:#a9b5a0;letter-spacing:.08em;text-align:left}#lpanel .rk b{font-size:17px;color:#f1e3bd;letter-spacing:.05em}
 #lpanel .kn{color:#ffe09a;font-size:19px}#lpanel .types{list-style:none;margin:-8px 0 0;padding:0;width:80%;font-size:13px;color:#e8dfc7}#lpanel .types li{display:flex;justify-content:space-between;padding:1px 0}#lpanel .types em{font-style:normal;color:#ffe09a}#lpanel .types .none{justify-content:center;color:#7d8a78}#lpanel .gr{font-size:13px;color:#a9b5a0;margin-top:-8px}
 #lpanel .camp{font-size:14px;color:#a9b5a0;letter-spacing:.05em}
@@ -218,12 +218,13 @@ body.dfly #lpanel{grid-column:1;justify-self:end;align-items:center;text-align:c
   // ---------- the flight's side panels
   function ring(part){const r=28,c=2*Math.PI*r;return `<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="${r}" fill="none" stroke="#2c3a30" stroke-width="5"/><circle cx="32" cy="32" r="${r}" fill="none" stroke="#e1bd6d" stroke-width="5" stroke-linecap="round" stroke-dasharray="${(c*part).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 32 32)"/></svg>`}
   let ctlOpen=false;
+  const lifeIcon=()=>{try{const s=spriteSources.player()[0];if(s&&s.image&&s.image.src)return `<img src="${s.image.src}" alt="">`}catch{}return D_ICON.life};
   function renderBriefPanels(){
     const i=campaignOfStage(stage),c=CAMPAIGNS[i],k=c.stages.indexOf(stage),lives=Math.max(0,hp),rk=typeof rocketsOff!=='undefined'&&!rocketsOff&&typeof rockets!=='undefined';
     lp.innerHTML=`<div class="bcamp">${practice!==null?'TRENING · ':''}${esc(c.name)} / MISJA ${k+1} Z ${c.stages.length}</div>
       <div class="steps">${PHASES.map((p,j)=>`<div class="${j===0?'n':''}"><i></i>${p}</div>`).join('')}</div><hr>
       <div class="rk"><span>${insigniaSvg(rankInfo().k)}</span><div><small>STOPIEŃ</small><b>${esc(rankInfo().name)}</b></div></div><hr>
-      <div class="lbl">ŻYCIA</div><div class="hearts">${Array.from({length:Math.max(3,lives)},(_,j)=>`<span class="${j<lives?'':'x'}">${D_ICON.life}</span>`).join('')}</div>`;
+      <div class="lbl">ŻYCIA</div><div class="hearts">${Array.from({length:Math.max(3,lives)},(_,j)=>`<span class="${j<lives?'':'x'}">${lifeIcon()}</span>`).join('')}</div>`;
     rp.innerHTML=`<div class="bscore"><small>WYNIK</small><b>${String(score).padStart(7,'0').replace(/(d)(?=(d{3})+$)/g,'$1 ')}</b></div>
       <div class="rows"><div><span>${D_ICON.bomb}</span>BOMBY<b>${ammo}</b></div>${rk?`<div><span>${D_ICON.rocket}</span>RAKIETY<b>${rockets}</b></div>`:''}<div><span>${D_ICON.loop}</span>UNIK<b class="g">${loops>0?'GOTOWY ×'+loops:'BRAK'}</b></div></div>
       <details class="ctl"${ctlOpen?' open':''}><summary>STEROWANIE</summary>
@@ -240,7 +241,7 @@ body.dfly #lpanel{grid-column:1;justify-self:end;align-items:center;text-align:c
     lp.innerHTML=`<span class="em">${EMBLEM}</span><div class="t">${esc(info.title||'')}</div><div class="d">${esc(info.date||'')}</div><hr>
       <div class="lbl">POSTĘP MISJI</div><div class="steps">${PHASES.map((p,j)=>`<div class="${j+1<ph?'d':j+1===ph?'n':''}"><i>${j+1<ph?D_ICON.check:''}</i>${p}</div>`).join('')}</div>
       <div class="bar"><i style="width:${(part*100).toFixed(0)}%"></i></div><div class="goal">${ph===2?'Cel: ':''}${esc((goal[0]||'').toLowerCase().replace(/^./,m=>m.toUpperCase()))}</div><hr>
-      <div class="lbl">ŻYCIA</div><div class="hearts">${Array.from({length:Math.max(3,lives)},(_,j)=>`<span class="${j<lives?'':'x'}">${D_ICON.life}</span>`).join('')}</div><hr>
+      <div class="lbl">ŻYCIA</div><div class="hearts">${Array.from({length:Math.max(3,lives)},(_,j)=>`<span class="${j<lives?'':'x'}">${lifeIcon()}</span>`).join('')}</div><hr>
       <div class="rk"><span>${insigniaSvg(rankInfo().k)}</span><div><small>STOPIEŃ</small><b>${esc(rankInfo().name)}</b></div></div>
       <div class="lbl">ZESTRZELENIA W ETAPIE · <b class="kn">${stageStats.kills}</b></div><ul class="types">${statsTypes().slice(0,5).map(([n,c])=>`<li><span>${esc(n)}</span><em>×${c}</em></li>`).join('')||'<li class="none">jeszcze żadnego</li>'}</ul>${stageStats.men||stageStats.trenches?`<div class="gr">Na ziemi: ${stageStats.men?'piechota ×'+stageStats.men:''}${stageStats.men&&stageStats.trenches?' · ':''}${stageStats.trenches?'okopy ×'+stageStats.trenches:''}</div>`:''}<hr>
       <div class="camp">${practice!==null?'TRENING · ':''}${esc(c.name)} · MISJA ${k+1} / ${c.stages.length}</div>`;

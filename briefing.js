@@ -326,3 +326,22 @@ BRIEFS[STAGE_LEGEND]={map:'legend',at:[0,-70.5],foe:[],own:[[[-28,-29],[-57.4,-3
 GOALS[STAGE_LEGEND]=['ZATOP LEGENDARNEGO U-BOOTA','Kilwater zdradza, gdzie się wynurzy','B — bomby głębinowe działają tylko, gdy jest na powierzchni','Świecące kule: pociski przechodzą na wylot, z bliska zacinają karabiny'];
 SITS[STAGE_LEGEND]=['Gdzieś nad Oceanem Południowym. Rok niepewny.','Mustang leci nad krą. Na horyzoncie światła, których nie powinno być.'];
 BRIEF_VOICES[STAGE_LEGEND]=VO+'w45-legenda.mp3';
+// "Na Wschodzie": Stalingrad, Kursk, Lenino, Studzianki
+THEATRES['east']={b:[19.5,46,47,56.3],shapes:[{pts:PL39,close:true,fill:'#1b2a21',color:'#6f7d6c'},...EAST_RIVERS.map(r=>({pts:r,color:'#5f8a94'}))],cities:EAST_TOWNS,
+  foeLabel:'uderzenia niemieckie',ownLabel:'polskie natarcie',note:'mapa poglądowa · szary zarys: Polska w granicach z 1939 r.'};
+BRIEFS[STAGE_STAL]={map:'east',at:[44.5,48.7],foe:[[[40.6,48.3],[44.2,48.7]]],own:[],lines:['Jesienią 1942 r. Armia Czerwona okrąża pod Stalingradem niemiecką 6. Armię.','Luftwaffe próbuje ją zaopatrywać z powietrza: Ju 52 lądują w kotle wśród śnieżyc.','Most powietrzny dowozi ułamek potrzeb; 2 lutego 1943 r. 6. Armia kapituluje.','Nasz pilot to wymyślony Polak, który po 1939 r. trafił do ZSRR i lata w radzieckim pułku.'],game:'W grze: liczby samolotów, śnieżyce i punktacja są umowne.'};
+GOALS[STAGE_STAL]=['PRZERWIJ MOST POWIETRZNY','Ju 52 nadlatują z tyłu, od dołu ekranu','Każdy, który ucieknie górą, dowiózł zaopatrzenie do kotła','W śnieżycy widać tylko to, co blisko samolotu'];
+SITS[STAGE_STAL]=['Styczeń 1943, step pod Stalingradem. Mróz i śnieżyca za śnieżycą.','Jak-1 startuje z polowego lotniska na polowanie na transportowce.'];
+BRIEF_VOICES[STAGE_STAL]=VO+'e42-stalingrad.mp3';
+BRIEFS[STAGE_KURSK]={map:'east',at:[36.73,51.04],foe:[[[36.0,50.3],[36.6,50.95]],[[35.6,52.6],[36.1,52.0]]],own:[],lines:['5 lipca 1943 r. Niemcy uderzają na łuk kurski: Tygrysy i nowe Pantery','idą na głęboką, wielopasową obronę radziecką. 12 lipca pod Prochorowką','dochodzi do słynnego starcia czołgów. Dziś wiadomo, że legenda „największej','bitwy pancernej” jest przesadzona, a straty radzieckie były tam wyższe.'],game:'W grze: Ił-2 i bomby PTAB są prawdziwe; kliny, liczby i punktacja — umowne.'};
+GOALS[STAGE_KURSK]=['ZATRZYMAJ KLINY PANCERNE','Karabin nie przebije pancerza — B zrzuca dywan bomb PTAB','Nie puść czołgów przez linię obrony na dole','Na koniec Prochorowka: wesprzyj T-34 w pojedynkach'];
+SITS[STAGE_KURSK]=['12 lipca 1943, łuk kurski. Upał, kurz i dym nad polami pszenicy.','Szturmowik Ił-2 leci nisko nad niemieckimi klinami pancernymi.'];
+BRIEF_VOICES[STAGE_KURSK]=VO+'e42-kursk.mp3';
+BRIEFS[STAGE_LENINO]={map:'east',at:[31.13,54.43],foe:[],own:[[[30.6,54.1],[31.05,54.38]]],lines:['1 Dywizja Piechoty im. Tadeusza Kościuszki, utworzona w ZSRR w 1943 r.,','idzie do pierwszej bitwy 12–13 października pod Lenino na Białorusi.','Żołnierze przechodzą pod ogniem przez bagnistą dolinę Mierieji;','słabo osłaniani z powietrza, tracą blisko jedną czwartą stanu.'],game:'W grze: grupy piechoty, gniazda KM i naloty Stukasów są umowne.'};
+GOALS[STAGE_LENINO]=['OSŁANIAJ PRZEPRAWĘ PRZEZ MIERIEJĘ','Czerwony krąg: Stuka wybrała cel — zestrzel ją przed zrzutem','Strzelaj w gniazda KM na drugim brzegu','Piechota, która dojdzie do Trigubowej, jest bezpieczna'];
+SITS[STAGE_LENINO]=['12 października 1943, rano. Mgła nad Mierieją.','Polska piechota rusza przez bagno, Jak-1 krąży nad przeprawą.'];
+BRIEF_VOICES[STAGE_LENINO]=VO+'e42-lenino.mp3';
+BRIEFS[STAGE_STUD]={map:'east',at:[21.43,51.62],foe:[[[20.9,51.8],[21.35,51.65]]],own:[],lines:['W sierpniu 1944 r. Armia Czerwona trzyma przyczółek za Wisłą pod Warką i Magnuszewem.','Pod Studziankami 1 Brygada Pancerna im. Bohaterów Westerplatte odpiera','od 9 do 16 sierpnia kontrataki dywizji „Hermann Göring”. Tego lata','nad Wisłą zaczyna też walczyć polski 1 Pułk Lotnictwa Myśliwskiego „Warszawa”.'],game:'W grze: załoga „Wiarusa” jest wymyślona; liczby czołgów i punktacja są umowne.'};
+GOALS[STAGE_STUD]=['BROŃ STUDZIANEK','Stukasy nurkują na T-34 — zestrzel je przed zrzutem','Pantery idą od lasu: bomby (B), każda potrzebuje dwóch','Chroń załogę „Wiarusa”'];
+SITS[STAGE_STUD]=['Sierpień 1944, przyczółek warecko-magnuszewski. Upał, piach i dym.','Polskie T-34 bronią wsi Studzianki, nad nimi krąży Jak-1.'];
+BRIEF_VOICES[STAGE_STUD]=VO+'e42-studzianki.mp3';

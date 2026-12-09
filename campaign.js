@@ -138,8 +138,10 @@ function drawHud(){
   ctx.textAlign='center';ctx.fillStyle='#8e9b84';ctx.font='10px monospace';ctx.fillText('WYNIK',300,18);
   ctx.fillStyle='#ffe09a';ctx.font='bold 24px monospace';ctx.fillText(String(score).padStart(7,'0'),300,43);
   ctx.textAlign='right';ctx.fillStyle='#8e9b84';ctx.font='10px monospace';ctx.fillText('KREDYTY '+credits,584,18);
-  const icon=bakedFor('player');
-  if(icon)for(let i=0;i<Math.max(0,hp);i++)drawBaked(icon,572-i*27,35,0,{scale:.34,shadow:false});
+  // on a computer the lives stand in the left panel beside the game, so the bar leaves them out
+  const sidePanels=typeof document!=='undefined'&&document.body&&document.body.classList&&document.body.classList.contains('dfly');
+  const icon=sidePanels?null:bakedFor('player');
+  if(sidePanels){}else if(icon)for(let i=0;i<Math.max(0,hp);i++)drawBaked(icon,572-i*27,35,0,{scale:.34,shadow:false});
   else{ctx.fillStyle='#e8d8ae';ctx.font='bold 14px Georgia';ctx.fillText('ŻYCIA '+Math.max(0,hp),584,41)}
   ctx.textAlign='left';ctx.font='10px monospace';ctx.fillStyle='#b6a274';ctx.fillText('KADŁUB',16,72);
   ctx.fillStyle='#27312a';ctx.beginPath();ctx.roundRect(66,63,150,10,3);ctx.fill();

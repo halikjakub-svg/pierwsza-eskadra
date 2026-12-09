@@ -138,3 +138,27 @@ INTRO_SCENE[STAGE_LEGEND]=function(a){
   for(let i=0;i<3;i++){const x=W*(.3+i*.2)+Math.sin(a*6+i)*30,y=H*(.3+i*.08)+Math.cos(a*5+i)*20;ctx.fillStyle=i%2?'rgba(159,230,255,.85)':'rgba(255,179,92,.85)';ctx.beginPath();ctx.arc(x,y,7,0,7);ctx.fill();ctx.fillStyle='rgba(255,255,255,.12)';ctx.beginPath();ctx.arc(x,y,24,0,7);ctx.fill()}
   const d=ease(a/.95);introPlane('player',W*.4,H+160-d*(H*.6),0,1.8,70);
 };
+// "Na Wschodzie": snow over the steppe, dust over Kursk, fog over the Mereya, smoke over Studzianki
+INTRO_ART[STAGE_STAL]=introImg('assets/stalingrad-1943-v1.jpg');INTRO_ART[STAGE_KURSK]=introImg('assets/kursk-1943-v1.jpg');INTRO_ART[STAGE_LENINO]=introImg('assets/lenino-1943-v1.jpg');INTRO_ART[STAGE_STUD]=introImg('assets/studzianki-1944-v1.jpg');
+INTRO_TEXT[STAGE_STAL]=['STALINGRAD','MOST POWIETRZNY · STYCZEŃ 1943'];INTRO_TEXT[STAGE_KURSK]=['KURSK','PROCHOROWKA · 12 LIPCA 1943'];
+INTRO_TEXT[STAGE_LENINO]=['LENINO','1 DYWIZJA · 12 PAŹDZIERNIKA 1943'];INTRO_TEXT[STAGE_STUD]=['STUDZIANKI','1 BRYGADA PANCERNA · SIERPIEŃ 1944'];
+INTRO_SCENE[STAGE_STAL]=function(a){
+  introGround(INTRO_ART[STAGE_STAL],.6-a*.4,1.1);
+  const d=ease(a/.9);introPlane('ju52',W*.55,H*.2+d*H*.2,0,1.1,90);introPlane('player',W*.5+Math.sin(a*3)*30,H+120-d*(H*.55),0,1.8,80);
+  ctx.strokeStyle='rgba(255,255,255,.55)';ctx.lineWidth=1.3;for(let i=0;i<80;i++){const x=(i*97+a*900)%(W+40)-20,y=(i*53+a*1400)%H;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-8,y-14);ctx.stroke()}
+};
+INTRO_SCENE[STAGE_KURSK]=function(a){
+  introGround(INTRO_ART[STAGE_KURSK],.55-a*.35,1.1);
+  for(let i=0;i<6;i++){const s=(a*.7+i*.17)%1;ctx.fillStyle=`rgba(120,100,70,${.3*(1-s)})`;ctx.beginPath();ctx.arc(80+i*95+s*20,H*.35+s*60,18+s*40,0,7);ctx.fill()}
+  for(let k=0;k<2;k++){const d=ease((a-k*.12)/.85);introPlane('player',W*(.35+k*.3),H+150-d*(H*.7)+k*50,0,1.7,70)}
+};
+INTRO_SCENE[STAGE_LENINO]=function(a){
+  introGround(INTRO_ART[STAGE_LENINO],.5-a*.3,1.1);
+  for(let i=0;i<5;i++){ctx.fillStyle=`rgba(225,230,225,${.22-.04*Math.abs(Math.sin(a*2+i))})`;ctx.beginPath();ctx.ellipse(W*(i/4)+Math.sin(a+i)*40,H*.5+i*20,180,46,0,0,7);ctx.fill()}
+  const d=ease(a/.9);introPlane('player',-80+d*(W+160),H*.75-d*H*.35,Math.PI*.4,1.7,80);
+};
+INTRO_SCENE[STAGE_STUD]=function(a){
+  introGround(INTRO_ART[STAGE_STUD],.5-a*.35,1.1);
+  for(let i=0;i<4;i++){const s=(a*.8+i*.25)%1;ctx.fillStyle=`rgba(40,36,32,${.35*(1-s)})`;ctx.beginPath();ctx.arc(130+i*110,H*.4-s*120,16+s*36,0,7);ctx.fill()}
+  for(let k=0;k<2;k++){const d=ease((a-k*.1)/.85);introPlane('player',W*(.4+k*.2),H+140-d*(H*.65)+k*60,0,1.7,70)}
+};
