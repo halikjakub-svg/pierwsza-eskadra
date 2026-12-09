@@ -1,0 +1,73 @@
+// Short intro scenes before the three Dywizjon 303 briefings, on the computer only (desktop.js deskMode).
+// Drawn in code from the game's own terrain and sprites: about five seconds, skipped with a key or a click.
+const INTRO_LEN=5.2,INTRO_FADE=.6;
+const introImg=src=>{if(typeof Image==='undefined')return {};const i=new Image();i.src=src;return i};
+const INTRO_ART={[STAGE_303A]:introImg('assets/hertford-1940-v1.jpg'),[STAGE_303B]:introImg('assets/kent-1940-v1.jpg'),[STAGE_LONDYN]:introImg('assets/london-1940-v1.jpg')};
+const INTRO_TEXT={[STAGE_303A]:['DYWIZJON 303','NORTHOLT · 30 SIERPNIA 1940'],[STAGE_303B]:['DYWIZJON 303','NAD KENTEM · 6 WRZEŚNIA 1940'],[STAGE_LONDYN]:['DYWIZJON 303','NAD LONDYNEM · 15 WRZEŚNIA 1940']};
+let intro=null;
+const introOn=()=>!!(intro&&state==='play'&&!paused);
+const ease=x=>x<0?0:x>1?1:x*x*(3-2*x);
+
+// The terrain, filling the screen, scrolled (and in London slowly zoomed) by the camera.
+function introGround(img,scroll,zoom){
+  if(!img||!img.complete||!img.naturalWidth){ctx.fillStyle='#24331f';ctx.fillRect(0,0,W,H);return}
+  const k=W/img.naturalWidth*zoom,h=img.naturalHeight*k,y=Math.min(0,H-h)+scroll*(h-H);
+  ctx.drawImage(img,(W-img.naturalWidth*k)/2,Math.min(0,Math.max(H-h,y)),img.naturalWidth*k,h);
+  ctx.fillStyle='rgba(18,28,30,.42)';ctx.fillRect(0,0,W,H);ctx.fillStyle='rgba(190,205,215,.12)';ctx.fillRect(0,0,W,H);
+}
+function introPlane(key,x,y,rot,scale,shadow){const b=bakedFor(key);if(!b)return;drawBaked(b,x,y,rot,{scale,shadow:[shadow*.6,shadow],prop:key==='do17'?0:9*scale});drawBaked(b,x,y,rot,{scale,shadow:false,alpha:.35})}
+function introCloudShadows(a){ctx.fillStyle='rgba(10,20,12,.16)';for(let i=0;i<4;i++){const x=(i*230+a*120)%(W+300)-150,y=90+i*190;ctx.beginPath();ctx.ellipse(x,y,140,46,.3,0,Math.PI*2);ctx.fill()}}
+function introCloud(x,y,r,al){const g=ctx.createRadialGradient(x,y,0,x,y,r);if(!g||!g.addColorStop)return;g.addColorStop(0,`rgba(250,248,240,${al})`);g.addColorStop(1,'rgba(250,248,240,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill()}
+function introTracer(x,y,len,a,al){ctx.strokeStyle=`rgba(255,214,120,${al})`;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+Math.cos(a)*len,y+Math.sin(a)*len);ctx.stroke()}
+
+// I: three Hurricanes roll down the grass at Northolt and climb away, their shadows falling behind.
+function introNortholt(a){
+  introGround(INTRO_ART[STAGE_303A],1-a*.12,1.15);introCloudShadows(a);
+  for(let k=0;k<3;k++){const go=ease((a-.08-k*.12)/.8),x=150+k*150+(k-1)*go*40,y=H+120-go*(H+300)+k*70;
+    const climb=ease((a-.3-k*.12)/.6),scale=2+climb*.9,sh=6+climb*60;introPlane('player',x,y,0,scale,sh)}
+}
+// II: over Kent the squadron dives on a vic of Dorniers; tracers, and the lead bomber starts to smoke.
+function introKent(a){
+  introGround(INTRO_ART[STAGE_303B],.9-a*.5,1.1);introCloudShadows(a*2);
+  const bx=W*.62-a*60,by=170+a*40;
+  for(const [dx,dy] of [[0,0],[-120,80],[120,80]])introPlane('do17',bx+dx,by+dy,Math.PI,1.5,40);
+  if(a>.55){for(let i=0;i<6;i++){const s=(a-.55)*1.6+i*.08;introCloud(bx+Math.sin(i*7)*6,by-20+i*14+s*30,10+i*3,.35-i*.04)}}
+  for(let k=0;k<3;k++){const d=ease(a*1.1),x=-140+k*130+d*(W*.5),y=H+120-k*90-d*(H*.6),rot=.5-d*.4;introPlane('player',x,y,rot,2.2,56);
+    if(a>.35&&a<.8&&Math.sin(a*90+k)>0)introTracer(x+Math.sin(rot)*70,y-Math.cos(rot)*70,90,rot-Math.PI/2,.9)}
+  introCloud(80+a*30,120,120,.25);introCloud(W-40,H-140-a*40,150,.2);
+}
+// III: noon over London; the bomber stream crosses the Thames and the Hurricanes climb into it.
+function introLondon(a){
+  const z=1.05+a*.12;ctx.save();ctx.translate(W/2,H/2);ctx.scale(z/1.05,z/1.05);ctx.translate(-W/2,-H/2);introGround(INTRO_ART[STAGE_LONDYN],.5,1.05);ctx.restore();
+  for(let v=0;v<4;v++){const x=-200+v*210+a*200,y=110+(v%2)*120;for(const [dx,dy] of [[0,0],[-55,62],[55,62]])introPlane('do17',x+dx,y+dy,Math.PI/2,.95,50)}
+  for(let k=0;k<3;k++){const c=ease((a-.15-k*.09)/.75),x=150+k*150,y=H+140-c*(H*.62)+k*40;introPlane('player',x,y,-.1+k*.08,1.9,70)}
+  introCloud(W*.2,H*.42,170,.22);introCloud(W*.85,H*.2,140,.18);
+}
+const INTRO_SCENE={[STAGE_303A]:introNortholt,[STAGE_303B]:introKent,[STAGE_LONDYN]:introLondon};
+
+function drawIntro(){
+  const a=Math.min(1,intro.age/INTRO_LEN),n=intro.n;ctx.save();ctx.textAlign='center';
+  INTRO_SCENE[n](a);
+  // a warm film grade, cinema bars and the title
+  ctx.fillStyle='rgba(60,40,10,.12)';ctx.fillRect(0,0,W,H);
+  const bar=56;ctx.fillStyle='#050605';ctx.fillRect(0,0,W,bar);ctx.fillRect(0,H-bar,W,bar);
+  const ta=clamp(Math.min((intro.age-.7)/.6,(INTRO_LEN-.4-intro.age)/.6),0,1),[t1,t2]=INTRO_TEXT[n];
+  if(ta>0){ctx.globalAlpha=ta;ctx.fillStyle='#e8d29c';ctx.font='bold 34px Georgia';ctx.fillText(t1,W/2,H-bar-58);ctx.fillStyle='#d9d4c4';ctx.font='13px monospace';ctx.fillText(t2,W/2,H-bar-32);ctx.globalAlpha=1}
+  ctx.fillStyle='rgba(220,210,180,.55)';ctx.font='11px monospace';ctx.fillText('SPACJA — POMIŃ',W/2,H-bar/2+4);
+  const f=clamp(Math.max(1-intro.age/INTRO_FADE,(intro.age-(INTRO_LEN-INTRO_FADE))/INTRO_FADE),0,1);if(f>0){ctx.fillStyle=`rgba(0,0,0,${f})`;ctx.fillRect(0,0,W,H)}
+  ctx.restore();
+}
+function endIntro(){if(!intro)return false;intro=null;keys[' ']=false;return true}
+
+// The intro comes before the briefing of these three missions, when it is played on the computer.
+const introStartStage=startStage;
+startStage=function(n){introStartStage(n);intro=INTRO_SCENE[n]&&briefing&&deskMode()?{n,age:0}:null};
+const introStart=start;
+start=function(){introStart();if(!intro&&briefing&&INTRO_SCENE[stage]&&deskMode()&&briefing.age===0)intro={n:stage,age:0}};
+const introUpdate=update;
+update=function(dt){if(introOn()){intro.age+=dt;if(intro.age>=INTRO_LEN)intro=null;return}if(state!=='play')intro=null;introUpdate(dt)};
+const introDraw=draw;
+draw=function(){introDraw();if(introOn())drawIntro()};
+const introPointer=canvas.onpointerdown;
+canvas.onpointerdown=e=>{if(introOn()){endIntro();return}introPointer&&introPointer(e)};
+if(typeof addEventListener!=='undefined')addEventListener('keydown',e=>{if(introOn()&&!e.repeat&&(e.key===' '||e.key==='Enter'||e.key==='Escape')){e.stopImmediatePropagation();endIntro()}},true);
