@@ -1,0 +1,255 @@
+'use strict';
+// The game on a computer, after the user's sketch (01 WYBÓR MISJI, 02 ROZGRYWKA). Pages in the
+// DOM around the 600 x 800 game, which itself is unchanged.
+// - A bar on top: the emblem and the name, GRAJ / KAMPANIE / REKORDY, sound and settings.
+// - GRAJ, the mission page: campaigns on the left (and the pilot's rank), the chosen campaign's
+//   missions in the middle as points on a dotted route over the campaign's painting (done, next,
+//   closed), the chosen mission's card on the right: its ground, aim, aircraft, length,
+//   ROZPOCZNIJ LOT (the campaign from that mission) and TRENING (that mission alone); under it the
+//   campaign's progress and the best score.
+// - KAMPANIE: the three campaigns large. REKORDY: every campaign's five best and the pilot's rank.
+// - In flight: the game in the middle; on the left the mission (emblem, name, date), the stage of
+//   the flight (patrol, aim, way home), lives as hearts, the campaign's progress; on the right the
+//   keys, and cards for bombs, the dodge (with the dodge's time as a ring) and rockets.
+//   The keyboard strip under the game gives way to the stage of the flight.
+// - A tab pressed in flight pauses and asks before leaving. Esc pauses, as P does.
+// Phones and narrow windows keep their own page (mobile-home.js). Loaded after phone-view.js.
+const D_ICON={
+  snd:'<svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
+  mute:'<svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 9l5 6m0-6-5 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
+  check:'<svg viewBox="0 0 24 24"><path d="M6 12.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  cup:ICON.cup,gear:ICON.gear,lock:ICON.lock,clock:ICON.clock,plane:ICON.plane,shield:ICON.shield,map:ICON.map,
+  heart:'<svg viewBox="0 0 24 24"><path d="M12 20.5S3 14.6 3 8.7A4.7 4.7 0 0 1 12 6.6a4.7 4.7 0 0 1 9 2.1c0 5.9-9 11.8-9 11.8z" fill="currentColor"/></svg>',
+  bomb:'<svg viewBox="0 0 24 24"><path d="M5 15.5c0-3 3.5-6 7.5-7.5l4.5-1.5-1.5 4.5C14 15 11 18.5 8 18.5c-1.8 0-3-1.2-3-3z" fill="currentColor"/><path d="M15.5 8.5l3.5-3.5m-2 0h2v2" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>',
+  loop:'<svg viewBox="0 0 24 24"><path d="M4 16c4 0 6-9 10-9a4 4 0 0 1 0 8c-3 0-4-3-4-3M17 19h4v-4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  rocket:'<svg viewBox="0 0 24 24"><path d="M12 2.5c2.5 2 3.5 5 3.5 8.5v5h-7v-5c0-3.5 1-6.5 3.5-8.5zM8.5 13 6 16v3l2.5-2m7-4L18 16v3l-2.5-2M10.5 19.5h3l-1.5 2.5z" fill="currentColor"/></svg>'};
+const EMBLEM='<svg viewBox="0 0 120 60" aria-hidden="true"><g fill="#d9b45f">'+[0,1,2,3].map(i=>`<path d="M6 ${20+i*6}h${40-i*7}l3 3H${9+i*3}z"/><path d="M114 ${20+i*6}h-${40-i*7}l-3 3H${111-i*3}z"/>`).join('')+'</g><circle cx="60" cy="30" r="19" fill="#13211a" stroke="#d9b45f" stroke-width="3"/><g transform="translate(49 19)"><rect width="22" height="22" fill="#f2efe6"/><rect width="5.5" height="5.5" fill="#c8323a"/><rect x="11" width="5.5" height="5.5" fill="#c8323a"/><rect x="5.5" y="5.5" width="5.5" height="5.5" fill="#c8323a"/><rect x="16.5" y="5.5" width="5.5" height="5.5" fill="#c8323a"/><rect y="11" width="5.5" height="5.5" fill="#c8323a"/><rect x="11" y="11" width="5.5" height="5.5" fill="#c8323a"/><rect x="5.5" y="16.5" width="5.5" height="5.5" fill="#c8323a"/><rect x="16.5" y="16.5" width="5.5" height="5.5" fill="#c8323a"/></g></svg>';
+const deskMode=()=>typeof innerWidth!=='undefined'&&!phoneMode();
+const stageArt=s=>s===1?'assets/gorlice-valley-v1.jpg':((sceneFor(s)||{}).src||CAMPAIGNS[campaignOfStage(s)].bg);
+const two=n=>String(n).padStart(2,'0');
+const flightPhase=()=>{const f=typeof finale!=='undefined'&&finale;if(f||(bossSpawned&&!boss))return 3;if(boss)return 2;return 1};
+const PHASES=['PATROL','CEL','POWRÓT'];
+let deskTab='play',deskPick={},deskSettings=false,deskAsk=false,deskSign='',flySign='';
+// the route's points: evenly across, rising and falling, labels above or below by turn
+function routePoints(n){return Array.from({length:n},(_,k)=>{const x=n===1?50:9+82*k/(n-1),y=n===1?52:50+15*Math.sin(k*1.05+.3)+(k%2?-5:5);return {x,y,up:n===1?true:k%2===1}})}
+function abortFlight(){state='title';paused=false;pointer=false;practice=null;boss=null;foes=[];shots=[];if(typeof briefing!=='undefined')briefing=null;if(typeof finale!=='undefined')finale=null;deskAsk=false}
+
+if(typeof document!=='undefined'&&document.body&&document.body.appendChild&&typeof setInterval==='function'){
+  const css=document.createElement('style');css.textContent=`
+#dnav,#dhome,#lpanel,#rpanel,#dask{font-family:'Roboto Condensed','Arial Narrow',Arial,sans-serif;font-stretch:condensed;color:#e8dfc7;-webkit-user-select:none;user-select:none}
+#dnav *,#dhome *,#lpanel *,#rpanel *,#dask *{box-sizing:border-box}
+#dnav svg,#dhome svg,#lpanel svg,#rpanel svg{display:block;width:100%;height:100%}
+#dnav{position:fixed;left:0;right:0;top:0;height:58px;z-index:32;display:none;align-items:center;gap:18px;padding:0 max(18px,calc(50vw - 720px));background:linear-gradient(#17271e,#101c16);border-bottom:1px solid #b69a5a88}
+body.dmenu #dnav,body.dfly #dnav{display:flex}
+#dnav .logo{display:flex;align-items:center;gap:12px;font-size:24px;font-weight:700;letter-spacing:.04em;color:#f1e3bd;min-width:300px}#dnav .logo span{width:84px;height:42px}
+#dnav .tabs{flex:1;display:flex;justify-content:center;gap:10px}
+#dnav .tabs button{font:inherit;font-size:19px;font-weight:700;letter-spacing:.05em;padding:7px 34px;border-radius:4px;border:1px solid transparent;background:none;color:#e8dfc7;cursor:pointer}
+#dnav .tabs button:hover{color:#ffe09a}#dnav .tabs button.on{background:linear-gradient(#f0d185,#c39a45);color:#1a1d12;border-color:#ffe09a88}
+#dnav .tools{display:flex;gap:6px;align-items:center;min-width:300px;justify-content:flex-end}
+#dnav .tools button{width:40px;height:40px;padding:8px;border:0;border-radius:8px;background:none;color:#e7cc8b;cursor:pointer}#dnav .tools button:hover{background:#ffffff12}
+#dnav .tools i{width:1px;height:26px;background:#b69a5a66;margin:0 4px}
+#dhome{position:fixed;inset:58px 0 0 0;z-index:31;display:none;background:#0c1713 radial-gradient(ellipse at 50% 0,#1f3327 0,#0c1713 75%);overflow:auto}
+body.dmenu #dhome{display:block}
+#dhome .frame{max-width:1440px;margin:16px auto;padding:0 18px}
+#dhome .box{border:1px solid #b69a5a99;border-radius:8px;background:#0f1c16;box-shadow:0 12px 40px #0008;overflow:hidden}
+#dhome .cols{display:grid;grid-template-columns:minmax(250px,23%) 1fr minmax(300px,27%);height:clamp(470px,calc(100vh - 58px - 32px - 62px),720px)}
+#dhome .cols>div{min-height:0}
+#dhome .left{padding:16px 18px;border-right:1px solid #b69a5a44;display:flex;flex-direction:column;gap:12px;overflow:auto}
+#dhome h4{margin:2px 0 2px;font-size:24px;letter-spacing:.06em;color:#f1e3bd;display:flex;align-items:center;gap:14px}#dhome h4:after{content:'';flex:1;height:1px;background:linear-gradient(90deg,#b69a5a88,transparent)}
+#dhome .camp{position:relative;flex:none;height:118px;border-radius:8px;border:1px solid #b69a5a55;background:#1b2a21 center/cover;overflow:hidden;cursor:pointer;text-align:left;padding:0;color:inherit;font:inherit}
+#dhome .camp:after{content:'';position:absolute;inset:0;background:linear-gradient(#0c171300 30%,#0c1713e8)}#dhome .camp:hover{border-color:#e1bd6d}
+#dhome .camp.on{border:2px solid #f0cf7f;box-shadow:0 0 0 3px #e1bd6d33,0 0 18px #e1bd6d44}
+#dhome .camp div{position:absolute;left:14px;bottom:10px;z-index:2}#dhome .camp b{display:block;font-size:24px;color:#f1e3bd;text-shadow:0 2px 6px #000}#dhome .camp i{font-style:normal;font-size:15px;color:#d7c9a6}
+#dhome .camp.lock{filter:saturate(.35) brightness(.7)}#dhome .camp .lk{position:absolute;right:10px;top:10px;z-index:2;width:26px;height:26px;color:#e7cc8b}
+#dhome .camp .ok{position:absolute;right:10px;top:10px;z-index:2;font-size:12px;color:#a7e0b0;background:#0c1713cc;padding:3px 8px;border-radius:10px}
+#dhome .pilot{margin-top:auto;display:flex;gap:12px;align-items:center;padding:12px;border:1px solid #b69a5a44;border-radius:8px;background:#13211a}
+#dhome .pilot .ins{width:30px;height:45px;flex:none}#dhome .pilot b{display:block;font-size:19px;color:#ffe09a;letter-spacing:.05em}
+#dhome .pilot .pb{height:6px;border-radius:3px;background:#2c3a30;margin:5px 0 4px;overflow:hidden}#dhome .pilot .pb i{display:block;height:100%;background:linear-gradient(90deg,#c9a24f,#ffe09a)}
+#dhome .pilot small{font-size:13px;color:#a9b5a0}#dhome .pilot>div{flex:1;min-width:0}
+#dhome .map{position:relative;background:#1b2a21 center/cover;overflow:hidden}
+#dhome .map:before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50% 55%,#0c171300 40%,#0c1713aa 100%),linear-gradient(#0c171355,#0c171300 30%)}
+#dhome .map svg.route{position:absolute;inset:0;width:100%;height:100%}
+#dhome .node{position:absolute;transform:translate(-50%,-50%);width:34px;height:34px;border-radius:50%;border:3px solid #f4efe1;background:#0c1713cc;cursor:pointer;padding:5px;color:#fff;box-shadow:0 2px 8px #000a}
+#dhome .node.done{border-color:#8fd16a;color:#a7ec7f;background:#14301ccc}
+#dhome .node.next{border-color:#ffd56e;box-shadow:0 0 0 4px #ffd56e44,0 0 22px #ffd56eaa;background:#2a2410}
+#dhome .node.next:before{content:'';position:absolute;inset:6px;border-radius:50%;background:#ffd56e}
+#dhome .node.locked{opacity:.75}
+#dhome .node.sel{width:42px;height:42px;outline:2px solid #ffe09a;outline-offset:4px}
+#dhome .lab{position:absolute;transform:translateX(-50%);text-align:center;white-space:nowrap;pointer-events:none;text-shadow:0 1px 3px #000,0 0 8px #000}
+#dhome .lab b{display:block;font-size:14px;letter-spacing:.05em;color:#f4ecd6}#dhome .lab i{font-style:normal;font-size:13px;color:#e6dcc0}
+#dhome .lab.sel b,#dhome .lab.sel i{color:#ffd56e}
+#dhome .geo{position:absolute;right:12px;bottom:10px;left:auto;width:auto;z-index:3;display:flex;gap:6px;align-items:center;font:inherit;font-size:14px;color:#e8dfc7;background:#0c1713cc;border:1px solid #b69a5a66;border-radius:14px;padding:5px 12px;cursor:pointer}#dhome .geo span{width:16px;height:16px;color:#e7cc8b}
+#dhome .over{position:absolute;left:50%;top:14px;transform:translateX(-50%);z-index:3;background:#2a1d14ee;border:1px solid #c07a4a;color:#f0c9a0;padding:8px 18px;border-radius:8px;font-size:17px;letter-spacing:.04em}
+#dhome .right{display:flex;flex-direction:column;border-left:1px solid #b69a5a44;overflow:auto}
+#dhome .art{position:relative;flex:none;height:clamp(150px,30%,230px);background:#1b2a21 center/cover}
+#dhome .art:after{content:'';position:absolute;inset:0;background:linear-gradient(#0f1c1600 45%,#0f1c16)}
+#dhome .info{padding:0 20px 18px;margin-top:-34px;position:relative;z-index:2;display:flex;flex-direction:column;flex:1}
+#dhome .mn{font-size:20px;color:#e1bd6d;letter-spacing:.05em}#dhome .mt{font-size:clamp(28px,2.6vw,40px);font-weight:700;color:#f4ecd6;line-height:1.02;letter-spacing:.02em}
+#dhome .md{font-family:Georgia,serif;font-size:14px;color:#a9b5a0;margin:4px 0 8px}
+#dhome .goal{border-top:1px solid #b69a5a55;padding-top:10px;font-size:15px;color:#e8dfc7;font-style:italic;line-height:1.35}
+#dhome .chips{display:flex;margin:12px 0 4px}#dhome .chips div{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;font-size:16px}#dhome .chips div+div{border-left:1px solid #b69a5a66}#dhome .chips span{width:24px;height:24px;color:#e7cc8b;flex:none}
+#dhome .go{margin-top:auto;width:100%;padding:12px;border:1px solid #ffe09a;border-radius:6px;background:linear-gradient(#f3d487,#c39a45 55%,#a9822f);color:#1a1d12;font:inherit;font-size:27px;font-weight:700;letter-spacing:.05em;cursor:pointer;box-shadow:0 4px 0 #6b5220,0 8px 20px #0008}
+#dhome .go:hover{filter:brightness(1.08)}#dhome .go:active{transform:translateY(2px);box-shadow:0 2px 0 #6b5220}
+#dhome .go[disabled]{filter:grayscale(.9) brightness(.55);cursor:default}
+#dhome .tr{margin-top:10px;width:100%;padding:8px;border:1px solid #b69a5a;border-radius:6px;background:#0c1713;color:#e7cc8b;font:inherit;font-size:18px;letter-spacing:.08em;cursor:pointer}#dhome .tr:hover{background:#17271e}#dhome .tr[disabled]{opacity:.4;cursor:default}
+#dhome .foot{display:flex;align-items:center;gap:18px;padding:0 24px;height:62px;border-top:1px solid #b69a5a66;font-size:16px;letter-spacing:.04em}
+#dhome .foot .dots{display:flex;align-items:center}#dhome .foot .dots i{width:20px;height:20px;border-radius:50%;border:2px solid #d9c9a0;color:#1a1d12;padding:2px}
+#dhome .foot .dots i+i{margin-left:9px;position:relative}#dhome .foot .dots i+i:before{content:'';position:absolute;right:100%;top:7px;width:9px;height:2px;background:#b69a5a}
+#dhome .foot .dots i.d{background:#e1bd6d;border-color:#e1bd6d}#dhome .foot .dots i.n{border-color:#ffe09a;box-shadow:0 0 8px #ffe09a}
+#dhome .foot .sep{width:1px;height:30px;background:#b69a5a66;margin-left:auto}#dhome .foot .best{display:flex;gap:10px;align-items:center}#dhome .foot .best span{width:24px;height:24px;color:#e1bd6d}#dhome .foot .best b{font-size:28px;color:#ffe09a;letter-spacing:.02em}
+#dhome .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;padding:20px}
+#dhome .big{position:relative;height:clamp(300px,58vh,520px);border-radius:10px;border:1px solid #b69a5a66;background:#1b2a21 center/cover;overflow:hidden;cursor:pointer;text-align:left;font:inherit;color:inherit;padding:0}
+#dhome .big:after{content:'';position:absolute;inset:0;background:linear-gradient(#0c171300 35%,#0c1713f2)}#dhome .big.on{border:2px solid #f0cf7f}#dhome .big.lock{filter:saturate(.35) brightness(.7)}
+#dhome .big div{position:absolute;left:20px;right:20px;bottom:18px;z-index:2}#dhome .big b{display:block;font-size:36px;color:#f1e3bd}#dhome .big i{font-style:normal;font-size:18px;color:#d7c9a6}#dhome .big p{margin:10px 0 0;font-size:15px;color:#a7e0b0}#dhome .big.lock p{color:#d99a72}
+#dhome .rec{padding:18px;border:1px solid #b69a5a44;border-radius:10px;background:#13211a}#dhome .rec h5{margin:0 0 10px;font-size:22px;color:#e1bd6d;letter-spacing:.05em}
+#dhome .rec ol{margin:0;padding:0;list-style:none}#dhome .rec li{display:flex;justify-content:space-between;padding:9px 4px;border-bottom:1px solid #b69a5a22;font-size:20px}#dhome .rec li:first-child{color:#ffe09a}#dhome .rec em{font-style:normal;font-family:monospace;font-size:18px}#dhome .rec p{color:#a9b5a0;font-size:16px}
+#dset{display:none;font-family:'Roboto Condensed','Arial Narrow',Arial,sans-serif;color:#e8dfc7}#dset.on{display:block}#dset .sheet{position:fixed;right:max(18px,calc(50vw - 720px));top:64px;z-index:40;width:320px;background:#13211a;border:1px solid #b69a5a;border-radius:10px;padding:10px 16px;box-shadow:0 12px 30px #000a}
+#dset .row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #b69a5a33;font-size:18px}#dset .row:last-child{border:0}
+#dset .tog{min-width:96px;padding:6px 12px;border-radius:16px;border:1px solid #b69a5a;background:#0c1713;color:#e8dfc7;font:inherit;font-size:14px;cursor:pointer}#dset .tog.on{background:#c9aa64;color:#192017}
+body.dfly main{position:fixed;inset:58px 0 0 0;display:grid;grid-template-columns:1fr auto 1fr;align-items:start;gap:clamp(14px,2vw,34px);padding:14px max(18px,calc(50vw - 720px)) 14px;background:#0c1713 radial-gradient(ellipse at 50% 30%,#1b2e23 0,#0c1713 70%)}
+body.dfly aside{display:none}
+body.dfly canvas{grid-column:2;height:calc(100vh - 58px - 28px)!important;width:auto!important;max-width:none!important;aspect-ratio:3/4;border:1px solid #b69a5a99!important;border-radius:4px;box-shadow:0 10px 40px #000a}
+#lpanel,#rpanel{display:none}body.dfly #lpanel,body.dfly #rpanel{display:flex;flex-direction:column;gap:16px;min-width:0;max-width:330px;width:100%}
+body.dfly #lpanel{grid-column:1;justify-self:end;align-items:center;text-align:center;padding-top:clamp(10px,6vh,70px)}body.dfly #rpanel{grid-column:3;justify-self:start}
+#lpanel .em{width:170px;height:85px}#lpanel .t{font-size:clamp(30px,2.6vw,42px);font-weight:700;line-height:1.02;color:#f1e3bd;letter-spacing:.04em}
+#lpanel .d{font-family:Georgia,serif;font-size:14px;color:#a9b5a0;margin-top:-8px}#lpanel hr{width:80%;border:0;border-top:1px solid #b69a5a88;margin:0}
+#lpanel .lbl{font-size:16px;color:#e1bd6d;letter-spacing:.06em}
+#lpanel .steps{display:flex;align-items:flex-start;justify-content:center}#lpanel .steps div{width:76px;display:flex;flex-direction:column;align-items:center;gap:5px;font-size:12px;color:#a9b5a0;position:relative}
+#lpanel .steps div+div:before{content:'';position:absolute;right:calc(50% + 11px);top:10px;width:54px;height:2px;background:#b69a5a77}
+#lpanel .steps i{width:22px;height:22px;border-radius:50%;border:2px solid #d9c9a0;padding:2px;color:#1a1d12;background:#0c1713}
+#lpanel .steps .d i{background:#e1bd6d;border-color:#e1bd6d}#lpanel .steps .n i{border-color:#ffe09a;box-shadow:0 0 10px #ffe09a}#lpanel .steps .n{color:#ffe09a}
+#lpanel .bar{width:80%;height:6px;border-radius:3px;background:#2c3a30;overflow:hidden}#lpanel .bar i{display:block;height:100%;background:linear-gradient(90deg,#c9a24f,#ffe09a)}
+#lpanel .goal{font-size:15px;color:#e8dfc7;max-width:280px;line-height:1.3}
+#lpanel .hearts{display:flex;gap:6px;justify-content:center}#lpanel .hearts span{width:28px;height:28px;color:#e0424a;filter:drop-shadow(0 1px 2px #000)}#lpanel .hearts span.x{color:#3a443b}
+#lpanel .camp{font-size:14px;color:#a9b5a0;letter-spacing:.05em}
+#rpanel .ctl{border:1px solid #b69a5a55;border-radius:8px;background:#101d17;padding:14px 16px}
+#rpanel h6{margin:0 0 10px;font-size:20px;letter-spacing:.06em;color:#f1e3bd;font-weight:700}
+#rpanel .k{display:flex;align-items:center;gap:8px;padding:4px 0;font-size:15px}#rpanel .k span{flex:1;text-align:right;display:flex;gap:4px;justify-content:flex-end;flex-wrap:wrap}#rpanel .k em{font-style:normal;width:76px;color:#d7c9a6}
+#rpanel kbd{display:inline-block;min-width:24px;padding:2px 6px;border-radius:4px;background:linear-gradient(#e9e2cf,#bdb39a);color:#1a1d12;font:700 13px/18px 'Roboto Condensed',Arial,sans-serif;text-align:center;box-shadow:0 2px 0 #6d6553}
+#rpanel .cards{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#rpanel .card{border:1px solid #b69a5a66;border-radius:8px;background:#101d17;padding:12px;display:flex;flex-direction:column;align-items:center;gap:6px}
+#rpanel .card .h{display:flex;align-items:center;gap:8px;font-size:17px;font-weight:700;letter-spacing:.05em}#rpanel .card .h span{width:26px;height:26px;color:#e1bd6d}
+#rpanel .card b{font-size:40px;color:#f1e3bd;line-height:1}#rpanel .card.empty b{color:#6d776c}
+#rpanel .ring{width:64px;height:64px;position:relative;display:grid;place-items:center}#rpanel .ring svg{position:absolute;inset:0}#rpanel .ring b{font-size:30px}
+#rpanel .card small{font-size:12px;color:#a9b5a0;letter-spacing:.05em}
+#dask{position:fixed;inset:0;z-index:45;display:none;place-items:center;background:#000a}#dask.on{display:grid}
+#dask div{background:#13211a;border:1px solid #b69a5a;border-radius:10px;padding:22px 26px;text-align:center;width:360px}#dask b{display:block;font-size:24px;color:#f1e3bd;margin-bottom:6px}#dask p{color:#a9b5a0;margin:0 0 16px}
+#dask button{font:inherit;font-size:18px;padding:8px 26px;margin:0 6px;border-radius:6px;border:1px solid #b69a5a;background:#0c1713;color:#e7cc8b;cursor:pointer}#dask button.y{background:linear-gradient(#f3d487,#c39a45);color:#1a1d12;border-color:#ffe09a}`;
+  document.head.appendChild(css);
+  const mk=(id,tag='div',parent=document.body)=>{const el=document.createElement(tag);el.id=id;parent.appendChild(el);return el};
+  const nav=mk('dnav'),home=mk('dhome'),ask=mk('dask'),sheet=mk('dset');
+  const main=document.querySelector('main'),cv=canvas;
+  const lp=document.createElement('div');lp.id='lpanel';const rp=document.createElement('div');rp.id='rpanel';
+  if(main){main.insertBefore(lp,cv);main.appendChild(rp)}
+
+  // ---------- the bar on top
+  function renderNav(){
+    const tab=document.body.classList.contains('dfly')?'play':deskTab;
+    nav.innerHTML=`<div class="logo"><span>${EMBLEM}</span>PIERWSZA ESKADRA</div><div class="tabs">${[['play','GRAJ'],['camps','KAMPANIE'],['recs','REKORDY']].map(([id,t])=>`<button data-tab="${id}" class="${tab===id?'on':''}">${t}</button>`).join('')}</div>
+      <div class="tools"><button data-act="sound" title="Dźwięk">${muted?D_ICON.mute:D_ICON.snd}</button><i></i><button data-act="settings" title="Ustawienia">${D_ICON.gear}</button></div>`;
+  }
+  nav.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+    if(b.dataset.tab){if(document.body.classList.contains('dfly')){if(state==='play'||state==='continue'){paused=true;deskAsk=b.dataset.tab;ask.classList.add('on')}return}deskTab=b.dataset.tab;deskSettings=false}
+    else if(b.dataset.act==='sound')muted=!muted;
+    else if(b.dataset.act==='settings'){if(document.body.classList.contains('dfly'))paused=true;deskSettings=!deskSettings}
+    deskSign=flySign='';tick()});
+  ask.innerHTML='<div><b>PRZERWAĆ LOT?</b><p>Wynik tego lotu nie zostanie zapisany.</p><button class="y" data-y="1">PRZERWIJ</button><button data-n="1">LEĆ DALEJ</button></div>';
+  ask.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+    if(b.dataset.y){deskTab=deskAsk||'play';abortFlight()}else{paused=false;deskAsk=false}ask.classList.remove('on');deskSign=flySign='';tick()});
+
+  // ---------- the pages
+  function pilotBox(){const r=rankInfo();return `<div class="pilot"><span class="ins">${insigniaSvg(r.k)}</span><div><b>${r.name}</b><div class="pb"><i style="width:${(r.part*100).toFixed(1)}%"></i></div><small>${r.next?plN(serviceTotal)+' / '+plN(r.next)+' pkt':plN(serviceTotal)+' pkt · najwyższy stopień'}</small></div></div>`}
+  function settingsBox(){return deskSettings?`<div class="sheet"><div class="row">Dźwięk<button class="tog ${muted?'':'on'}" data-set="sound">${muted?'WYŁĄCZONY':'WŁĄCZONY'}</button></div><div class="row">Muzyka<button class="tog ${musicMuted?'':'on'}" data-set="music">${musicMuted?'WYŁĄCZONA':'WŁĄCZONA'}</button></div><div class="row">Pełny ekran<button class="tog ${document.fullscreenElement?'on':''}" data-set="full">${document.fullscreenElement?'TAK':'NIE'}</button></div></div>`:''}
+  function renderHome(){
+    const i=campaignPick,c=CAMPAIGNS[i],open=c.open(),n=c.stages.length,done=campaignDone(i)?n:clearedCount(i);
+    let body='';
+    if(deskTab==='play'){
+      const k=deskPick[i]!==undefined?deskPick[i]:nextMission(i),s=c.stages[k],info=STAGE_INFO[s]||{},st=open?missionState(i,k):'locked',goal=GOALS[s]||[];
+      const pts=routePoints(n),path=pts.map((p,j)=>(j?'L':'M')+p.x*10+' '+p.y*6).join(' ');
+      const over=state==='gameover'?`<div class="over">${practiceResult?'TRENING · '+((STAGE_INFO[practiceResult.stage]||{}).title||'')+(practiceResult.won?' · MISJA WYKONANA':' · ZESTRZELONY')+' · WYNIK '+two(practiceResult.score).padStart(7,'0'):'KONIEC LOTU · WYNIK '+String(score).padStart(7,'0')}</div>`:'';
+      body=`<div class="box"><div class="cols">
+        <div class="left"><h4>KAMPANIE</h4>${CAMPAIGNS.map((cc,j)=>{const o=cc.open();return `<button class="camp ${j===i?'on':''} ${o?'':'lock'}" data-camp="${j}" style="background-image:url(${HERO[cc.id]||cc.bg})">${o?(campaignDone(j)?'<span class="ok">UKOŃCZONA ✓</span>':''):`<span class="lk">${D_ICON.lock}</span>`}<div><b>${esc(cc.name)}</b><i>${esc(cc.years)}</i></div></button>`}).join('')}${pilotBox()}</div>
+        <div class="map" style="background-image:url(${c.bg})">${over}
+          <svg class="route" viewBox="0 0 1000 600" preserveAspectRatio="none"><path d="${path}" fill="none" stroke="#f4efe1" stroke-width="3" stroke-dasharray="9 9" vector-effect="non-scaling-stroke" opacity=".9"/></svg>
+          ${pts.map((p,j)=>{const ms=open?missionState(i,j):'locked',si=STAGE_INFO[c.stages[j]]||{};return `<button class="node ${ms} ${j===k?'sel':''}" data-pick="${j}" style="left:${p.x}%;top:${p.y}%" title="${esc(si.title||'')}">${ms==='done'?D_ICON.check:''}</button>
+            <div class="lab ${j===k?'sel':''}" style="left:${p.x}%;${p.up?`bottom:${100-p.y+5}%`:`top:${p.y+5}%`}"><b>MISJA ${two(j+1)}</b><i>${esc((si.title||'').toLowerCase().replace(/(^|[\s-])\S/g,m=>m.toUpperCase()))}</i></div>`}).join('')}
+          ${open?`<button class="geo" data-act="map"><span>${D_ICON.map}</span>mapa kampanii</button>`:''}</div>
+        <div class="right"><div class="art" style="background-image:url(${stageArt(s)})"></div><div class="info">
+          <div class="mn">MISJA ${two(k+1)}</div><div class="mt">${esc(info.title||'')}</div><div class="md">${esc(info.date||'')}</div>
+          <div class="goal">${esc((goal[0]||'').toLowerCase().replace(/^./,m=>m.toUpperCase()))}.${goal[1]?' '+esc(goal[1])+'.':''}</div>
+          <div class="chips"><div><span>${D_ICON.plane}</span>${esc(planeName(s))}</div><div><span>${D_ICON.clock}</span>${minutesText(missionMinutes(s)).replace('ok. ','')}</div></div>
+          ${!open?`<button class="go" disabled>${esc(c.key||'ZAMKNIĘTA')}</button>`:st==='locked'?`<button class="go" disabled>MISJA ZAMKNIĘTA</button><button class="tr" disabled>NAJPIERW UKOŃCZ POPRZEDNIE</button>`
+            :`<button class="go" data-act="go">${st==='next'&&k===0&&!clearedCount(i)?'ROZPOCZNIJ KAMPANIĘ':'ROZPOCZNIJ LOT'}</button><button class="tr" data-act="train">TRENING</button>`}
+        </div></div></div>
+        <div class="foot">POSTĘP KAMPANII: ${esc(c.name)} (${esc(c.years)})<div class="dots">${c.stages.map((_,j)=>`<i class="${j<done?'d':j===done?'n':''}">${j<done?D_ICON.check:''}</i>`).join('')}</div>${done} / ${n} MISJI
+          <span class="sep"></span><div class="best"><span>${D_ICON.cup}</span>TWÓJ NAJLEPSZY WYNIK: <b>${(recordLists[i][0]?plN(recordLists[i][0].score):'—')}</b></div></div></div>`;
+    }else if(deskTab==='camps'){
+      body=`<div class="box"><div class="grid3">${CAMPAIGNS.map((cc,j)=>{const o=cc.open(),nn=cc.stages.length,dd=campaignDone(j)?nn:clearedCount(j);
+        return `<button class="big ${j===i?'on':''} ${o?'':'lock'}" data-camp="${j}" data-then="play" style="background-image:url(${HERO[cc.id]||cc.bg})"><div><b>${esc(cc.name)}</b><i>${esc(cc.years)} · ${nn} ${stageWord(nn).toLowerCase()}</i><p>${o?(campaignDone(j)?'UKOŃCZONA ✓':dd+' / '+nn+' misji ukończonych'):'🔒 '+esc(cc.key)}</p></div></button>`}).join('')}</div></div>`;
+    }else{
+      body=`<div class="box"><div class="grid3">${CAMPAIGNS.map((cc,j)=>{const l=recordLists[j]||[];return `<div class="rec"><h5>${esc(cc.name)}</h5>${l.length?`<ol>${l.map((r,q)=>`<li><span>${q+1}. ${esc(r.name)}</span><em>${String(r.score).padStart(7,'0')}</em></li>`).join('')}</ol>`:'<p>Jeszcze brak wyników.</p>'}</div>`}).join('')}</div><div style="padding:0 20px 20px;max-width:420px">${pilotBox()}</div></div>`;
+    }
+    home.innerHTML=`<div class="frame">${body}</div>`;
+  }
+  home.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+    try{if(typeof unlockSamples==='function')unlockSamples()}catch{}try{if(typeof musicGesture==='function')musicGesture()}catch{}
+    const i=campaignPick;
+    if(b.dataset.camp){const j=+b.dataset.camp;if(CAMPAIGNS[j].open()){pickCampaign(j,true);if(b.dataset.then)deskTab='play'}else{pickCampaign(j,true);sound(140,.12,'square',.03);if(b.dataset.then)deskTab='play'}}
+    else if(b.dataset.pick){deskPick[i]=+b.dataset.pick;sound(520,.05,'triangle',.02)}
+    else if(b.dataset.act==='go'){const k=deskPick[i]!==undefined?deskPick[i]:nextMission(i);if(state==='gameover')state='title';launchMission(k)}
+    else if(b.dataset.act==='train'){const k=deskPick[i]!==undefined?deskPick[i]:nextMission(i);if(state==='gameover')state='title';playStage(k)}
+    else if(b.dataset.act==='map'){if(state==='gameover')state='title';openCampaignMap(deskPick[i])}
+    deskSign='';tick()});
+
+  sheet.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+    if(b.dataset.set==='sound')muted=!muted;
+    else if(b.dataset.set==='music'){musicMuted=!musicMuted;try{musicStatus()}catch{}}
+    else if(b.dataset.set==='full'){const p=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();if(p&&p.catch)p.catch(()=>{});setTimeout(()=>{tick.set=''},300)}
+    tick.set='';deskSign='';tick()});
+  // ---------- the flight's side panels
+  function ring(part){const r=28,c=2*Math.PI*r;return `<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="${r}" fill="none" stroke="#2c3a30" stroke-width="5"/><circle cx="32" cy="32" r="${r}" fill="none" stroke="#e1bd6d" stroke-width="5" stroke-linecap="round" stroke-dasharray="${(c*part).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 32 32)"/></svg>`}
+  function renderFly(){
+    const info=STAGE_INFO[stage]||{},ph=flightPhase(),i=campaignOfStage(stage),c=CAMPAIGNS[i],k=c.stages.indexOf(stage),goal=GOALS[stage]||[];
+    const patrol=clamp(t/((typeof currentBattle!=='undefined'&&currentBattle&&currentBattle.bossEntrySeconds)||45),0,1),aim=boss?clamp(1-boss.hp/boss.max,0,1):ph>2?1:0;
+    const part=ph===1?patrol:ph===2?aim:1,lives=Math.max(0,hp);
+    lp.innerHTML=`<span class="em">${EMBLEM}</span><div class="t">${esc(info.title||'')}</div><div class="d">${esc(info.date||'')}</div><hr>
+      <div class="lbl">POSTĘP MISJI</div><div class="steps">${PHASES.map((p,j)=>`<div class="${j+1<ph?'d':j+1===ph?'n':''}"><i>${j+1<ph?D_ICON.check:''}</i>${p}</div>`).join('')}</div>
+      <div class="bar"><i style="width:${(part*100).toFixed(0)}%"></i></div><div class="goal">${ph===2?'Cel: ':''}${esc((goal[0]||'').toLowerCase().replace(/^./,m=>m.toUpperCase()))}</div><hr>
+      <div class="lbl">ŻYCIA</div><div class="hearts">${Array.from({length:Math.max(3,lives)},(_,j)=>`<span class="${j<lives?'':'x'}">${D_ICON.heart}</span>`).join('')}</div><hr>
+      <div class="camp">${practice!==null?'TRENING · ':''}${esc(c.name)} · MISJA ${k+1} / ${c.stages.length}</div>`;
+    const evadeOn=typeof evade!=='undefined'&&evade>0,rk=typeof rocketsOff!=='undefined'&&!rocketsOff&&typeof rockets!=='undefined';
+    rp.innerHTML=`<div class="ctl"><h6>STEROWANIE</h6>
+      <div class="k"><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / <kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd></span><em>— Ruch</em></div>
+      <div class="k"><span><kbd>SPACJA</kbd></span><em>— Ogień</em></div><div class="k"><span><kbd>B</kbd></span><em>— Bomba</em></div><div class="k"><span><kbd>X</kbd></span><em>— Unik</em></div>
+      ${rk?'<div class="k"><span><kbd>R</kbd></span><em>— Rakiety</em></div>':''}<div class="k"><span><kbd>ESC</kbd> <kbd>P</kbd></span><em>— Pauza</em></div></div>
+      <div class="cards"><div class="card ${ammo>0?'':'empty'}"><div class="h"><span>${D_ICON.bomb}</span>BOMBY</div><b>${ammo}</b></div>
+      <div class="card ${loops>0||evadeOn?'':'empty'}"><div class="h"><span>${D_ICON.loop}</span>UNIK</div><div class="ring">${ring(evadeOn?clamp(evade/LOOP_TIME,0,1):loops>0?1:0)}<b>${loops}</b></div><small>${evadeOn?'W PĘTLI':loops>0?'GOTOWY':'BRAK'}</small></div>
+      ${rk?`<div class="card ${rockets>0?'':'empty'}"><div class="h"><span>${D_ICON.rocket}</span>RAKIETY</div><b>${rockets}</b></div>`:''}</div>`;
+  }
+
+  function tick(){
+    const desk=deskMode(),menu=desk&&onMenu()&&!mapOpen,fly=desk&&!menu;
+    document.body.classList.toggle('dmenu',menu);document.body.classList.toggle('dfly',fly);
+    const navSign=[menu,fly,deskTab,muted].join('|');if(navSign!==tick.nav){tick.nav=navSign;renderNav()}
+    if(menu){const sign=[deskTab,campaignPick,JSON.stringify(deskPick),state,score,deskSettings,muted,musicMuted,serviceTotal,CAMPAIGNS.map((c,j)=>c.open()+':'+clearedCount(j)+':'+campaignDone(j)).join(','),recordLists.map(l=>l.length+':'+(l[0]?l[0].score:0)).join(',')].join('|');
+      if(sign!==deskSign){deskSign=sign;renderHome()}}
+    if(!menu&&!fly)deskSettings=false;
+    const setSign=[deskSettings,muted,musicMuted,!!document.fullscreenElement].join('|');if(setSign!==tick.set){tick.set=setSign;sheet.innerHTML=settingsBox();sheet.classList.toggle('on',deskSettings)}
+    if(fly){const sign=[stage,state,flightPhase(),Math.round(t*2),boss?Math.round(boss.hp):'',hp,ammo,loops,typeof evade!=='undefined'?Math.ceil(evade*10):0,typeof rockets!=='undefined'?rockets:0,practice].join('|');
+      if(sign!==flySign){flySign=sign;renderFly()}}
+  }
+  setInterval(tick,120);tick();
+  addEventListener('keydown',e=>{if(e.key==='Escape'&&state==='play'&&!(typeof briefing!=='undefined'&&briefing)&&deskMode()){paused=!paused}});
+}
+
+// ---------- under the game, the stage of the flight in place of the keyboard strip
+const deskDraw=draw;
+draw=function(){
+  deskDraw();
+  if(typeof document==='undefined'||!document.body||!document.body.classList||!document.body.classList.contains('dfly'))return;
+  if(state!=='play'||(typeof briefing!=='undefined'&&briefing))return;
+  const ph=flightPhase();ctx.save();ctx.fillStyle='#0c1713';ctx.fillRect(0,760,600,40);
+  const label='ETAP LOTU '+ph+' / 3  ·  '+PHASES[ph-1];ctx.font='bold 15px Georgia';const w=ctx.measureText?ctx.measureText(label).width+48:240;
+  ctx.fillStyle='#101d18';ctx.strokeStyle='#b69a5a';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(300-w/2,767);ctx.lineTo(300+w/2,767);ctx.lineTo(300+w/2+10,780);ctx.lineTo(300+w/2,793);ctx.lineTo(300-w/2,793);ctx.lineTo(300-w/2-10,780);ctx.closePath();ctx.fill();ctx.stroke();
+  ctx.textAlign='center';ctx.fillStyle='#f1e3bd';ctx.fillText(label,300,786);ctx.restore();
+};
