@@ -26,7 +26,7 @@ const D_ICON={
   rocket:'<svg viewBox="0 0 24 24"><path d="M12 2.5c2.5 2 3.5 5 3.5 8.5v5h-7v-5c0-3.5 1-6.5 3.5-8.5zM8.5 13 6 16v3l2.5-2m7-4L18 16v3l-2.5-2M10.5 19.5h3l-1.5 2.5z" fill="currentColor"/></svg>'};
 const EMBLEM='<svg viewBox="0 0 120 60" aria-hidden="true"><g fill="#d9b45f">'+[0,1,2,3].map(i=>`<path d="M6 ${20+i*6}h${40-i*7}l3 3H${9+i*3}z"/><path d="M114 ${20+i*6}h-${40-i*7}l-3 3H${111-i*3}z"/>`).join('')+'</g><circle cx="60" cy="30" r="19" fill="#13211a" stroke="#d9b45f" stroke-width="3"/><g transform="translate(49 19)"><rect width="22" height="22" fill="#f2efe6"/><rect width="5.5" height="5.5" fill="#c8323a"/><rect x="11" width="5.5" height="5.5" fill="#c8323a"/><rect x="5.5" y="5.5" width="5.5" height="5.5" fill="#c8323a"/><rect x="16.5" y="5.5" width="5.5" height="5.5" fill="#c8323a"/><rect y="11" width="5.5" height="5.5" fill="#c8323a"/><rect x="11" y="11" width="5.5" height="5.5" fill="#c8323a"/><rect x="5.5" y="16.5" width="5.5" height="5.5" fill="#c8323a"/><rect x="16.5" y="16.5" width="5.5" height="5.5" fill="#c8323a"/></g></svg>';
 const deskMode=()=>typeof innerWidth!=='undefined'&&!phoneMode();
-const stageArt=s=>s===1?'assets/gorlice-valley-v1.jpg':((sceneFor(s)||{}).src||CAMPAIGNS[campaignOfStage(s)].bg);
+const stageArt=s=>missionIllustrationFiles[s]||((sceneFor(s)||{}).src||CAMPAIGNS[campaignOfStage(s)].bg);
 const two=n=>String(n).padStart(2,'0');
 const flightPhase=()=>{const f=typeof finale!=='undefined'&&finale;if(f||(bossSpawned&&!boss))return 3;if(boss)return 2;return 1};
 const PHASES=['PATROL','CEL','POWRÓT'];
@@ -107,10 +107,10 @@ body.dmenu #dhome{display:block}
 #dhome .camp div{position:absolute;left:14px;bottom:10px;z-index:2}#dhome .camp b{display:block;font-size:24px;color:#f1e3bd;text-shadow:0 2px 6px #000}#dhome .camp i{font-style:normal;font-size:15px;color:#d7c9a6}
 #dhome .camp.lock{filter:saturate(.35) brightness(.7)}#dhome .camp.lock.on{filter:saturate(.75) brightness(.92)}#dhome .camp .lk{position:absolute;right:10px;top:10px;z-index:2;width:26px;height:26px;color:#e7cc8b}
 #dhome .camp .ok{position:absolute;right:10px;top:10px;z-index:2;font-size:12px;color:#a7e0b0;background:#0c1713cc;padding:3px 8px;border-radius:10px}
-#dhome .pilot{margin-top:auto;display:flex;gap:12px;align-items:center;padding:12px;border:1px solid #b69a5a44;border-radius:8px;background:#13211a}
-#dhome .pilot .ins{width:30px;height:45px;flex:none}#dhome .pilot b{display:block;font-size:19px;color:#ffe09a;letter-spacing:.05em}
-#dhome .pilot .pb{height:6px;border-radius:3px;background:#2c3a30;margin:5px 0 4px;overflow:hidden}#dhome .pilot .pb i{display:block;height:100%;background:linear-gradient(90deg,#c9a24f,#ffe09a)}
-#dhome .pilot small{font-size:13px;color:#a9b5a0}#dhome .pilot>div{flex:1;min-width:0}
+#dhome .pilot{margin-top:auto;display:flex;gap:14px;align-items:center;padding:14px;border:1px solid #b69a5a44;border-radius:12px;background:linear-gradient(120deg,#203126,#111e18);box-shadow:inset 0 1px 0 #ffffff06,0 6px 18px #0002}
+#dhome .pilot .ins{width:42px;height:64px;flex:none;filter:drop-shadow(0 3px 3px #0007)}#dhome .pilot b{display:block;font-size:20px;line-height:1.2;color:#f1dfaf;letter-spacing:.04em}#dhome .pilot .pilot-label{display:block;margin-bottom:4px;font-size:9px;letter-spacing:.15em;color:#a8b7a0}#dhome .pilot .pilot-next{display:block;margin-top:3px;font-size:11px;color:#9eaf9d}
+#dhome .pilot .pb{height:5px;border-radius:3px;background:#ffffff0b;margin:9px 0 6px;overflow:hidden;box-shadow:inset 0 1px 2px #0004}#dhome .pilot .pb i{display:block;height:100%;background:linear-gradient(90deg,#c9a24f,#ffe09a)}
+#dhome .pilot small{display:block;font-size:11px;line-height:1.45;letter-spacing:.01em;color:#a9b5a0}#dhome .pilot>div{flex:1;min-width:0}
 #dhome .map{position:relative;background:#1b2a21 center/cover;overflow:hidden}
 #dhome .map:before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50% 55%,#0c171300 40%,#0c1713aa 100%),linear-gradient(#0c171355,#0c171300 30%)}
 #dhome .map svg.route{position:absolute;inset:0;width:100%;height:100%}
@@ -132,7 +132,7 @@ body.dmenu #dhome{display:block}
 #dhome .mn{font-size:20px;color:#e1bd6d;letter-spacing:.05em}#dhome .mt{font-size:clamp(28px,2.6vw,40px);font-weight:700;color:#f4ecd6;line-height:1.02;letter-spacing:.02em}
 #dhome .md{font-family:Georgia,serif;font-size:14px;color:#a9b5a0;margin:4px 0 8px}
 #dhome .goal{border-top:1px solid #b69a5a55;padding-top:10px;font-size:15px;color:#e8dfc7;font-style:italic;line-height:1.35}
-#dhome .chips{display:flex;margin:12px 0 4px}#dhome .chips div{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;font-size:16px}#dhome .chips div+div{border-left:1px solid #b69a5a66}#dhome .chips span{width:24px;height:24px;color:#e7cc8b;flex:none}
+#dhome .chips{display:flex;margin:12px 0 4px}#dhome .chips div{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;font-size:16px}#dhome .chips div+div{border-left:1px solid #b69a5a66}#dhome .chips span{width:24px;height:24px;color:#e7cc8b;flex:none}#dhome .chips .aircraft-chip{width:34px;height:30px}#dhome .aircraft-chip img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 2px 2px #0005)}
 #dhome .go{margin-top:auto;width:100%;min-height:60px;padding:15px 18px;display:flex;align-items:center;justify-content:center;gap:12px;border:1px solid #f5d992;border-radius:10px;background:linear-gradient(120deg,#efd28b,#dbb563);color:#17221a;font:inherit;font-size:22px;line-height:1.2;font-weight:700;letter-spacing:.025em;cursor:pointer;box-shadow:inset 0 1px 0 #fff4,0 5px 16px #0003;transition:background .16s,box-shadow .16s,transform .16s}
 #dhome .go .flight-icon{flex:0 0 36px;width:36px;height:36px;display:grid;place-items:center}#dhome .go .flight-icon img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 2px 2px #0005)}
 #dhome .go:not(:disabled):hover{background:linear-gradient(120deg,#f8dfa3,#e7c479);box-shadow:inset 0 1px 0 #fff5,0 7px 20px #0004;transform:translateY(-1px)}#dhome .go:not(:disabled):active{transform:translateY(1px);box-shadow:inset 0 1px 3px #0002}
@@ -169,7 +169,7 @@ body.dfly #lpanel{grid-column:1;justify-self:end;align-items:center;text-align:c
 #lpanel .bar{width:80%;height:6px;border-radius:3px;background:#2c3a30;overflow:hidden}#lpanel .bar i{display:block;height:100%;background:linear-gradient(90deg,#c9a24f,#ffe09a)}
 #lpanel .goal{font-size:15px;color:#e8dfc7;max-width:280px;line-height:1.3}
 #lpanel .hearts{display:flex;gap:6px;justify-content:center}#lpanel .hearts span{width:30px;height:30px;color:#e1bd6d;filter:drop-shadow(0 1px 2px #000)}#lpanel .hearts span.x{color:#3a443b}#lpanel .hearts img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 2px 2px #000)}#lpanel .hearts span.x img{opacity:.18;filter:grayscale(1)}#lpanel .hearts{width:100%;gap:8px}#lpanel .hearts span{flex:0 1 52px;min-width:0;max-width:52px;height:52px}#lpanel .aircraft-note{margin:-8px 0 0;max-width:260px;font-size:13px;line-height:1.55;color:#a9b5a0;text-align:center}#lpanel .aircraft-name{margin-top:-8px;font-size:14px;line-height:1.4;color:#c7cfbd;letter-spacing:.03em}
-#lpanel .rk{display:flex;align-items:center;gap:10px;justify-content:center}#lpanel .rk span{width:22px;height:33px}#lpanel .rk span svg{width:100%;height:100%}#lpanel .rk small{display:block;font-size:11px;color:#a9b5a0;letter-spacing:.08em;text-align:left}#lpanel .rk b{font-size:17px;color:#f1e3bd;letter-spacing:.05em}
+#lpanel .rk{display:flex;align-items:center;gap:10px;justify-content:center}#lpanel .rk span{width:34px;height:50px;filter:drop-shadow(0 3px 3px #0006)}#lpanel .rk span svg{width:100%;height:100%}#lpanel .rk small{display:block;font-size:11px;color:#a9b5a0;letter-spacing:.08em;text-align:left}#lpanel .rk b{font-size:17px;color:#f1e3bd;letter-spacing:.05em}
 #lpanel .kn{color:#ffe09a;font-size:19px}#lpanel .types{list-style:none;margin:-8px 0 0;padding:0;width:80%;font-size:13px;color:#e8dfc7}#lpanel .types li{display:flex;justify-content:space-between;padding:1px 0}#lpanel .types em{font-style:normal;color:#ffe09a}#lpanel .types .none{justify-content:center;color:#7d8a78}#lpanel .gr{font-size:13px;color:#a9b5a0;margin-top:-8px}
 #lpanel .camp{font-size:14px;color:#a9b5a0;letter-spacing:.05em}
 #lpanel .bcamp{font-size:15px;color:#a9b5a0;letter-spacing:.08em;margin-bottom:4px}
@@ -213,7 +213,8 @@ body.dfly #lpanel{grid-column:1;justify-self:end;align-items:center;text-align:c
     if(b.dataset.y){deskTab=deskAsk||'play';abortFlight()}else{paused=false;deskAsk=false}ask.classList.remove('on');deskSign=flySign='';tick()});
 
   // ---------- the pages
-  function pilotBox(){const r=rankInfo();return `<div class="pilot"><span class="ins">${insigniaSvg(r.k)}</span><div><b>${r.name}</b><div class="pb"><i style="width:${(r.part*100).toFixed(1)}%"></i></div><small>${r.next?plN(serviceTotal)+' / '+plN(r.next)+' pkt':plN(serviceTotal)+' pkt · najwyższy stopień'}</small></div></div>`}
+  function pilotBox(){const r=rankInfo();return `<div class="pilot"><span class="ins">${insigniaSvg(r.k)}</span><div><span class="pilot-label">STOPIEŃ PILOTA</span><b>${r.name}</b><div class="pb" role="progressbar" aria-label="Postęp do kolejnego stopnia" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(r.part*100)}"><i style="width:${(r.part*100).toFixed(1)}%"></i></div><small>${r.next?plN(r.next-serviceTotal)+' pkt do awansu':'Najwyższy stopień'}</small>${r.next?`<span class="pilot-next">Następny: ${plSentence(r.nextName)}</span>`:''}</div></div>`}
+
   function settingsBox(){return deskSettings?`<div class="sheet"><div class="row">Dźwięk<button class="tog ${muted?'':'on'}" data-set="sound">${muted?'WYŁĄCZONY':'WŁĄCZONY'}</button></div><div class="row">Muzyka<button class="tog ${musicMuted?'':'on'}" data-set="music">${musicMuted?'WYŁĄCZONA':'WŁĄCZONA'}</button></div><div class="row">Pełny ekran<button class="tog ${document.fullscreenElement?'on':''}" data-set="full">${document.fullscreenElement?'TAK':'NIE'}</button></div></div>`:''}
   function renderHome(){
     const i=viewPick(),c=CAMPAIGNS[i],open=c.open(),n=c.stages.length,done=campaignDone(i)?n:clearedCount(i);
@@ -232,7 +233,7 @@ body.dfly #lpanel{grid-column:1;justify-self:end;align-items:center;text-align:c
         <div class="right"><div class="art" style="background-image:url(${stageArt(s)})"></div><div class="info">
           <div class="mn">MISJA ${two(k+1)}</div><div class="mt">${esc(info.title||'')}</div><div class="md">${esc(info.date||'')}</div>
           <div class="goal">${esc(plSentence(goal[0]||''))}.${goal[1]?' '+esc(goal[1])+'.':''}</div>
-          <div class="chips"><div><span>${D_ICON.plane}</span>${esc(planeName(s))}</div><div><span>${D_ICON.clock}</span>${minutesText(missionMinutes(s)).replace('ok. ','')}</div></div>
+          <div class="chips"><div><span class="aircraft-chip">${lifeIcon(s)}</span>${esc(planeName(s))}</div><div><span>${D_ICON.clock}</span>${minutesText(missionMinutes(s)).replace('ok. ','')}</div></div>
           ${!open?`<button class="go" disabled>${esc(c.key||'ZAMKNIĘTA')}</button>`:st==='locked'?`<button class="go" disabled>MISJA ZAMKNIĘTA</button><button class="tr" disabled>NAJPIERW UKOŃCZ POPRZEDNIE</button>`
             :`<button class="go" data-act="go"><span class="flight-icon" aria-hidden="true">${lifeIcon(s)}</span>${st==='next'&&k===0&&!clearedCount(i)?'ROZPOCZNIJ KAMPANIĘ':'ROZPOCZNIJ LOT'}</button><button class="tr" data-act="train">TRENING</button>`}
         </div></div></div>

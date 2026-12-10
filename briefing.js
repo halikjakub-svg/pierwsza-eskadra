@@ -87,6 +87,7 @@ function drawGoal(){
   const g=GOALS[briefing.n],info=STAGE_INFO[briefing.n]||{},a=briefing.age;
   ctx.save();ctx.beginPath();ctx.rect(0,57,600,743);ctx.clip();
   const keep=t;try{t=Math.min(44,22+a*1.4);background()}catch(e){}t=keep;
+  drawMissionIllustration(briefing.n,{x:0,y:169,w:600,h:365});
   ctx.fillStyle='#050a08';ctx.globalAlpha=.2;ctx.fillRect(0,57,600,743);ctx.globalAlpha=1;
   const bar=clamp(a/.5,0,1);ctx.fillRect(0,57,600,112*bar);ctx.fillRect(0,800-262*bar,600,262*bar);
   for(let k=0;k<12;k++){ctx.globalAlpha=bar*(1-k/12)*.9;ctx.fillRect(0,169+k*4,600,4);ctx.fillRect(0,534-k*4,600,4)}
@@ -132,6 +133,18 @@ function drawBrief(){
 // elsewhere) still turns to the history page with the large map. Phones keep drawGoal.
 const deskBrief=()=>typeof document!=='undefined'&&!!document.body&&!!document.body.classList&&document.body.classList.contains('dfly');
 const ORDER_ART={x:14,y:14,w:572,h:400},ORDER_MAP={x:438,y:28,w:134,h:100},ORDER_GO={x:36,y:706,w:528,h:54};
+// Dedicated briefing paintings; the terrain in flight keeps its original artwork.
+const missionIllustrationFiles={1:'assets/gorlice-briefing-v1.jpg',[STAGE_PRZEMYSL]:'assets/przemysl-briefing-v1.jpg',2:'assets/san-briefing-v1.jpg'};
+const missionIllustrations={};
+for(const [n,src]of Object.entries(missionIllustrationFiles)){
+  const art=missionIllustrations[n]={image:new Image(),ready:false};
+  art.image.onload=()=>{art.ready=true};art.image.src=src;
+}
+function drawMissionIllustration(n,r){
+  const art=missionIllustrations[n];if(!art||!art.ready)return false;
+  const im=art.image,k=Math.max(r.w/im.naturalWidth,r.h/im.naturalHeight),w=r.w/k,h=r.h/k;
+  ctx.drawImage(im,(im.naturalWidth-w)/2,(im.naturalHeight-h)/2,w,h,r.x,r.y,r.w,r.h);return true;
+}
 function wrapText(text,maxW,font){ctx.font=font;const out=[];let line='';
   for(const w of String(text).split(' ')){const tryL=line?line+' '+w:w;if(line&&ctx.measureText&&ctx.measureText(tryL).width>maxW){out.push(line);line=w}else line=tryL}
   if(line)out.push(line);return out}
@@ -152,6 +165,7 @@ function drawOrderDesk(){
   // the ground, drifting slowly as in the run-in
   ctx.save();roundRect(A.x,A.y,A.w,A.h,8);ctx.clip();
   const keep=t;try{t=24+Math.min(a,14)*.5;background()}catch(e){}t=keep;
+  drawMissionIllustration(briefing.n,A);
   const sh=ctx.createLinearGradient?ctx.createLinearGradient(0,A.y+A.h*.55,0,A.y+A.h):null;
   if(sh){sh.addColorStop(0,'rgba(15,28,22,0)');sh.addColorStop(1,'rgba(15,28,22,1)');ctx.fillStyle=sh;ctx.fillRect(A.x,A.y,A.w,A.h)}
   ctx.restore();

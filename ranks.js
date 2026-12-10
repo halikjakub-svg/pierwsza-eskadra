@@ -50,14 +50,15 @@ function drawInsignia(x,y,h,k){
   }
   ctx.restore();
 }
+let insigniaSerial=0;
 function insigniaSvg(k){
-  const f=v=>+v.toFixed(2),parts=insigniaShapes(k).map(sh=>
-    sh[0]==='board'?'<path d="M0 4 12 0 24 4V36H0Z" fill="#3d4a2c" stroke="#1d2416"/>':
-    sh[0]==='edge'?'<path d="M1.3 4.6 12 1.3 22.7 4.6V34.7H1.3Z" fill="none" stroke="#d9b45f" stroke-width="1.2"/>':
-    sh[0]==='rect'?`<rect x="${sh[1]}" y="${f(sh[2])}" width="${sh[3]}" height="${sh[4]}" fill="#e7c46e"/>`:
-    sh[0]==='star'?`<path d="M${starPts(sh[1],sh[2],sh[3]).map(([a,b])=>f(a)+' '+f(b)).join('L')}Z" fill="#f1d58a"/>`:
-    `<circle cx="${sh[1]}" cy="${sh[2]+1}" r="1.8" fill="#c9a24f"/>`).join('');
-  return `<svg viewBox="-1 -1 26 38" aria-hidden="true">${parts}</svg>`;
+  const id='rank-'+(++insigniaSerial),f=v=>+v.toFixed(2),parts=insigniaShapes(k).map(sh=>
+    sh[0]==='board'?'<path d="M0 4 12 0 24 4V36H0Z" fill="url(#'+id+'-cloth)" stroke="#101b14" stroke-width=".8"/><path d="M2 5.3 12 2 22 5.3V34H2Z" fill="url(#'+id+'-weave)" stroke="#bca56a" stroke-opacity=".4" stroke-width=".45" stroke-dasharray="1.1 1"/>':
+    sh[0]==='edge'?'<path d="M1.3 4.6 12 1.3 22.7 4.6V34.7H1.3Z" fill="none" stroke="url(#'+id+'-metal)" stroke-width="1.2"/>':
+    sh[0]==='rect'?'<rect x="'+sh[1]+'" y="'+f(sh[2]+.5)+'" width="'+sh[3]+'" height="'+sh[4]+'" fill="#10180f" opacity=".55"/><rect x="'+sh[1]+'" y="'+f(sh[2])+'" width="'+sh[3]+'" height="'+sh[4]+'" rx=".3" fill="url(#'+id+'-metal)" stroke="#f5dda0" stroke-opacity=".35" stroke-width=".25"/>':
+    sh[0]==='star'?'<path d="M'+starPts(sh[1],sh[2],sh[3]).map(([a,b])=>f(a)+' '+f(b)).join('L')+'Z" fill="url(#'+id+'-metal)" stroke="#f6dda0" stroke-width=".3"/>':
+    '<circle cx="'+sh[1]+'" cy="'+(sh[2]+1)+'" r="1.9" fill="url(#'+id+'-metal)" stroke="#1c2619" stroke-width=".4"/><circle cx="'+sh[1]+'" cy="'+(sh[2]+.7)+'" r=".65" fill="#615333"/>').join('');
+  return '<svg viewBox="-2 -2 28 40" aria-hidden="true"><defs><linearGradient id="'+id+'-cloth" x2="1" y2="1"><stop stop-color="#65714b"/><stop offset=".45" stop-color="#3f5036"/><stop offset="1" stop-color="#25382a"/></linearGradient><linearGradient id="'+id+'-metal" x2="0" y2="1"><stop stop-color="#fff0bb"/><stop offset=".45" stop-color="#d9b866"/><stop offset="1" stop-color="#927036"/></linearGradient><pattern id="'+id+'-weave" width="1.5" height="1.5" patternUnits="userSpaceOnUse"><path d="M0 0h1.5M0 0v1.5" stroke="#fff" stroke-opacity=".07" stroke-width=".3"/></pattern></defs>'+parts+'</svg>';
 }
 
 // ---------- counting

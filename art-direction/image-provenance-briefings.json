@@ -1,0 +1,10 @@
+{
+  "generated": "2026-12-10",
+  "tool": "OpenAI image_gen",
+  "note": "Artistic mission illustrations, not photographs or documentary reconstructions. Gameplay terrain is unchanged. Browser copies are JPEG exports of the generated PNG originals.",
+  "assets": [
+    {"file": "assets/gorlice-briefing-v1.jpg", "use": "Mission 1, Gorlice: Albatros over a Galician valley and a wooded ridge.", "source": "exec-3217407a-b6ad-411c-b5d7-27bdf755681b.png"},
+    {"file": "assets/przemysl-briefing-v1.jpg", "use": "Mission 2, Przemysl: the fictional artillery fort from the approved interface concept.", "source": "exec-00ed6838-705b-4031-8191-1904bf81a011.png"},
+    {"file": "assets/san-briefing-v1.jpg", "use": "Mission 3, Nad Sanem: Albatros above the river and a fictional bridge near Przemysl.", "source": "exec-2e017c21-f220-49e7-afa3-84fd64f876b8.png"}
+  ]
+}
