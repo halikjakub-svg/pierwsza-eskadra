@@ -61,9 +61,9 @@ const AIRCRAFT_NOTES={
   'il-2':'Radziecki opancerzony samolot szturmowy. Wspierał wojska lądowe, atakując czołgi, kolumny pojazdów i piechotę.'
 };
 const currentAircraftNote=()=>AIRCRAFT_NOTES[currentBattle.player]||'';
-function currentLifeSprite(){try{return spriteSources.player()[0]||null}catch{return null}}
-function lifeIcon(){
-  const s=currentLifeSprite();if(!s||!s.image)return D_ICON.life;
+function currentLifeSprite(n=stage){const previous=stage;try{stage=n;return spriteSources.player()[0]||null}catch{return null}finally{stage=previous}}
+function lifeIcon(n=stage){
+  const s=currentLifeSprite(n);if(!s||!s.image)return D_ICON.life;
   try{
     let src=lifeSprites.get(s);
     if(!src){
@@ -133,10 +133,13 @@ body.dmenu #dhome{display:block}
 #dhome .md{font-family:Georgia,serif;font-size:14px;color:#a9b5a0;margin:4px 0 8px}
 #dhome .goal{border-top:1px solid #b69a5a55;padding-top:10px;font-size:15px;color:#e8dfc7;font-style:italic;line-height:1.35}
 #dhome .chips{display:flex;margin:12px 0 4px}#dhome .chips div{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;font-size:16px}#dhome .chips div+div{border-left:1px solid #b69a5a66}#dhome .chips span{width:24px;height:24px;color:#e7cc8b;flex:none}
-#dhome .go{margin-top:auto;width:100%;padding:12px;border:1px solid #ffe09a;border-radius:6px;background:linear-gradient(#f3d487,#c39a45 55%,#a9822f);color:#1a1d12;font:inherit;font-size:27px;font-weight:700;letter-spacing:.05em;cursor:pointer;box-shadow:0 4px 0 #6b5220,0 8px 20px #0008}
-#dhome .go:hover{filter:brightness(1.08)}#dhome .go:active{transform:translateY(2px);box-shadow:0 2px 0 #6b5220}
+#dhome .go{margin-top:auto;width:100%;min-height:60px;padding:15px 18px;display:flex;align-items:center;justify-content:center;gap:12px;border:1px solid #f5d992;border-radius:10px;background:linear-gradient(120deg,#efd28b,#dbb563);color:#17221a;font:inherit;font-size:22px;line-height:1.2;font-weight:700;letter-spacing:.025em;cursor:pointer;box-shadow:inset 0 1px 0 #fff4,0 5px 16px #0003;transition:background .16s,box-shadow .16s,transform .16s}
+#dhome .go .flight-icon{flex:0 0 36px;width:36px;height:36px;display:grid;place-items:center}#dhome .go .flight-icon img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 2px 2px #0005)}
+#dhome .go:not(:disabled):hover{background:linear-gradient(120deg,#f8dfa3,#e7c479);box-shadow:inset 0 1px 0 #fff5,0 7px 20px #0004;transform:translateY(-1px)}#dhome .go:not(:disabled):active{transform:translateY(1px);box-shadow:inset 0 1px 3px #0002}
 #dhome .go[disabled]{filter:grayscale(.9) brightness(.55);cursor:default}
-#dhome .tr{margin-top:10px;width:100%;padding:8px;border:1px solid #b69a5a;border-radius:6px;background:#0c1713;color:#e7cc8b;font:inherit;font-size:18px;letter-spacing:.08em;cursor:pointer}#dhome .tr:hover{background:#17271e}#dhome .tr[disabled]{opacity:.4;cursor:default}
+#dhome .tr{margin-top:10px;width:100%;min-height:44px;padding:10px 16px;border:1px solid #b69a5a44;border-radius:10px;background:transparent;color:#c9cdbb;font:inherit;font-size:15px;font-weight:600;letter-spacing:.08em;cursor:pointer;box-shadow:none;transition:background .16s,border-color .16s}#dhome .tr:not(:disabled):hover{background:#ffffff07;border-color:#d7c58c88;color:#f0dfb6}#dhome .tr[disabled]{opacity:.4;cursor:default}
+#dhome .go:focus-visible,#dhome .tr:focus-visible{outline:2px solid #ffe2a0;outline-offset:4px}
+@media(prefers-reduced-motion:reduce){#dhome .go,#dhome .tr{transition:none}}
 #dhome .foot{display:flex;align-items:center;gap:18px;padding:0 24px;height:62px;border-top:1px solid #b69a5a66;font-size:16px;letter-spacing:.04em}
 #dhome .foot .dots{display:flex;align-items:center}#dhome .foot .dots i{width:20px;height:20px;border-radius:50%;border:2px solid #d9c9a0;color:#1a1d12;padding:2px}
 #dhome .foot .dots i+i{margin-left:9px;position:relative}#dhome .foot .dots i+i:before{content:'';position:absolute;right:100%;top:7px;width:9px;height:2px;background:#b69a5a}
@@ -231,7 +234,7 @@ body.dfly #lpanel{grid-column:1;justify-self:end;align-items:center;text-align:c
           <div class="goal">${esc(plSentence(goal[0]||''))}.${goal[1]?' '+esc(goal[1])+'.':''}</div>
           <div class="chips"><div><span>${D_ICON.plane}</span>${esc(planeName(s))}</div><div><span>${D_ICON.clock}</span>${minutesText(missionMinutes(s)).replace('ok. ','')}</div></div>
           ${!open?`<button class="go" disabled>${esc(c.key||'ZAMKNIĘTA')}</button>`:st==='locked'?`<button class="go" disabled>MISJA ZAMKNIĘTA</button><button class="tr" disabled>NAJPIERW UKOŃCZ POPRZEDNIE</button>`
-            :`<button class="go" data-act="go">${st==='next'&&k===0&&!clearedCount(i)?'ROZPOCZNIJ KAMPANIĘ':'ROZPOCZNIJ LOT'}</button><button class="tr" data-act="train">TRENING</button>`}
+            :`<button class="go" data-act="go"><span class="flight-icon" aria-hidden="true">${lifeIcon(s)}</span>${st==='next'&&k===0&&!clearedCount(i)?'ROZPOCZNIJ KAMPANIĘ':'ROZPOCZNIJ LOT'}</button><button class="tr" data-act="train">TRENING</button>`}
         </div></div></div>
         <div class="foot">POSTĘP KAMPANII: ${esc(c.name)} (${esc(c.years)})<div class="dots">${c.stages.map((_,j)=>`<i class="${j<done?'d':j===done?'n':''}">${j<done?D_ICON.check:''}</i>`).join('')}</div>${done} / ${n} MISJI
           <span class="sep"></span><div class="best"><span>${D_ICON.cup}</span>TWÓJ NAJLEPSZY WYNIK: <b>${(recordLists[i][0]?plN(recordLists[i][0].score):'—')}</b></div></div></div>`;
@@ -308,7 +311,7 @@ body.dfly #lpanel{grid-column:1;justify-self:end;align-items:center;text-align:c
     const desk=deskMode(),menu=desk&&onMenu()&&!mapOpen,fly=desk&&!menu;
     document.body.classList.toggle('dmenu',menu);document.body.classList.toggle('dfly',fly);
     const navSign=[menu,fly,deskTab,muted].join('|');if(navSign!==tick.nav){tick.nav=navSign;renderNav()}
-    if(menu){const sign=[deskTab,campaignPick,deskPeek,JSON.stringify(deskPick),state,score,deskSettings,muted,musicMuted,serviceTotal,CAMPAIGNS.map((c,j)=>c.open()+':'+clearedCount(j)+':'+campaignDone(j)).join(','),recordLists.map(l=>l.length+':'+(l[0]?l[0].score:0)).join(',')].join('|');
+    if(menu){const i=viewPick(),k=deskPick[i]!==undefined?deskPick[i]:nextMission(i),sprite=currentLifeSprite(CAMPAIGNS[i].stages[k]);if(sprite!==tick.menuSprite){tick.menuSprite=sprite;deskSign=''}const sign=[deskTab,campaignPick,deskPeek,JSON.stringify(deskPick),state,score,deskSettings,muted,musicMuted,serviceTotal,CAMPAIGNS.map((c,j)=>c.open()+':'+clearedCount(j)+':'+campaignDone(j)).join(','),recordLists.map(l=>l.length+':'+(l[0]?l[0].score:0)).join(',')].join('|');
       if(sign!==deskSign){deskSign=sign;renderHome()}}
     if(!menu&&!fly)deskSettings=false;
     const setSign=[deskSettings,muted,musicMuted,!!document.fullscreenElement].join('|');if(setSign!==tick.set){tick.set=setSign;sheet.innerHTML=settingsBox();sheet.classList.toggle('on',deskSettings)}

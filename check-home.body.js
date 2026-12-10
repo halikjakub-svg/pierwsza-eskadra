@@ -44,6 +44,8 @@ finished[0]=CAMPAIGNS[0].last;state='title';openCampaignMap(8);draw();pickCampai
   try{
     for(const campaign of CAMPAIGNS)for(const n of campaign.stages){
       stage=n;const s=currentLifeSprite();assert.ok(s&&s.image,'flight sprite for '+n);
+      stage=1;assert.equal(currentLifeSprite(n),s,'menu sprite matches the selected mission '+n);
+      assert.equal(stage,1,'preview does not change the active stage');stage=n;
       const aircraft=battles[n-1].player;assert.ok(AIRCRAFT_NOTES[aircraft],'aircraft description for mission '+n);
       assert.ok(AIRCRAFT_NOTES[aircraft].length<=190,'aircraft description stays short');
       const icon=lifeIcon();assert.ok(icon.startsWith('<img src="data:image/png;'),'life thumbnail for '+n);
