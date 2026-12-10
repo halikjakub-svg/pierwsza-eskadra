@@ -134,7 +134,7 @@ function drawBrief(){
 const deskBrief=()=>typeof document!=='undefined'&&!!document.body&&!!document.body.classList&&document.body.classList.contains('dfly');
 const ORDER_ART={x:14,y:14,w:572,h:400},ORDER_MAP={x:438,y:28,w:134,h:100},ORDER_GO={x:36,y:706,w:528,h:54};
 // Dedicated briefing paintings; the terrain in flight keeps its original artwork.
-const missionIllustrationFiles={1:'assets/gorlice-briefing-v1.jpg',[STAGE_PRZEMYSL]:'assets/przemysl-briefing-v1.jpg',2:'assets/san-briefing-v1.jpg'};
+const missionIllustrationFiles={1:'assets/gorlice-briefing-v1.jpg',[STAGE_PRZEMYSL]:'assets/przemysl-briefing-v1.jpg',2:'assets/san-briefing-v1.jpg',[STAGE_LAWICA]:'assets/lawica-briefing-v1.jpg'};
 const missionIllustrations={};
 for(const [n,src]of Object.entries(missionIllustrationFiles)){
   const art=missionIllustrations[n]={image:new Image(),ready:false};

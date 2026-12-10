@@ -270,7 +270,7 @@ body.dfly #lpanel{grid-column:1;justify-self:end;align-items:center;text-align:c
   const FACT_SECS=12,BULB='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/></svg>';
   const factCard=()=>{const f=typeof FACTS!=='undefined'&&FACTS[stage];if(!f||!f.length)return '';const n=Math.floor(Math.max(0,t)/FACT_SECS)%f.length;
     return `<div class="fact"><div class="fh"><span>${BULB}</span>CIEKAWOSTKA<i>${f.map((_,j)=>`<b class="${j===n?'on':''}"></b>`).join('')}</i></div><p>${esc(f[n])}</p></div>`};
-  let ctlOpen=false,deskPeek=null;
+  let ctlOpen=true,deskPeek=null;
   const viewPick=()=>deskPeek!==null&&CAMPAIGNS[deskPeek]&&!CAMPAIGNS[deskPeek].open()?deskPeek:campaignPick;
   function renderBriefPanels(){
     const i=campaignOfStage(stage),c=CAMPAIGNS[i],k=c.stages.indexOf(stage),lives=Math.max(0,hp),rk=typeof rocketsOff!=='undefined'&&!rocketsOff&&typeof rockets!=='undefined';
