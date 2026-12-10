@@ -36,3 +36,24 @@ launchMission(1);assert.equal(stage,CAMPAIGNS[0].stages[1],'the campaign flies o
 state='title';openCampaignMap(0);launchMission(0);assert.equal(practice,null,'a cleared mission is flown again as the campaign');assert.equal(stage,1);
 state='title';openCampaignMap();closeCampaignMap();assert.equal(mapOpen,false,'back to the title page');
 finished[0]=CAMPAIGNS[0].last;state='title';openCampaignMap(8);draw();pickCampaign(1);openCampaignMap();draw();mapOpen=false;mapOn=false;}
+// Every mission's life icon uses the flight sprite's crop, including canvas-backed aircraft.
+{
+  const savedStage=stage,create=document.createElement,source=spriteSources.player;
+  let drawn=null,exports=0;
+  document.createElement=()=>({getContext:()=>({drawImage:(...args)=>{drawn=args}}),toDataURL:()=> 'data:image/png;base64,life'+(++exports)});
+  try{
+    for(const campaign of CAMPAIGNS)for(const n of campaign.stages){
+      stage=n;const s=currentLifeSprite();assert.ok(s&&s.image,'flight sprite for '+n);
+      const aircraft=battles[n-1].player;assert.ok(AIRCRAFT_NOTES[aircraft],'aircraft description for mission '+n);
+      assert.ok(AIRCRAFT_NOTES[aircraft].length<=190,'aircraft description stays short');
+      const icon=lifeIcon();assert.ok(icon.startsWith('<img src="data:image/png;'),'life thumbnail for '+n);
+      const before=exports;assert.equal(lifeIcon(),icon);assert.equal(exports,before,'thumbnail is cached');
+    }
+    const canvasSprite={image:{},x:12,y:18,w:200,h:100};
+    spriteSources.player=()=>[canvasSprite,66];
+    assert.ok(lifeIcon().includes('data:image/png;'),'canvas needs no image.src');
+    assert.deepEqual(drawn,[canvasSprite.image,12,18,200,100,0,0,76,38],'crop and aspect ratio match the flight sprite');
+    spriteSources.player=()=>[null,66];assert.equal(lifeIcon(),D_ICON.life,'fallback while loading');
+    spriteSources.player=()=>[canvasSprite,66];assert.ok(lifeIcon().includes('data:image/png;'),'loaded sprite replaces fallback');
+  }finally{stage=savedStage;document.createElement=create;spriteSources.player=source}
+}

@@ -31,6 +31,50 @@ const two=n=>String(n).padStart(2,'0');
 const flightPhase=()=>{const f=typeof finale!=='undefined'&&finale;if(f||(bossSpawned&&!boss))return 3;if(boss)return 2;return 1};
 const PHASES=['PATROL','CEL','POWRÓT'];
 let deskTab='play',deskPick={},deskSettings=false,deskAsk=false,deskSign='',flySign='';
+// Life icons use the same cropped sprite as the aircraft in flight, including canvas sources.
+const lifeSprites=new WeakMap();
+// Short historical type notes; roles describe the real aircraft, not the arcade armament.
+const AIRCRAFT_NOTES={
+  // https://www.ipms.nl/artikelen/nedmil-luchtvaart/vliegtuigen-a/vliegtuigen-a-albatross-b1/albatros-b1-0
+  'albatros-bi':'Dwumiejscowy dwupłat rozpoznawczy z I wojny światowej. Służył do obserwacji frontu, a później także do szkolenia pilotów.',
+  // https://gavs.it/restorations/view_project/1
+  'balilla':'Włoski jednomiejscowy myśliwiec dwupłatowy. Był przeznaczony do walki z samolotami przeciwnika.',
+  // https://muzeumlotnictwa.pl/en/exhibitions/engine-hall/
+  'lvg-cv':'Niemiecki dwumiejscowy dwupłat rozpoznawczy. Wykonywał zadania obserwacyjne i bombowe; służył też w polskim lotnictwie.',
+  // https://muzeumlotnictwa.pl/eksponaty/pzl-p-11c/
+  'pzl-p11c':'Polski myśliwiec z charakterystycznym mewim płatem. Podstawowa maszyna polskiego lotnictwa myśliwskiego we wrześniu 1939 roku.',
+  // https://muzeumlotnictwa.pl/en/spotkania/pzl-23-karas-may-12-2024/
+  'pzl-p23':'Polski samolot rozpoznawczy i lekki bombowiec. Służył do obserwacji wojsk przeciwnika oraz atakowania celów naziemnych.',
+  // https://www.rafmuseum.org.uk/london/exhibition-items/hawker-hurricane-mk-i/
+  'hurricane':'Brytyjski jednomiejscowy myśliwiec. Bronił nieba podczas bitwy o Anglię, przechwytując samoloty przeciwnika.',
+  // https://www.rafmuseum.org.uk/support-us/adopt/supermarine-spitfire-mk-vb/
+  'spitfire-ix':'Brytyjski jednomiejscowy myśliwiec o eliptycznych skrzydłach. Służył do walki powietrznej i osłony innych samolotów.',
+  // https://www.nationalmuseum.af.mil/Visit/Museum-Exhibits/Fact-Sheets/Display/Article/196263/AFmuseum/north-american-p-51d-mustang/
+  'mustang-iii':'Amerykański myśliwiec dalekiego zasięgu, używany także przez RAF. Eskortował bombowce i atakował cele naziemne.',
+  // https://www.rafmuseum.org.uk/research/collections/handley-page-halifax-ii/
+  'halifax':'Brytyjski czterosilnikowy ciężki bombowiec. Oprócz nalotów wykonywał loty transportowe i zrzuty zaopatrzenia.',
+  // https://www.raf.mod.uk/aircraft/lancaster/
+  'lancaster':'Brytyjski czterosilnikowy ciężki bombowiec. Przenosił duży ładunek bomb podczas dalekich nalotów.',
+  // https://eng.yakovlev.ru/about/history-and-progress/
+  'jak-1':'Radziecki jednomiejscowy myśliwiec z II wojny światowej. Służył do walki powietrznej i osłony samolotów szturmowych.',
+  // https://airandspace.si.edu/stories/editorial/stalins-ilyushin-il-2-shturmovik
+  'il-2':'Radziecki opancerzony samolot szturmowy. Wspierał wojska lądowe, atakując czołgi, kolumny pojazdów i piechotę.'
+};
+const currentAircraftNote=()=>AIRCRAFT_NOTES[currentBattle.player]||'';
+function currentLifeSprite(){try{return spriteSources.player()[0]||null}catch{return null}}
+function lifeIcon(){
+  const s=currentLifeSprite();if(!s||!s.image)return D_ICON.life;
+  try{
+    let src=lifeSprites.get(s);
+    if(!src){
+      const c=document.createElement('canvas'),scale=76/Math.max(s.w,s.h);
+      c.width=Math.max(1,Math.round(s.w*scale));c.height=Math.max(1,Math.round(s.h*scale));
+      c.getContext('2d').drawImage(s.image,s.x,s.y,s.w,s.h,0,0,c.width,c.height);
+      src=c.toDataURL();lifeSprites.set(s,src);
+    }
+    return `<img src="${src}" alt="">`;
+  }catch{return D_ICON.life}
+}
 // the route's points: evenly across, rising and falling, labels above or below by turn
 function routePoints(n){return Array.from({length:n},(_,k)=>{const x=n===1?50:9+82*k/(n-1),y=n===1?52:50+15*Math.sin(k*1.05+.3)+(k%2?-5:5);return {x,y,up:n===1?true:k%2===1}})}
 function abortFlight(){state='title';paused=false;pointer=false;practice=null;boss=null;foes=[];shots=[];if(typeof briefing!=='undefined')briefing=null;if(typeof finale!=='undefined')finale=null;deskAsk=false}
@@ -121,7 +165,7 @@ body.dfly #lpanel{grid-column:1;justify-self:end;align-items:center;text-align:c
 #lpanel .steps .d i{background:#e1bd6d;border-color:#e1bd6d}#lpanel .steps .n i{border-color:#ffe09a;box-shadow:0 0 10px #ffe09a}#lpanel .steps .n{color:#ffe09a}
 #lpanel .bar{width:80%;height:6px;border-radius:3px;background:#2c3a30;overflow:hidden}#lpanel .bar i{display:block;height:100%;background:linear-gradient(90deg,#c9a24f,#ffe09a)}
 #lpanel .goal{font-size:15px;color:#e8dfc7;max-width:280px;line-height:1.3}
-#lpanel .hearts{display:flex;gap:6px;justify-content:center}#lpanel .hearts span{width:30px;height:30px;color:#e1bd6d;filter:drop-shadow(0 1px 2px #000)}#lpanel .hearts span.x{color:#3a443b}#lpanel .hearts img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 2px 2px #000)}#lpanel .hearts span.x img{opacity:.18;filter:grayscale(1)}#lpanel .hearts span{width:38px;height:38px}
+#lpanel .hearts{display:flex;gap:6px;justify-content:center}#lpanel .hearts span{width:30px;height:30px;color:#e1bd6d;filter:drop-shadow(0 1px 2px #000)}#lpanel .hearts span.x{color:#3a443b}#lpanel .hearts img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 2px 2px #000)}#lpanel .hearts span.x img{opacity:.18;filter:grayscale(1)}#lpanel .hearts{width:100%;gap:8px}#lpanel .hearts span{flex:0 1 52px;min-width:0;max-width:52px;height:52px}#lpanel .aircraft-note{margin:-8px 0 0;max-width:260px;font-size:13px;line-height:1.55;color:#a9b5a0;text-align:center}#lpanel .aircraft-name{margin-top:-8px;font-size:14px;line-height:1.4;color:#c7cfbd;letter-spacing:.03em}
 #lpanel .rk{display:flex;align-items:center;gap:10px;justify-content:center}#lpanel .rk span{width:22px;height:33px}#lpanel .rk span svg{width:100%;height:100%}#lpanel .rk small{display:block;font-size:11px;color:#a9b5a0;letter-spacing:.08em;text-align:left}#lpanel .rk b{font-size:17px;color:#f1e3bd;letter-spacing:.05em}
 #lpanel .kn{color:#ffe09a;font-size:19px}#lpanel .types{list-style:none;margin:-8px 0 0;padding:0;width:80%;font-size:13px;color:#e8dfc7}#lpanel .types li{display:flex;justify-content:space-between;padding:1px 0}#lpanel .types em{font-style:normal;color:#ffe09a}#lpanel .types .none{justify-content:center;color:#7d8a78}#lpanel .gr{font-size:13px;color:#a9b5a0;margin-top:-8px}
 #lpanel .camp{font-size:14px;color:#a9b5a0;letter-spacing:.05em}
@@ -224,13 +268,12 @@ body.dfly #lpanel{grid-column:1;justify-self:end;align-items:center;text-align:c
     return `<div class="fact"><div class="fh"><span>${BULB}</span>CIEKAWOSTKA<i>${f.map((_,j)=>`<b class="${j===n?'on':''}"></b>`).join('')}</i></div><p>${esc(f[n])}</p></div>`};
   let ctlOpen=false,deskPeek=null;
   const viewPick=()=>deskPeek!==null&&CAMPAIGNS[deskPeek]&&!CAMPAIGNS[deskPeek].open()?deskPeek:campaignPick;
-  const lifeIcon=()=>{try{const s=spriteSources.player()[0];if(s&&s.image&&s.image.src)return `<img src="${s.image.src}" alt="">`}catch{}return D_ICON.life};
   function renderBriefPanels(){
     const i=campaignOfStage(stage),c=CAMPAIGNS[i],k=c.stages.indexOf(stage),lives=Math.max(0,hp),rk=typeof rocketsOff!=='undefined'&&!rocketsOff&&typeof rockets!=='undefined';
     lp.innerHTML=`<div class="bcamp">${practice!==null?'TRENING · ':''}${esc(c.name)} / MISJA ${k+1} Z ${c.stages.length}</div>
       <div class="steps">${PHASES.map((p,j)=>`<div class="${j===0?'n':''}"><i></i>${p}</div>`).join('')}</div><hr>
       <div class="rk"><span>${insigniaSvg(rankInfo().k)}</span><div><small>STOPIEŃ</small><b>${esc(rankInfo().name)}</b></div></div><hr>
-      <div class="lbl">ŻYCIA</div><div class="hearts">${Array.from({length:Math.max(3,lives)},(_,j)=>`<span class="${j<lives?'':'x'}">${lifeIcon()}</span>`).join('')}</div>`;
+      <div class="lbl">ŻYCIA</div><div class="hearts">${Array.from({length:Math.max(3,lives)},(_,j)=>`<span class="${j<lives?'':'x'}">${lifeIcon()}</span>`).join('')}</div><div class="aircraft-name">${esc(aircraftCatalog[currentBattle.player]?.name||'Samolot misji')}</div><p class="aircraft-note">${esc(currentAircraftNote())}</p>`;
     rp.innerHTML=`<div class="bscore"><small>WYNIK</small><b>${String(score).padStart(7,'0').replace(/(d)(?=(d{3})+$)/g,'$1 ')}</b></div>
       <div class="rows"><div><span>${D_ICON.bomb}</span>BOMBY<b>${ammo}</b></div>${rk?`<div><span>${D_ICON.rocket}</span>RAKIETY<b>${rockets}</b></div>`:''}<div><span>${D_ICON.loop}</span>UNIK<b class="g">${loops>0?'GOTOWY ×'+loops:'BRAK'}</b></div></div>
       <details class="ctl"${ctlOpen?' open':''}><summary>STEROWANIE</summary>
@@ -247,7 +290,7 @@ body.dfly #lpanel{grid-column:1;justify-self:end;align-items:center;text-align:c
     lp.innerHTML=`<span class="em">${EMBLEM}</span><div class="t">${esc(info.title||'')}</div><div class="d">${esc(info.date||'')}</div><hr>
       <div class="lbl">POSTĘP MISJI</div><div class="steps">${PHASES.map((p,j)=>`<div class="${j+1<ph?'d':j+1===ph?'n':''}"><i>${j+1<ph?D_ICON.check:''}</i>${p}</div>`).join('')}</div>
       <div class="bar"><i style="width:${(part*100).toFixed(0)}%"></i></div><div class="goal">${ph===2?'Cel: ':''}${esc(plSentence(goal[0]||''))}</div><hr>
-      <div class="lbl">ŻYCIA</div><div class="hearts">${Array.from({length:Math.max(3,lives)},(_,j)=>`<span class="${j<lives?'':'x'}">${lifeIcon()}</span>`).join('')}</div><hr>
+      <div class="lbl">ŻYCIA</div><div class="hearts">${Array.from({length:Math.max(3,lives)},(_,j)=>`<span class="${j<lives?'':'x'}">${lifeIcon()}</span>`).join('')}</div><div class="aircraft-name">${esc(aircraftCatalog[currentBattle.player]?.name||'Samolot misji')}</div><p class="aircraft-note">${esc(currentAircraftNote())}</p><hr>
       <div class="rk"><span>${insigniaSvg(rankInfo().k)}</span><div><small>STOPIEŃ</small><b>${esc(rankInfo().name)}</b></div></div>
       <div class="lbl">ZESTRZELENIA W ETAPIE · <b class="kn">${stageStats.kills}</b></div><ul class="types">${statsTypes().slice(0,5).map(([n,c])=>`<li><span>${esc(n)}</span><em>×${c}</em></li>`).join('')||'<li class="none">jeszcze żadnego</li>'}</ul>${stageStats.men||stageStats.trenches?`<div class="gr">Na ziemi: ${stageStats.men?'piechota ×'+stageStats.men:''}${stageStats.men&&stageStats.trenches?' · ':''}${stageStats.trenches?'okopy ×'+stageStats.trenches:''}</div>`:''}<hr>
       <div class="camp">${practice!==null?'TRENING · ':''}${esc(c.name)} · MISJA ${k+1} / ${c.stages.length}</div>`;
@@ -269,7 +312,8 @@ body.dfly #lpanel{grid-column:1;justify-self:end;align-items:center;text-align:c
       if(sign!==deskSign){deskSign=sign;renderHome()}}
     if(!menu&&!fly)deskSettings=false;
     const setSign=[deskSettings,muted,musicMuted,!!document.fullscreenElement].join('|');if(setSign!==tick.set){tick.set=setSign;sheet.innerHTML=settingsBox();sheet.classList.toggle('on',deskSettings)}
-    if(fly){const sign=[typeof briefing!=='undefined'&&!!briefing,stageStats.kills,stageStats.men,stageStats.trenches,rankInfo().k,stage,state,flightPhase(),Math.round(t*2),boss?Math.round(boss.hp):'',hp,ammo,loops,typeof evade!=='undefined'?Math.ceil(evade*10):0,typeof rockets!=='undefined'?rockets:0,practice].join('|');
+    if(fly){const sprite=currentLifeSprite();if(sprite!==tick.lifeSprite){tick.lifeSprite=sprite;flySign=''}
+      const sign=[typeof briefing!=='undefined'&&!!briefing,stageStats.kills,stageStats.men,stageStats.trenches,rankInfo().k,stage,state,flightPhase(),Math.round(t*2),boss?Math.round(boss.hp):'',hp,ammo,loops,typeof evade!=='undefined'?Math.ceil(evade*10):0,typeof rockets!=='undefined'?rockets:0,practice].join('|');
       if(sign!==flySign){flySign=sign;renderFly()}}
   }
   setInterval(tick,120);tick();
