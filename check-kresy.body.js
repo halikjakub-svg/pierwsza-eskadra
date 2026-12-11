@@ -2,8 +2,8 @@
 const calm=()=>{invul=999};
 unlocked39=true;state='title';assert.ok(pickCampaign(1));credits=1;start();
 assert.equal(nextStageId(STAGE_BZURA),STAGE_KRESY);assert.equal(CAMPAIGNS[1].last,STAGE_KRESY);assert.equal(battles.length,7);
-assert.deepEqual(CAMPAIGNS[1].stages,[STAGE_KRAKOW,STAGE_WARSZAWA,STAGE_RADOMSKO,STAGE_BRZESKO,STAGE_BZURA,STAGE_KRESY]);
-startStage(STAGE_KRESY);assert.equal(currentBattle.id,'kresy-1939');assert.equal(STAGE_INFO[stage].roman,'VI');draw();
+assert.deepEqual(CAMPAIGNS[1].stages,[STAGE_KRAKOW,STAGE_WARSZAWA,STAGE_WESTERPLATTE,STAGE_HEL,STAGE_RADOMSKO,STAGE_BRZESKO,STAGE_BZURA,STAGE_KRESY]);
+startStage(STAGE_KRESY);assert.equal(currentBattle.id,'kresy-1939');assert.equal(STAGE_INFO[stage].roman,'VIII');draw();
 // The way in: I-153 waves and R-5 pairs come by themselves.
 let chaika=false,recon=false;for(let i=0;i<46*60;i++){calm();update(1/60);for(const e of foes){if(e.chaika)chaika=true;if(e.role==='recon')recon=true}if(i%120===0)draw()}
 assert.ok(chaika,'I-153 waves');assert.ok(recon,'R-5 pairs');

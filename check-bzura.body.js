@@ -2,7 +2,7 @@
 const calm=()=>{invul=999};
 unlocked39=true;state='title';assert.ok(pickCampaign(1));credits=1;start();
 assert.equal(nextStageId(STAGE_RADOMSKO),STAGE_BRZESKO);assert.equal(nextStageId(STAGE_BRZESKO),STAGE_BZURA);assert.equal(battles.length,7);assert.equal(briefing,null,'no briefings in tests unless switched on');
-startStage(STAGE_BZURA);assert.equal(currentBattle.id,'bzura-1939');assert.equal(currentBattle.player,'pzl-p11c');assert.equal(STAGE_INFO[stage].roman,'V');assert.equal(rocketsOff,true);draw();
+startStage(STAGE_BZURA);assert.equal(currentBattle.id,'bzura-1939');assert.equal(currentBattle.player,'pzl-p11c');assert.equal(STAGE_INFO[stage].roman,'VII');assert.equal(rocketsOff,true);draw();
 const quiet=()=>{calm();nextWave=999;strafeClock=99};
 // A strafer warns from the edge, then crosses shooting ahead; getting across costs the bonus.
 foes=[];shots=[];bzBonus=1000;spawnStrafer();const s=foes[0];assert.equal(s.role,'strafer');assert.equal(s.phase,'warn');const edge=s.x;

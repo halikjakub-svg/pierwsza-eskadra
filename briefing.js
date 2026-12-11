@@ -287,6 +287,16 @@ BRIEFS[STAGE_KRESY]={map:'1939',at:[24.55,48.72],foe:[[[27.2,50.2],[25.3,49.3]],
 GOALS[STAGE_KRESY]=['ZATRZYMAJ BOMBOWCE SB NAD STACJĄ','Zwiadowcze R-5 lecą wolno, ale strzelec pilnuje tyłu','I-16 i dwupłatowe I-153 atakują falami','Trzy SB wracają nad stację, dopóki latają'];
 SITS[STAGE_KRESY]=['17 września 1939, rano. Od wschodu wkracza Armia Czerwona; nad Kresami','pojawiają się samoloty z czerwonymi gwiazdami. Polscy piloci stają do walki.'];
 BRIEF_VOICES[STAGE_KRESY]=VO+'kresy.mp3';
+
+BRIEFS[STAGE_WESTERPLATTE]={map:'1939',at:[18.67,54.41],foe:[[[18.2,54.15],[18.6,54.38]]],lines:['1 września o 4:45 pancernik Schleswig-Holstein otwiera ogień na Westerplatte.','Wojskowej Składnicy Tranzytowej broni około 200 żołnierzy mjr. Henryka Sucharskiego.','2 września dwa naloty Stukasów niszczą wartownię nr 5 i koszary.','Załoga broni się siedem dni, do 7 września. Miała wytrwać dwanaście godzin.'],game:'W grze: polski myśliwiec nad Westerplatte to fikcja — nad półwyspem nie walczył żaden.'};
+GOALS[STAGE_WESTERPLATTE]=['BROŃ WARTOWNI NA WESTERPLATTE','Stukasy nurkują na wartownie: zestrzel je przed zrzutem','Pancernik w kanale: omijaj salwy, bombami (B) ucisz obie wieże','Każda cała wartownia to premia'];
+SITS[STAGE_WESTERPLATTE]=['2 września 1939, po południu. Nad Gdańskiem nadlatują Ju 87,','a w kanale portowym stoi pancernik Schleswig-Holstein.'];
+BRIEF_VOICES[STAGE_WESTERPLATTE]=VO+'westerplatte.mp3';
+
+BRIEFS[STAGE_HEL]={map:'1939',at:[18.80,54.60],foe:[[[18.3,54.85],[18.75,54.62]]],lines:['Półwyspu broni Rejon Umocniony Hel; flotą dowodzi kontradm. Józef Unrug.','3 września niszczyciel ORP Wicher i stawiacz min ORP Gryf odpierają atak','niemieckich niszczycieli, a po południu giną w porcie od bomb Luftwaffe.','Hel broni się najdłużej na wybrzeżu: kapituluje dopiero 2 października.'],game:'W grze: polski myśliwiec nad portem to fikcja, a okręty możesz ocalić.'};
+GOALS[STAGE_HEL]=['BROŃ OKRĘTÓW W PORCIE HEL','Heinkle przelatują nad nabrzeżem: zestrzel je przed zrzutem','Stukasy nurkują na Wichra i Gryfa — okręty strzelają razem z tobą','Każdy okręt na wodzie to premia'];
+SITS[STAGE_HEL]=['3 września 1939. W porcie wojennym na Helu stoją ORP Wicher','i ORP Gryf. Nad Zatokę Pucką nadlatują niemieckie bombowce.'];
+BRIEF_VOICES[STAGE_HEL]=VO+'hel.mp3';
 // The West, 1940-1945 (anglia-1940.js): Britain and the coast of the continent.
 THEATRES['1940']={b:[-6.5,9.5,47.6,56.2],shapes:[{pts:WEST_GB,close:true,fill:'#1b2a21',color:'#b69a5a'},{pts:WEST_COAST,color:'#b69a5a'}],cities:[[-0.12,51.5,'Londyn'],[2.35,48.86,'Paryż'],[1.85,50.95,'Calais'],[4.9,52.37,'Amsterdam']],
   foeLabel:'wyprawy Luftwaffe',ownLabel:'',note:'mapa poglądowa · wybrzeża w uproszczeniu'};
@@ -411,6 +421,8 @@ const FACTS={
  10.5:['PZL.37 Łoś był w 1939 r. jednym z najnowocześniejszych średnich bombowców świata.','Lekkie bombowce PZL.23 Karaś atakowały nisko i ponosiły ciężkie straty.','Brygada Bombowa atakowała niemieckie kolumny pancerne w pierwszych dniach września.'],
  11.25:['W Brzesku od 1845 r. działa browar Okocim, założony przez Jana Ewangelistę Goetza.','Niemcy bombardowali węzły kolejowe, by sparaliżować mobilizację i ewakuację.','Syreny Stukasów, nazywane „trąbami jerychońskimi”, miały siać panikę.'],
  11.5:['Bitwa nad Bzurą była największą bitwą kampanii wrześniowej.','Armie „Poznań” i „Pomorze” uderzyły na skrzydło Niemców idących na Warszawę.','Część żołnierzy przebiła się przez Puszczę Kampinoską do stolicy.'],
+ 9.75:['Westerplatte miało się bronić 12 godzin — wytrwało 7 dni.','Salwę Schleswig-Holsteina o 4:45 uważa się za symboliczny początek II wojny światowej.','Schleswig-Holstein przypłynął do Gdańska z „kurtuazyjną wizytą” tydzień przed wojną.'],
+ 10.125:['Obrona Helu trwała do 2 października 1939 r. — najdłużej na polskim wybrzeżu.','ORP Gryf, zbudowany we Francji, był jednym z największych okrętów polskiej floty.','Bateria cypla im. H. Laskowskiego miała cztery działa kalibru 152 mm.'],
  12.5:['17 września 1939 r. Armia Czerwona wkroczyła do Polski — skutek paktu Ribbentrop–Mołotow.','Wielu polskich lotników przedostało się przez Rumunię do Francji, a potem do Wielkiej Brytanii.','Pokucie to kraina nad Prutem, przy dawnej granicy z Rumunią.'],
  20.25:['30 sierpnia 1940 r. Ludwik Paszkiewicz zestrzelił Bf 110 podczas lotu ćwiczebnego — pierwsze zwycięstwo Dywizjonu 303.','Dywizjon 303 nosił imię Tadeusza Kościuszki.','Na kadłubach Hurricane’ów 303 malowano godło dawnej Eskadry Kościuszkowskiej.'],
  20.375:['Hurricane zestrzelił w bitwie o Anglię więcej samolotów niż Spitfire.','W Dywizjonie 303 latał Czech Josef František — jeden z najskuteczniejszych pilotów bitwy.','6 września 1940 r. dowódca dywizjonu Zdzisław Krasnodębski został ciężko poparzony.'],

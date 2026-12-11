@@ -1,7 +1,7 @@
 // Assertions for check-brzesko.cjs; runs inside the game sandbox. Słotwina-Brzesko, 5 September 1939.
 const calm=()=>{invul=999};
 unlocked39=true;state='title';assert.ok(pickCampaign(1));credits=1;start();assert.equal(nextStageId(STAGE_RADOMSKO),STAGE_BRZESKO);assert.equal(nextStageId(STAGE_BRZESKO),STAGE_BZURA);assert.equal(battles.length,7,'fractional id, the 1920 numbering is untouched');
-startStage(STAGE_BRZESKO);assert.equal(currentBattle.id,'brzesko-1939');assert.equal(STAGE_INFO[stage].roman,'IV');assert.equal(STAGE_INFO[STAGE_BZURA].roman,'V');draw();
+startStage(STAGE_BRZESKO);assert.equal(currentBattle.id,'brzesko-1939');assert.equal(STAGE_INFO[stage].roman,'VI');assert.equal(STAGE_INFO[STAGE_BZURA].roman,'VII');draw();
 // The way in, then the raid on the station.
 for(let i=0;i<46*60;i++){calm();update(1/60);if(i%120===0)draw()}
 const b=boss;assert.ok(b&&b.kind==='raid');assert.equal(b.cars.length,BRZ_CARS);assert.equal(Math.round(brzTop()),0);draw();

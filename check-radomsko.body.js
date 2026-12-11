@@ -1,8 +1,8 @@
 // Assertions for check-radomsko.cjs; runs inside the game sandbox.
 const calm=()=>{invul=999};
 unlocked39=true;state='title';assert.ok(pickCampaign(1));credits=1;start();
-assert.equal(nextStageId(STAGE_WARSZAWA),STAGE_RADOMSKO);assert.equal(battles.length,7);
-startStage(STAGE_RADOMSKO);assert.equal(currentBattle.id,'radomsko-1939');assert.equal(currentBattle.player,'pzl-p23');assert.equal(STAGE_INFO[stage].roman,'III');
+assert.equal(nextStageId(STAGE_HEL),STAGE_RADOMSKO);assert.equal(battles.length,7);
+startStage(STAGE_RADOMSKO);assert.equal(currentBattle.id,'radomsko-1939');assert.equal(currentBattle.player,'pzl-p23');assert.equal(STAGE_INFO[stage].roman,'V');
 assert.equal(rocketsOff,true);assert.equal(ammo,BOMB_STOCK);assert.ok(convoyTotal>=15);assert.equal(convoy.filter(v=>v.head&&v.kind==='tank').length,6);draw();
 // Some of the column is in sight from the first second.
 assert.ok(convoy.some(v=>!v.head&&rdY(v)>100&&rdY(v)<500));

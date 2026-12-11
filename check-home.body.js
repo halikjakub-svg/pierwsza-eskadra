@@ -1,7 +1,7 @@
 // Assertions for check-home.cjs; runs inside the game sandbox.
 assert.equal(muted,false,'sound starts enabled');assert.equal(musicMuted,false,'music starts enabled');
 assert.equal(GAME_TITLE,'PIERWSZA ESKADRA');assert.equal(CAMPAIGNS[0].name,'ZWIADOWCY');assert.equal(CAMPAIGNS[1].name,'WOJNA OBRONNA');
-assert.deepEqual(CAMPAIGNS[0].stages,[1,1.5,2,2.5,3,4,5,6,7]);assert.deepEqual(CAMPAIGNS[1].stages,[STAGE_KRAKOW,STAGE_WARSZAWA,STAGE_RADOMSKO,STAGE_BRZESKO,STAGE_BZURA,STAGE_KRESY]);
+assert.deepEqual(CAMPAIGNS[0].stages,[1,1.5,2,2.5,3,4,5,6,7]);assert.deepEqual(CAMPAIGNS[1].stages,[STAGE_KRAKOW,STAGE_WARSZAWA,STAGE_WESTERPLATTE,STAGE_HEL,STAGE_RADOMSKO,STAGE_BRZESKO,STAGE_BZURA,STAGE_KRESY]);
 for(const c of CAMPAIGNS)for(const s of c.stages)assert.ok(STAGE_INFO[s]&&STAGE_INFO[s].title,'stage info '+s);
 assert.equal(campaignOfStage(2.5),0);assert.equal(campaignOfStage(STAGE_WARSZAWA),1);
 {

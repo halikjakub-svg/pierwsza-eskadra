@@ -33,4 +33,4 @@ assert.equal(p0.hp,0);assert.ok(score>=s1+2000);assert.ok(boss===b);
 for(const p of b.planes.slice(2))p.hp=0;b.planes[1].hp=1;const s2=score,left=wawCity;bullets=[{x:b.planes[1].x,y:b.planes[1].y,vx:0,seen:true}];calm();b.breakClock=99;update(1/600);
 assert.equal(boss,null);assert.ok(score>=s2+10000+left,'reward and city bonus');assert.ok(finale);
 for(let i=0;i<30*60&&stage===STAGE_WARSZAWA;i++){calm();update(1/60);arcadeTick(1/60);if(i%60===0)draw()}
-assert.equal(stage,STAGE_RADOMSKO,'on to the third stage');draw();
+assert.equal(stage,STAGE_WESTERPLATTE,'on to the third stage');draw();

@@ -31,7 +31,7 @@ spriteSources.r5=()=>r5Art.sprite?[r5Art.sprite,aircraftPixelSpan('r-5')*.8]:spr
 spriteSources.sb=()=>sbArt.sprite?[sbArt.sprite,aircraftPixelSpan('sb')*.7]:spriteSources.foe();
 
 // ---------- stage order: Bzura -> Kresy, the last stage of the campaign
-CAMPAIGNS[1].sub='KRAKÓW → WARSZAWA → RADOMSKO → BRZESKO → BZURA → KRESY · SZEŚĆ ETAPÓW';
+CAMPAIGNS[1].sub='KRAKÓW → WARSZAWA → RADOMSKO → BRZESKO → BZURA → KRESY';
 const krNext=nextStageId;
 nextStageId=function(n){return n===STAGE_BZURA?STAGE_KRESY:krNext(n)};
 const krAdvance=advanceStage;

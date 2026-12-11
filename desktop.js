@@ -82,7 +82,7 @@ const CAMPAIGN_ATLAS={src:'assets/campaign-atlas-1915-v1.jpg',west:15,east:27,so
 const ATLAS_LABELS=[[45,89],[63,93],[54,67],[15.25,32],[89,69],[84,88],[45,29],[75,59],[75,12]];
 const CAMPAIGN_ATLASES={
   '1915':{...CAMPAIGN_ATLAS,labels:ATLAS_LABELS},
-  '1939':{src:'assets/campaign-atlas-1939-v1.jpg',west:17,east:27,south:48,north:54.5,labels:[[22,79],[47,27],[24.5,46],[45,77],[23,29],[78,81]]},
+  '1939':{src:'assets/campaign-atlas-1939-v1.jpg',west:17,east:27,south:48,north:54.5,labels:[[22,79],[47,27],[8,14],[30,7],[24.5,46],[45,77],[23,29],[78,81]]},
   '1940':{src:'assets/campaign-atlas-1940-v1.jpg',west:-6,east:24,south:46,north:56,labels:[[12,25],[31,54],[7,42],[33,67],[81,96],[9,77],[38,33],[29,84],[86,47],[65,42]],offsets:[[-4,-8],[4,2],[-5,2],[5,0],[0,0],[-5,0],[10,-7],[4,4],[0,0],[0,0]]},
   '1942':{src:'assets/campaign-atlas-1942-v1.jpg',west:18,east:48,south:46,north:57,labels:[[83,88],[65,64],[47,13],[14,40]]}
 };
@@ -103,7 +103,7 @@ function campaignRoutePoints(c){
     const at=c.id==='1915'||c.id==='1940'&&k<4?missionAt(s):(BRIEFS[s]?.at||missionAt(s));
     const [lon,lat]=at,[lx,ly]=b.labels[k],[dx,dy]=b.offsets?.[k]||[0,0];
     const anchorX=c.id==='1940'&&s===STAGE_TUNIS?81:(lon-b.west)/(b.east-b.west)*100;
-    const anchorY=c.id==='1940'&&s===STAGE_TUNIS?82:(b.north-lat)/(b.north-b.south)*100;
+    const anchorY=c.id==='1940'&&s===STAGE_TUNIS?82:Math.max(2,(b.north-lat)/(b.north-b.south)*100); // Hel sits on the map's top edge
     return {x:anchorX+dx,y:anchorY+dy,anchorX,anchorY,lx,ly,geo:true};
   });
 }

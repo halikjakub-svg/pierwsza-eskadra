@@ -323,3 +323,7 @@ canvas.onpointerdown=e=>{
   polishPointer(e);
 };
 statusEl.textContent='X — pętla (unik) · balony obserwacyjne dają apteczkę';
+// While the score panel is up the ground under it stands still: blasts still going off (a cook-off,
+// a last bomb, a falling wreck) light up but no longer shake the view.
+const polishStillDraw=draw;
+draw=function(){if(typeof finale!=='undefined'&&finale&&finale.phase==='tally')shake=0;polishStillDraw()};
