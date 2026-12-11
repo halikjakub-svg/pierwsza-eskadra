@@ -337,7 +337,7 @@ BRIEF_VOICES[STAGE_WAW44]=VO+'w44-warszawa.mp3';
 THEATRES['1945']={b:[-3.5,15.5,48.6,55.4],shapes:[{pts:WEST_GB,close:true,fill:'#1b2a21',color:'#b69a5a'},{pts:WEST_COAST,color:'#b69a5a'}],cities:[[-0.12,51.5,'Londyn'],[13.4,52.52,'Berlin'],[12.37,51.34,'Lipsk'],[4.9,52.37,'Amsterdam']],
   foeLabel:'',ownLabel:'trasa strumienia bombowców',note:'mapa poglądowa · trasa uproszczona'};
 BRIEFS[STAGE_DRESDEN]={map:'1945',at:[13.74,51.05],foe:[],own:[[[-0.42,53.35],[4.2,51.2]],[[4.2,51.2],[13.6,51.05]]],lines:['W nocy 13/14 lutego 1945 r. RAF Bomber Command atakuje Drezno.','W drugiej fali, wśród ponad 500 Lancasterów, lecą załogi polskiego','300 Dywizjonu z Faldingworth. Burza ogniowa zabija około 25 tysięcy ludzi,','głównie cywilów. Do dziś trwa spór, czy ten nalot był potrzebny.'],game:'W grze punkty są za przetrwanie i trafienie w znaczniki, nie za zniszczenie miasta.'};
-GOALS[STAGE_DRESDEN]=['PRZETRWAJ LOT W STRUMIENIU','Lancaster reaguje wolno — Bf 110 atakują z tyłu i spod spodu','Czerwony krąg pod tobą: pętla (X) albo odejdź w bok','Nad celem B — bomby na flary Pathfinderów, potem powrót'];
+GOALS[STAGE_DRESDEN]=['PRZETRWAJ LOT W STRUMIENIU','Flak: omijaj zaznaczone wybuchy, baterie ucisz bombą (B)','Czerwony krąg pod tobą: pętla (X) albo odejdź w bok','Nad celem B — bomby na flary Pathfinderów, potem powrót'];
 SITS[STAGE_DRESDEN]=['Noc 13 lutego 1945. Strumień bombowców nad Rzeszą.','Lancaster 300 Dywizjonu leci w drugiej fali.'];
 BRIEF_VOICES[STAGE_DRESDEN]=VO+'w45-drezno.mp3';
 const ANT_COAST=[[-80,-73],[-70,-72.5],[-64,-66],[-58,-63.4],[-57,-64.5],[-61,-68],[-61,-74],[-48,-77.8],[-35,-77.5],[-25,-74],[-15,-71.5],[0,-70.2],[12,-70],[22,-69.8],[32,-69.4]];

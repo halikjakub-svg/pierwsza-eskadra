@@ -3,7 +3,7 @@
 // X   DREZNO, 13/14 II 1945. A Lancaster of 300 Squadron in the bomber stream at night. The game is
 //     getting there and back: night fighters from behind (the tail gunner answers) and from below
 //     ("Schräge Musik": a shadow under you, then a burst upwards; corkscrew with X or break away),
-//     searchlights and flak. Over the target the Pathfinders' markers burn: the load goes on them.
+//     flak batteries on the ground (their shells are seen coming; a bomb silences a battery). Over the target the Pathfinders' markers burn: the load goes on them.
 //     Points are for the markers and for coming home, never for the city.
 // LEGENDA, Antarctica. A bonus mission opened once the campaign is finished, and marked as legend:
 //     a U-boat said to have slipped away south at the end of the war surfaces among the ice floes,
@@ -14,6 +14,9 @@
 // "foo fighters" in 1944–45; U-530 and U-977 did surrender in Argentina in the summer of 1945. A
 // U-boat base in Antarctica is a legend with no evidence behind it, and this mission says so.
 const STAGE_DRESDEN=20.984375,STAGE_LEGEND=20.9921875,MARK_PTS=700,MARK_R=46,DRESDEN_SETS=3,HOME_SECS=14,UBOAT_HP=5,FOO_JAM=1.6;
+// Flak batteries: each shows where its salvo will burst a moment before it does
+const FLAK_PTS=400,FLAK_R=34,FLAK_SALVO=3.6,FLAK_WARN=1.05,FLAK_HIT=30;
+let flak45=[],fbClock=3,flakHit=0;
 let marks45=[],bombs45=[],onMark=0,offMark=0,smClock=9,homeLeg=null,foos=[],uboat=null,jam45=0,wakeClock=6,legendSightings=0;
 Object.assign(aircraftCatalog,{
   'lancaster':{name:'Avro Lancaster',wingspanMeters:31.09,lengthMeters:21.11,art:'assets/lancaster-topdown-v1.png',service:'Royal Air Force',verification:'Generated plan view of the type; markings left out'}});
@@ -69,13 +72,28 @@ function underMove(e,dt){
     else{label(player.x,player.y-60,'UNIK! +300','#a7e0b0');score+=300}}
   else{e.y+=140*dt;e.x+=(e.x<300?-60:60)*dt;if(e.y>880){e.hp=0;e.y=-999}}
 }
+// Ground flak: a battery rolls in under the stream and fires box salvos where the bomber is heading.
+// The bursts are marked on the sky first, so a change of course gets you out; a bomb ends the battery.
+function flakTick(dt,dy){
+  for(const g of flak45){g.y+=dy;g.flash=Math.max(0,g.flash-dt);if(g.dead)continue;
+    g.aim=Math.atan2(player.y-g.y,player.x-g.x);
+    if(g.y>40&&g.y<player.y+60){g.clock-=dt;if(g.clock<=0){g.clock=FLAK_SALVO*rand(.85,1.15);g.flash=.18;
+      const lead=(keys.d||keys.ArrowRight?44:0)-(keys.a||keys.ArrowLeft?44:0),cx=clamp(player.x+lead,40,560),cy=player.y-rand(10,40);
+      const ox=rand(-30,30),oy=rand(-20,20);for(let k=0;k<4;k++)flak44.push({x:cx+ox+rand(-62,62),y:cy+oy+rand(-46,46),age:0,life:FLAK_WARN+k*.12,from:g});
+      sound(90,.22,'sawtooth',.05)}}}
+  flak45=flak45.filter(g=>g.y<900);
+  if(!boss&&!finale){fbClock-=dt;if(fbClock<=0){fbClock=rand(5.5,7.5);flak45.push({x:rand(70,530),y:-40,clock:rand(.6,1.4),flash:0,aim:Math.PI/2,dead:false})}}
+}
 function dresdenTick(dt){
-  nightSkyTick(dt);const dy=scroll45(dt)||40*dt;
+  nightSkyTick(dt);beams.length=0;caught=0;const dy=scroll45(dt)||40*dt;
   for(const m of marks45){m.y+=dy;m.age+=dt}
   for(const b of bombs45){b.age+=dt;b.y+=dy;
     if(b.age>=b.life&&!b.done){b.done=true;const m=marks45.find(m=>Math.hypot(m.x-b.x,m.y-b.y)<MARK_R);
-      if(m){onMark++;const p=MARK_PTS*(double>0?2:1);score+=p;label(b.x,b.y-20,'NA ZNACZNIKI +'+p,'#a7e0b0')}else{offMark++;label(b.x,b.y-20,'OBOK ZNACZNIKÓW','#b6c4a6')}}}
+      const fb=!m&&flak45.find(g=>!g.dead&&Math.hypot(g.x-b.x,g.y-b.y)<FLAK_R);
+      if(m){onMark++;const p=MARK_PTS*(double>0?2:1);score+=p;label(b.x,b.y-20,'NA ZNACZNIKI +'+p,'#a7e0b0')}
+      else if(fb){fb.dead=true;flakHit++;score+=FLAK_PTS;explode(fb.x,fb.y,40,'ground');shake=Math.max(shake,5);label(fb.x,fb.y-24,'BATERIA FLAK UCISZONA +'+FLAK_PTS,'#ffba70')}else{offMark++;label(b.x,b.y-20,'OBOK ZNACZNIKÓW','#b6c4a6')}}}
   bombs45=bombs45.filter(b=>b.age<b.life+.8&&b.y<860);marks45=marks45.filter(m=>m.y<900);
+  flakTick(dt,dy);
   if(!boss&&!finale&&t<currentBattle.bossEntrySeconds-3){
     nfClock-=dt;if(nfClock<=0){nfClock=rand(8,11);spawnNightFighter()}
     smClock-=dt;if(smClock<=0){smClock=rand(10,13);spawnUnder()}}
@@ -139,21 +157,21 @@ function tickFinal45(b,dt){
 }
 function endMission45(b){
   boss=null;hazards=[];shots=[];let rows=tallyRows(),bonus=0,head;
-  if(stage===STAGE_DRESDEN){bonus=hp*500;rows=rows.concat([['ZRZUT NA ZNACZNIKI ×'+onMark,0],['ZAŁOGA WRACA DO BAZY',bonus]]);head='POWRÓT DO BAZY'}
+  if(stage===STAGE_DRESDEN){bonus=hp*500;rows=rows.concat([['ZRZUT NA ZNACZNIKI ×'+onMark,0],['BATERIE FLAK UCISZONE ×'+flakHit,0],['ZAŁOGA WRACA DO BAZY',bonus]]);head='POWRÓT DO BAZY'}
   else{const u=uboat;if(u){burst(u.x,u.y,60);u.state='sunk'}foos.forEach(f=>f.life=Math.min(f.life,f.age+1.3));
     rows=rows.concat([['U-BOOT ZATOPIONY',0],['FOO FIGHTERS: NIEWYJAŚNIONE',0]]);head='LEGENDA ZAMKNIĘTA'}
   score+=b.reward+bonus;finale={phase:'tally',age:0,rows};label(300,200,head+' +'+b.reward);
 }
 
 // ================= hooks
-function reset45(){marks45=[];bombs45=[];onMark=0;offMark=0;smClock=9;foos=[];uboat=null;jam45=0;wakeClock=4;legendSightings=0}
+function reset45(){flak45=[];fbClock=3;flakHit=0;marks45=[];bombs45=[];onMark=0;offMark=0;smClock=9;foos=[];uboat=null;jam45=0;wakeClock=4;legendSightings=0}
 const w45Stage=startStage;
 startStage=function(n){
   w45Stage(n);reset45();if(!is45())return;
-  if(n===STAGE_DRESDEN){ammo=Math.max(ammo,8);nfClock=6;if(typeof rocketsOff!=='undefined'&&rocketsWere===null){rocketsWere=rocketsOff;rocketsOff=true}}
+  if(n===STAGE_DRESDEN){ammo=Math.max(ammo,12);nfClock=6;if(typeof rocketsOff!=='undefined'&&rocketsWere===null){rocketsWere=rocketsOff;rocketsOff=true}}
   if(n===STAGE_LEGEND){ammo=Math.max(ammo,8);newUboat();uboat.clock=8}
   label(300,520,n===STAGE_DRESDEN?'AVRO LANCASTER · 300 DYWIZJON':'NORTH AMERICAN MUSTANG III · MISJA BONUSOWA');
-  statusEl.textContent=n===STAGE_DRESDEN?'13/14 II 1945 · Lancaster w strumieniu — przetrwaj, bomby na znaczniki, korkociąg (X) przed ogniem z dołu':'Legenda · Antarktyda — U-boot wynurza się między krą; bomby głębinowe (B), gdy jest na powierzchni';
+  statusEl.textContent=n===STAGE_DRESDEN?'13/14 II 1945 · Lancaster w strumieniu — omijaj wybuchy flaku, bombą (B) ucisz baterie, nad celem bomby na znaczniki, korkociąg (X) przed ogniem z dołu':'Legenda · Antarktyda — U-boot wynurza się między krą; bomby głębinowe (B), gdy jest na powierzchni';
 };
 const w45Start=start;
 start=function(){reset45();w45Start()};
@@ -210,7 +228,19 @@ draw=function(){
   w45Draw();
   if(!is45()||state!=='play'||(typeof briefing!=='undefined'&&briefing)||(typeof intro!=='undefined'&&intro))return;
   ctx.save();
-  if(stage===STAGE_DRESDEN)drawNightSky();
+  if(stage===STAGE_DRESDEN){drawNightSky();
+    for(const g of flak45){// sandbagged 8.8 cm emplacement; a dashed ring says a bomb can reach it
+      ctx.save();ctx.translate(g.x,g.y);
+      if(g.dead){ctx.fillStyle='rgba(20,16,12,.85)';ctx.beginPath();ctx.arc(0,0,20,0,7);ctx.fill();ctx.fillStyle='rgba(255,120,40,'+(.35+.25*Math.sin(t*9+g.x))+')';ctx.beginPath();ctx.arc(2,-2,7,0,7);ctx.fill();ctx.restore();continue}
+      ctx.fillStyle='rgba(255,150,70,.18)';ctx.beginPath();ctx.arc(0,0,30,0,7);ctx.fill();ctx.fillStyle='#6b5e40';ctx.beginPath();ctx.arc(0,0,19,0,7);ctx.fill();
+      ctx.strokeStyle='#a8966a';ctx.lineWidth=4;ctx.setLineDash&&ctx.setLineDash([5,3]);ctx.beginPath();ctx.arc(0,0,17,0,7);ctx.stroke();ctx.setLineDash&&ctx.setLineDash([]);
+      ctx.fillStyle='#2a2a22';ctx.beginPath();ctx.arc(0,0,8,0,7);ctx.fill();
+      ctx.rotate(g.aim);ctx.fillStyle='#d8cfb0';ctx.fillRect(0,-2.4,25,4.8);ctx.fillStyle='#3a3a30';ctx.fillRect(0,-1.2,25,2.4);
+      if(g.flash>0){ctx.fillStyle='rgba(255,220,140,'+(g.flash/.18)+')';ctx.beginPath();ctx.arc(27,0,8,0,7);ctx.fill()}
+      ctx.restore();
+      ctx.globalAlpha=.7;ctx.strokeStyle='#ffb070';ctx.lineWidth=1.3;ctx.setLineDash&&ctx.setLineDash([4,5]);ctx.beginPath();ctx.arc(g.x,g.y,FLAK_R,0,7);ctx.stroke();ctx.setLineDash&&ctx.setLineDash([]);ctx.globalAlpha=1}
+    for(const f of flak44){if(!f.from||f.age>=f.life)continue;const k=f.age/f.life;ctx.strokeStyle='rgba(255,150,80,'+(.35+.55*k)+')';ctx.lineWidth=1.5+k*1.5;ctx.beginPath();ctx.arc(f.x,f.y,FLAK_HIT*(1.6-.6*k),0,7);ctx.stroke();
+      ctx.fillStyle='rgba(255,150,80,'+(.5+.5*Math.sin(t*20))*k+')';ctx.beginPath();ctx.arc(f.x,f.y,3,0,7);ctx.fill()}}
   if(stage===STAGE_LEGEND){
     for(const f of foos){const p=.75+.25*Math.sin(t*9+f.phase);const g=ctx.createRadialGradient?ctx.createRadialGradient(f.x,f.y,0,f.x,f.y,26):null;
       if(g){g.addColorStop(0,'rgba(255,255,255,.95)');g.addColorStop(.25,f.hue);g.addColorStop(1,'rgba(255,255,255,0)');ctx.fillStyle=g}else ctx.fillStyle=f.hue;

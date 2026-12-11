@@ -11,6 +11,7 @@ let h0=stageStats.hits;invul=0;shield=0;evade=0;hull=0;const u=spawnUnder();u.cl
 assert.ok(u.fired&&stageStats.hits>=h0+1,'fire from below hits '+stageStats.hits);calm();
 h0=stageStats.hits;invul=0;const u2=spawnUnder();u2.clock=1.2;for(let i=0;i<70;i++)update(1/60);evade=1;for(let i=0;i<10;i++)update(1/60);assert.equal(stageStats.hits,h0,'the loop dodges it');calm();
 // the target: markers, a bomb on a marker scores, the flight home ends the mission
+flak45=[{x:300,y:300,clock:99,flash:0,aim:0,dead:false}];fbClock=99;const f0=score;bomb45(300,300);for(let i=0;i<110;i++)update(1/60);assert.equal(flakHit,1,'a bomb silences a flak battery');assert.ok(flak45[0].dead);assert.ok(score>=f0+FLAK_PTS);assert.equal(beams.length,0,'no searchlights over Dresden');
 spawnBoss();assert.equal(boss.kind,'final45');assert.equal(marks45.length,DRESDEN_SETS);
 const m=marks45[0];m.y=300;const s0=score;bomb45(m.x,m.y);for(let i=0;i<110;i++)update(1/60);assert.equal(onMark,1);assert.ok(score>=s0+MARK_PTS);
 bomb45(20,700);for(let i=0;i<110;i++)update(1/60);assert.equal(offMark,1);
