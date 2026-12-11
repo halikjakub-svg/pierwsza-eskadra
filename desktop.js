@@ -140,7 +140,7 @@ body.dmenu #dhome{display:block}
 #dhome .tr{margin-top:10px;width:100%;min-height:44px;padding:10px 16px;border:1px solid #b69a5a44;border-radius:10px;background:transparent;color:#c9cdbb;font:inherit;font-size:15px;font-weight:600;letter-spacing:.08em;cursor:pointer;box-shadow:none;transition:background .16s,border-color .16s}#dhome .tr:not(:disabled):hover{background:#ffffff07;border-color:#d7c58c88;color:#f0dfb6}#dhome .tr[disabled]{opacity:.4;cursor:default}
 #dhome .go:focus-visible,#dhome .tr:focus-visible{outline:2px solid #ffe2a0;outline-offset:4px}
 @media(prefers-reduced-motion:reduce){#dhome .go,#dhome .tr{transition:none}}
-#dhome .foot{display:flex;align-items:center;gap:18px;padding:0 24px;height:62px;border-top:1px solid #b69a5a66;font-size:16px;letter-spacing:.04em}
+#dhome .foot{display:flex;align-items:center;gap:18px;padding:0 24px;height:62px;border-top:1px solid #b69a5a66;font-size:16px;font-weight:700;color:#f0dfb7;letter-spacing:.04em}
 #dhome .foot .dots{display:flex;align-items:center}#dhome .foot .dots i{width:20px;height:20px;border-radius:50%;border:2px solid #d9c9a0;color:#1a1d12;padding:2px}
 #dhome .foot .dots i+i{margin-left:9px;position:relative}#dhome .foot .dots i+i:before{content:'';position:absolute;right:100%;top:7px;width:9px;height:2px;background:#b69a5a}
 #dhome .foot .dots i.d{background:#e1bd6d;border-color:#e1bd6d}#dhome .foot .dots i.n{border-color:#ffe09a;box-shadow:0 0 8px #ffe09a}
