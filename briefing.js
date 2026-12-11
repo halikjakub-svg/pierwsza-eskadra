@@ -217,7 +217,7 @@ start=function(){const before=credits;briefStart();if(credits<before&&briefsOn&&
 // when the flight starts. SPACE cuts the voice. Both follow the master mute (M).
 // Briefings re-recorded in Jakub's own voice keep their file names; the revision makes browsers
 // (GitHub Pages lets them keep a file 10 minutes) fetch the new take. Bump it on every new take.
-const VOICE_REV={'gorlice.mp3':3,'przemysl.mp3':2,'san.mp3':3,'lawica.mp3':2,'brody.mp3':2,'lwow.mp3':2};
+const VOICE_REV={'gorlice.mp3':3,'przemysl.mp3':2,'san.mp3':3,'lawica.mp3':2,'brody.mp3':2,'lwow.mp3':2,'wkra.mp3':2};
 const voiceUrl=src=>{if(!src)return src;const v=VOICE_REV[src.split('/').pop()];return v?src+'?v='+v:src};
 const VO='assets/audio/voice/',BRIEF_VOICES={1:VO+'gorlice.mp3',[STAGE_PRZEMYSL]:VO+'przemysl.mp3',2:VO+'san.mp3',[STAGE_LAWICA]:VO+'lawica.mp3',3:VO+'brody.mp3',[STAGE_LWOW]:VO+'lwow.mp3',[STAGE_WKRA]:VO+'wkra.mp3',[STAGE_KOMAROW]:VO+'komarow.mp3',[STAGE_NIEMEN]:VO+'niemen.mp3',[STAGE_KRAKOW]:VO+'krakow.mp3',[STAGE_WARSZAWA]:VO+'warszawa.mp3',[STAGE_RADOMSKO]:VO+'radomsko.mp3',[STAGE_BZURA]:VO+'bzura.mp3'},
   briefBedFor=n=>n>8?'assets/audio/brief-bed-1939.mp3':'assets/audio/brief-bed.mp3',BED_VOLUME=.3,VOICE_DELAY=.6;
