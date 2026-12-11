@@ -1,0 +1,15 @@
+{
+  "generated": "2026-12-11",
+  "tool": "OpenAI image_gen (built-in)",
+  "file": "assets/brzesko-slotwina-v4.webp",
+  "source": "exec-afc7c8fe-f5e4-48a7-a762-ec60b945c699.png",
+  "edit_target": "assets/brzesko-slotwina-v3.webp",
+  "layout_reference": "C:/Users/halik/AppData/Local/Temp/codex-clipboard-faf9e608-8ae2-4232-8faa-b76d851b88d6.png",
+  "architecture_references": [
+    "C:/Users/halik/AppData/Local/Temp/codex-clipboard-d3896844-3059-4157-a97c-603a5d76ebfd.png",
+    "D:/2023/ebrzesko/fot06.jpg",
+    "D:/2024/ebrzesko/1.jpg"
+  ],
+  "prompt_summary": "Correct town layout using supplied satellite screenshot: elongated north-south market with attached townhouse blocks on long edges, short frontage block to north, east-west road at north edge and separate church northeast across road. Historical facade and Florian monument appearance from supplied old photographs. Preserve continuous painterly scrolling terrain and general station/brewery/river arrangement.",
+  "note": "Local artistic adaptation, not a surveyed reconstruction. Satellite used for block arrangement only, historical photos for architecture. Exact geometry remains approximate. Earlier variants retained; no gameplay/audio changes."
+}

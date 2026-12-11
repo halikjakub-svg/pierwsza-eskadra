@@ -141,6 +141,9 @@ missionIllustrationFiles[STAGE_BRZESKO]='assets/brzesko-briefing-v1.webp';
 missionIllustrationFiles[STAGE_WESTERPLATTE]='assets/westerplatte-briefing-v1.webp';
 missionIllustrationFiles[STAGE_HEL]='assets/hel-briefing-v1.webp';
 missionIllustrationFiles[STAGE_RADOMSKO]='assets/radomsko-briefing-v1.webp';
+missionIllustrationFiles[STAGE_WIZNA]='assets/wizna-briefing-v1.webp';
+missionIllustrationFiles[STAGE_BZURA]='assets/bzura-briefing-v1.webp';
+missionIllustrationFiles[STAGE_KRESY]='assets/kresy-briefing-v1.webp';
 const missionIllustrations={};
 for(const [n,src]of Object.entries(missionIllustrationFiles)){
   const art=missionIllustrations[n]={image:new Image(),ready:false};

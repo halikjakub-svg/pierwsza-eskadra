@@ -1,0 +1,10 @@
+{
+  "generated":"2026-12-11",
+  "tool":"OpenAI image_gen (built-in)",
+  "file":"assets/wizna-briefing-v1.webp",
+  "source":"exec-dbe5e9d2-4fac-4fc7-bc78-1bf6035bc6c8.png",
+  "style_references":["assets/radomsko-briefing-v1.webp","assets/westerplatte-briefing-v1.webp"],
+  "historical_context":["https://ipn.gov.pl/pl/historia-z-ipn/229278,Pawel-Sztama-Obrona-Wizny.html","https://archiwum.gminawizna.pl/index08bb.html?wiad=2"],
+  "prompt_summary":"Landscape 3:2 painterly Wizna/Gora Strekowa briefing, September 1939. Legendary '40 to 1' motif expressed through scale, without written numbers: modest low reinforced-concrete bunker and a few Polish defenders close to viewer, small white-red flag, immense open Narew valley beyond with reeds and shallow late-summer channels. Distant light-tank/truck columns and pontoon crossing, restrained smoke. Olive gull-wing P.11c with checkerboards viewed from above its right-rear quarter. Dramatic break of warm light through a receding cloud bank. Match Radomsko and Westerplatte brushwork, no modern monument or UI.",
+  "note":"Local preview. Artistic illustration of the game's fictional fighter-support mission. The 40:1 legend is a compositional theme, not a literal numerical reconstruction. Gameplay terrain and audio unchanged."
+}

@@ -17,8 +17,8 @@ battles[STAGE_BRZESKO-1]={id:'brzesko-1939',date:'1939-09-05',player:'pzl-p11c',
   balance:{bossHealth:100,bombDamage:0,weakpointDamage:0,targetBossSeconds:[35,60]}};
 STAGE_INFO[STAGE_BRZESKO]={roman:'IV',title:'BRZESKO',date:'5 WRZEŚNIA 1939',sub:'STACJA SŁOTWINA · POCIĄG EWAKUACYJNY'};
 STAGE_INFO[STAGE_BZURA].roman='V';
-ZONES_1920[STAGE_BRZESKO]=[[0,'BRZESKO','RYNEK · KOŚCIÓŁ ŚW. JAKUBA'],[16,'OKOCIM','DOLINA USZWICY'],[34,'SŁOTWINA','STACJA KOLEJOWA · SCENERIA INSPIROWANA MIEJSCEM']];
-scenes1920[STAGE_BRZESKO]=paintedScene('assets/brzesko-slotwina-v1.jpg',-150,null);
+ZONES_1920[STAGE_BRZESKO]=[[0,'BOCHENIEC','WLOT NAD BRZESKO'],[5,'BRZESKO','RYNEK · KOŚCIÓŁ ŚW. JAKUBA'],[16,'OKOCIM','DOLINA USZWICY'],[34,'SŁOTWINA','STACJA KOLEJOWA · SCENERIA INSPIROWANA MIEJSCEM']];
+scenes1920[STAGE_BRZESKO]=paintedScene('assets/brzesko-slotwina-v4.webp',-150,null);
 const evacTrainArt=artSprite('assets/evacuation-train-topdown-v1.png');
 const brzFoe=spriteSources.foe;
 spriteSources.foe=()=>stage===STAGE_BRZESKO&&bf109Art.sprite?[bf109Art.sprite,aircraftPixelSpan('bf-109')]:brzFoe();

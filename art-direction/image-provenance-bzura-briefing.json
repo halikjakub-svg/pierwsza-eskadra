@@ -1,0 +1,10 @@
+{
+  "generated":"2026-12-11",
+  "tool":"OpenAI image_gen (built-in)",
+  "file":"assets/bzura-briefing-v1.webp",
+  "source":"exec-a2df64ad-952f-4100-a850-ba1cd63ca4de.png",
+  "style_references":["assets/wizna-briefing-v1.webp","assets/westerplatte-briefing-v1.webp"],
+  "scenario_reference":"bzura-1939.js and briefing.js",
+  "prompt_summary":"Landscape 3:2 painterly Bzura bridge-escort mission, September 16th 1939. Polish infantry, horse wagons and a modest truck cross a low timber roadway on clearly visible individual pontoons toward woodland; engineers repair the approach. Narrow lowland river, willows, reeds, golden fields, distant village smoke and two diving Ju 87s with one distant Hs 123. Olive gull-wing P.11c with checkerboards viewed from below its front-right quarter in a left-to-right bank. Match previous brush texture and olive/gold light. No modern objects, text or UI.",
+  "note":"Local preview. Artistic illustration of the game mission, not a reconstruction of a specific sortie. Gameplay terrain and audio unchanged."
+}

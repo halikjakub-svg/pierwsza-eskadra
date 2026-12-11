@@ -1,0 +1,14 @@
+{
+  "generated": "2026-12-11",
+  "tool": "OpenAI image_gen (built-in)",
+  "file": "assets/kresy-briefing-v1.webp",
+  "source": "exec-2b656659-777b-4d39-8f46-d72d7f3cd8b8.png",
+  "style_references": [
+    "assets/wizna-briefing-v1.webp",
+    "assets/brzesko-briefing-v1.webp",
+    "assets/sb-topdown-v1.png"
+  ],
+  "scenario_reference": "kresy-1939.js and briefing.js",
+  "prompt_summary": "Painterly landscape of Pokucie / Tarnowica Lesna, September 17th 1939: Polish P.11c with checkerboards banking above a rural railway station with steam train, wooden church, orchards and Carpathian foothills; three Soviet SB bombers in the distance. Mist and golden morning light, matching previous mission art. No text or UI.",
+  "note": "Local preview. Artistic illustration of the game mission, not a reconstruction of a specific sortie. Gameplay terrain and audio unchanged."
+}
