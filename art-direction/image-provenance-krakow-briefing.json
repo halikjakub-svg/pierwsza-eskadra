@@ -1,0 +1,9 @@
+{
+  "generated":"2026-12-11",
+  "tool":"OpenAI image_gen (built-in)",
+  "file":"assets/krakow-briefing-v1.webp",
+  "source":"exec-43d62030-9178-42ea-b3ae-2bd930b3621c.png",
+  "references":["assets/hero-1939-v1.jpg","assets/warszawa-briefing-v1.webp"],
+  "prompt_summary":"Landscape 3:2 painterly Krakow mission at dawn, September 1st 1939. Olive Polish PZL P.11c high gull-wing monoplane seen from front-left and slightly below, with checkerboards and fixed undercarriage. Behind: recognizable Wawel castle and cathedral, Vistula bend, pre-war Old Town and St Mary's unequal towers; morning mist and golden sunlight, distant airfield and two small Ju 87s. Match campaign/Warsaw artwork, distinct camera angle, no text or UI.",
+  "note":"Artistic game illustration, not a reconstruction of a documented single encounter. Added locally; recorded voice mappings unchanged."
+}
