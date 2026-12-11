@@ -17,7 +17,7 @@ foes.push({x:300,y:400,hp:3,age:0,fire:99,group:'r',speed:0,move:()=>{}},{x:322,
 bullets.push({x:300,y:430,vx:0,seen:true,rocket:true,age:0,from:680,trail:0,lx:300,ly:430});
 for(let i=0;i<6;i++){calm();update(1/60)}assert.equal(foes.length,0,'both aircraft down');assert.equal(kills,k0+2);
 // The pickup tops the stock up; a full rack pays points instead.
-rockets=1;items=[];item(player.x,player.y,'rocket');drawItem(items[0]);calm();update(1/60);assert.equal(rockets,3);assert.equal(items.length,0);
+rockets=1;items=[];item(player.x,player.y,'rocket');drawItem(items[0]);calm();update(1/60);assert.equal(rockets,4,"a pickup gives three rockets");assert.equal(items.length,0);
 rockets=ROCKET_MAX;const s0=score;item(player.x,player.y,'rocket');calm();update(1/60);assert.equal(rockets,ROCKET_MAX);assert.ok(score>=s0+300);
 // On the ground a rocket is a small bomb: it wrecks an emplacement, and is never a precision release.
 foes=[];bullets=[];items=[];texts=[];ground=[{x:300,y:400,kind:'mg',dead:false,fire:9,flash:0,aim:0,seenR:true}];

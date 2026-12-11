@@ -27,7 +27,7 @@ zoneInfo=function(){
 function startStage(n){
   stage=n;currentBattle=battles[n-1];t=0;bullets=[];foes=[];shots=[];items=[];texts=[];groups={};wave=0;nextWave=4;boss=null;bossSpawned=false;
   ground=[];dropped=[];hazards=[];blastRings=[];groundClock=5;hazardClock=2;wrecks=[];craters=[];kills=planesSent=balloonsSent=escortsSent=0;
-  loops=3;ammo=Math.min(16,ammo+2);player.x=300;player.y=680;invul=2;stageCard=4;
+  loops=3;ammo=Math.min(BOMB_MAX,ammo+3);player.x=300;player.y=680;invul=2;stageCard=4;
 }
 function advanceStage(){if(stage>=battles.length)return false;startStage(stage+1);return true}
 const campaignStart=start;

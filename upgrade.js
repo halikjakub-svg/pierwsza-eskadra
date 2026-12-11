@@ -1,8 +1,9 @@
 'use strict';
 // Additional terrain, aircraft details and tactical bombing layer.
-let ground=[],dropped=[],hazards=[],blastRings=[],ammo=5,bombCooldown=0,groundClock=1,hazardClock=2;
+const BOMB_MAX=24,BOMB_START=8;
+let ground=[],dropped=[],hazards=[],blastRings=[],ammo=BOMB_START,bombCooldown=0,groundClock=1,hazardClock=2;
 const originalStart=start,originalUpdate=update,originalDraw=draw,originalPlane=plane;
-start=function(){originalStart();ground=[];dropped=[];hazards=[];blastRings=[];ammo=5;bombCooldown=0;groundClock=3;hazardClock=2;};
+start=function(){originalStart();ground=[];dropped=[];hazards=[];blastRings=[];ammo=BOMB_START;bombCooldown=0;groundClock=3;hazardClock=2;};
 document.querySelector('#start').onclick=()=>start();
 function killBoss(damage){if(!boss)return;boss.hp-=damage;if(boss.hp<=0)bossDown()}
 function detonate(x,y,radius,damageBoss=false,source='bomb'){burst(x,y,45);blastRings.push({x,y,r:5,life:.55});shots=shots.filter(s=>Math.hypot(s.x-x,s.y-y)>radius);for(const g of ground){if(!g.dead&&Math.hypot(g.x-x,g.y-y)<radius){g.dead=true;score+=400*(double>0?2:1);burst(g.x,g.y,20);item(g.x,g.y,['bunker','dugout','mg'].includes(g.kind)?'shield':'ammo');label(g.x,g.y,'CEL ZNISZCZONY +400')}}if(damageBoss&&boss&&Math.hypot(boss.x-x,boss.y-y)<190)killBoss(source==='weakpoint'?currentBattle.balance.weakpointDamage:currentBattle.balance.bombDamage)}
@@ -13,7 +14,7 @@ for(const g of ground){g.y+=(typeof environmentDelta==='function'?environmentDel
 for(const b of dropped){b.age+=dt;b.y-=78*dt;if(b.age>=1&&!b.dead){b.dead=true;detonate(b.x,b.y,100,true)}}
 if(boss&&boss.y>80&&hazardClock<=0){hazards.push({x:boss.x+rand(-40,40),y:boss.y+50,age:0,dead:false});hazardClock=2.8;if(!boss.warned){boss.warned=true;label(boss.x,boss.y+80,'ZESTRZEL ŁADUNEK!','#ffba70')}}
 for(const h of hazards){h.y+=55*dt;h.age+=dt;for(const b of bullets){if(!h.dead&&b.y>-20&&Math.abs(b.x-h.x)<20&&Math.abs(b.y-h.y)<25){b.y=-100;h.dead=true;detonate(h.x,h.y,140,true,'weakpoint');score+=250;label(h.x,h.y,'DETONACJA +250')}}}
-for(const i of items){if(i.type==='ammo'&&Math.hypot(i.x-player.x,i.y-player.y)<34){i.life=0;ammo=Math.min(16,ammo+3);rapid=Math.max(rapid,7);label(i.x,i.y,'AMUNICJA +3 BOMBY');sound(900,.2,'sine')}}
+for(const i of items){if(i.type==='ammo'&&Math.hypot(i.x-player.x,i.y-player.y)<34){i.life=0;ammo=Math.min(BOMB_MAX,ammo+3);rapid=Math.max(rapid,7);label(i.x,i.y,'AMUNICJA +3 BOMBY');sound(900,.2,'sine')}}
 for(const r of blastRings){r.life-=dt;r.r+=220*dt}blastRings=blastRings.filter(r=>r.life>0);ground=ground.filter(g=>g.y<860);dropped=dropped.filter(b=>!b.dead);hazards=hazards.filter(h=>!h.dead&&h.y<850);
 };
 // Preserve the base pickup handling while allowing ammunition collection before removal.

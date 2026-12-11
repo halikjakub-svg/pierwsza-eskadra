@@ -7,7 +7,7 @@
 //     nearby emplacements and low aircraft with it.
 // Le Prieur rockets are real (1916, fired at balloons); carrying them on these sorties,
 // their punch and the neat rows of dumps are arcade inventions.
-const ROCKET_MAX=6,ROCKET_START=2,ROCKET_RANGE=430,ROCKET_RADIUS=40,ROCKET_FRAGS=12,ROCKET_PODS=[[-23,-30],[-15,-10],[15,10],[23,30]];
+const ROCKET_MAX=10,ROCKET_START=4,ROCKET_RANGE=430,ROCKET_RADIUS=40,ROCKET_FRAGS=12,ROCKET_PODS=[[-23,-30],[-15,-10],[15,10],[23,30]];
 const DUMP_HP=5,CHAIN_RADIUS=84,CHAIN_DELAY=.24,TOUCH_ROCKET=[548,532];
 // A later campaign can take the rockets off the aircraft altogether (1939: bombs only).
 let rocketsOff=false;
@@ -56,7 +56,7 @@ let rocketBlasting=false,inFlight=[];
 function tickRockets(dt){
   rocketCooldown=Math.max(0,rocketCooldown-dt);
   for(const q of rocketQueue){q.delay-=dt;if(q.delay>0||q.gone)continue;q.gone=true;
-    bullets.push({x:player.x+q.dx,y:player.y-8,vx:q.vx,seen:true,rocket:true,age:0,from:player.y,trail:0,lx:player.x+q.dx,ly:player.y-8});rocketWhoosh(player.x)}
+    bullets.push({x:player.x+q.dx,y:player.y-8,vx:q.vx,seen:true,rocket:true,age:0,from:player.y,trail:0,lx:player.x+q.dx,ly:player.y-8});rocketWhoosh(player.x);fx.push({type:'flash',x:player.x+q.dx,y:player.y-4,r:10,gr:60,age:0,life:.1,a:.8})}
   rocketQueue=rocketQueue.filter(q=>!q.gone);
 }
 function steerRockets(dt){
@@ -65,7 +65,7 @@ function steerRockets(dt){
     // Something took the round: it was a hit, so it bursts where it was.
     if(b.y<=-90){rocketBurst(b,b.lx,b.ly-16);continue}
     b.age+=dt;b.y-=Math.min(300,b.age*620)*dt;b.vx*=1-Math.min(1,1.6*dt);
-    b.trail-=dt;if(b.trail<=0){b.trail=.035;fx.push({type:'smoke',x:b.x+rand(-1,1),y:b.y+14,vx:rand(-5,5),vy:rand(20,50),r:2.5,gr:6,age:0,life:.55,a:.34})}
+    b.trail-=dt;if(b.trail<=0){b.trail=.022;fx.push({type:'smoke',x:b.x+rand(-1.5,1.5),y:b.y+24,vx:rand(-6,6),vy:rand(20,50),r:4,gr:11,age:0,life:.85,a:.55})}
     const g=ground.find(q=>!q.dead&&q.y>86&&Math.abs(q.x-b.x)<26&&Math.abs(q.y-b.y)<22);
     if(g)rocketBurst(b,b.x,g.y);
     else if(b.from-b.y>ROCKET_RANGE||b.y<98)rocketBurst(b,b.x,Math.max(b.y,98));
@@ -76,8 +76,8 @@ const rkProjectiles=drawProjectiles;
 drawProjectiles=function(){
   rkProjectiles();
   for(const b of bullets){if(!b.rocket||b.done||b.y<86)continue;
-    drawBlob(BLOB.fire,b.x,b.y+15,7+Math.sin(t*60+b.x)*1.5,.95,true);
-    ctx.save();ctx.translate(b.x,b.y);ctx.rotate((b.vx||0)*.004);ctx.fillStyle='#2a2b25';ctx.fillRect(-1.4,-2,2.8,13);ctx.fillStyle='#b8522f';ctx.beginPath();ctx.moveTo(0,-7);ctx.lineTo(2.2,-1.5);ctx.lineTo(-2.2,-1.5);ctx.closePath();ctx.fill();
+    drawBlob(BLOB.fire,b.x,b.y+25,13+Math.sin(t*60+b.x)*3,1,true);drawBlob(BLOB.fire,b.x,b.y+19,7,1,true);
+    ctx.save();ctx.translate(b.x,b.y);ctx.rotate((b.vx||0)*.004);ctx.scale(1.7,1.7);ctx.fillStyle='#2a2b25';ctx.fillRect(-1.4,-2,2.8,13);ctx.fillStyle='#b8522f';ctx.beginPath();ctx.moveTo(0,-7);ctx.lineTo(2.2,-1.5);ctx.lineTo(-2.2,-1.5);ctx.closePath();ctx.fill();
     ctx.strokeStyle='#8c7a55';ctx.lineWidth=.8;ctx.beginPath();ctx.moveTo(0,11);ctx.lineTo(0,19);ctx.stroke();ctx.restore()}
 };
 
@@ -178,7 +178,7 @@ update=function(dt){
     for(const b of bullets)if(b.frag&&b.age++>=2)b.y=-100;
     if(keys.r||keys.v){keys.r=keys.v=false;fireRockets()}
     if(!finale)for(const i of items){if(i.type!=='rocket'||i.life<=0||Math.hypot(i.x-player.x,i.y+55/60-player.y)>=32)continue;
-      const got=Math.min(2,ROCKET_MAX-rockets);rockets+=got;if(got)label(i.x,i.y,'RAKIETY +'+got,'#ffc9a0');else{score+=300;label(i.x,i.y,'RAKIETY W KOMPLECIE +300','#ffc9a0')}i.type='taken'}
+      const got=Math.min(3,ROCKET_MAX-rockets);rockets+=got;if(got)label(i.x,i.y,'RAKIETY +'+got,'#ffc9a0');else{score+=300;label(i.x,i.y,'RAKIETY W KOMPLECIE +300','#ffc9a0')}i.type='taken'}
     tickRockets(dt);
     for(const b of bullets)if(b.rocket&&!b.done&&!b.tracked){b.tracked=true;inFlight.push(b)}
   }
