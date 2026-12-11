@@ -1,0 +1,10 @@
+{
+  "generated":"2026-12-11",
+  "tool":"OpenAI image_gen (built-in)",
+  "file":"assets/radomsko-briefing-v1.webp",
+  "source":"exec-adb5e2b8-b419-473d-bf84-af35e55f571b.png",
+  "references":{"style":"assets/brzesko-briefing-v1.webp","aircraft":"assets/pzl-p23-topdown-v1.png"},
+  "historical_context":["https://zbrojownia.cbw.wp.mil.pl/Content/5346/Komiks%20Karasie.pdf","https://www.samolotypolskie.pl/samoloty/2304/113/PZL-23-Karas"],
+  "prompt_summary":"Landscape 3:2 painterly Radomsko briefing, September 3rd 1939. Olive PZL.23B Karas low-wing light bomber with long glazed three-crew canopy, ventral gondola, fixed faired wheels and Polish checkerboards releasing two bombs in a low attack pass. German 1939 light tanks, canvas trucks and fuel tanker on winding highway through harvested fields and poplar rows, small road-edge blast and smoke; bridge, village and town roofs farther away. One distant Bf 109 behind. Match Brzesko brushwork and olive/gold palette with a distinctive broken-overcast sky and shafts of warm light. No modern armour, buildings, text or UI.",
+  "note":"Local preview. Artistic illustration of the game mission, not a reconstruction of a specific sortie. Gameplay terrain and audio unchanged."
+}

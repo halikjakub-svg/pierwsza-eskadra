@@ -140,6 +140,7 @@ missionIllustrationFiles[STAGE_KRAKOW]='assets/krakow-briefing-v1.webp';
 missionIllustrationFiles[STAGE_BRZESKO]='assets/brzesko-briefing-v1.webp';
 missionIllustrationFiles[STAGE_WESTERPLATTE]='assets/westerplatte-briefing-v1.webp';
 missionIllustrationFiles[STAGE_HEL]='assets/hel-briefing-v1.webp';
+missionIllustrationFiles[STAGE_RADOMSKO]='assets/radomsko-briefing-v1.webp';
 const missionIllustrations={};
 for(const [n,src]of Object.entries(missionIllustrationFiles)){
   const art=missionIllustrations[n]={image:new Image(),ready:false};
