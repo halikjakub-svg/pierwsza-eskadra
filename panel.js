@@ -38,7 +38,7 @@ const SPEAKER='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v1
 const NOTE='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17.5V5.5l10-2v12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><ellipse cx="6.5" cy="17.5" rx="2.8" ry="2.2" fill="currentColor"/><ellipse cx="16.5" cy="15.5" rx="2.8" ry="2.2" fill="currentColor"/><path class="off" d="M4 4l16 16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
 const audioRow=document.querySelector('#audio-panel .row');
 function iconToggle(html,label,act){const b=document.createElement('button');b.type='button';b.className='icon-toggle';b.innerHTML=html+'<span></span>';b.title=label;b.setAttribute('aria-label',label);b.onclick=()=>{act();panelAudioSync();b.blur()};audioRow?.appendChild(b);return b}
-const soundIcon=audioRow?iconToggle(SPEAKER,'Dźwięk (M)',()=>{if(muted||(typeof sampleAudio!=='undefined'&&sampleAudio.blocked.size))document.querySelector('#enable-audio')?.click();else{muted=true;if(typeof updateAudioStatus==='function')updateAudioStatus()}}):null;
+const soundIcon=audioRow?iconToggle(SPEAKER,'Dźwięk (M)',()=>{if(muted||(typeof sampleAudio!=='undefined'&&sampleAudio.blocked.size))document.querySelector('#enable-audio')?.click();else{setGameMuted(true);if(typeof updateAudioStatus==='function')updateAudioStatus()}}):null;
 const musicIcon=audioRow?iconToggle(NOTE,'Muzyka (N)',()=>{if(typeof toggleWarMusic==='function')toggleWarMusic()}):null;
 function panelAudioSync(){
   if(soundIcon){const on=!muted;soundIcon.classList.toggle('is-off',!on);soundIcon.setAttribute('aria-pressed',on);soundIcon.lastChild.textContent=on?'DŹWIĘK':'CISZA'}

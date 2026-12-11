@@ -20,6 +20,22 @@ function playSample(id,volume=.2,rate=1){
   try{media.currentTime=0;media.volume=clamp(volume/Math.sqrt(1+sampleAudio.playing.size*.2),0,1);media.playbackRate=rate;sampleAudio.playing.add(media);media.onended=()=>sampleAudio.playing.delete(media);const promise=media.play();promise?.catch(error=>{sampleAudio.playing.delete(media);samplePlayError(id,error)});return true}catch{return false}
 }
 function silenceSamples(){for(const media of Object.values(sampleAudio.tracks))media.pause();for(const media of sampleAudio.playing){media.pause();media.currentTime=0}sampleAudio.playing.clear()}
+// Apply mute immediately to every sound layer, including an already playing radio call.
+function setGameMuted(value){
+  muted=!!value;
+  if(muted){
+    silenceSamples();
+    if(typeof welcomeAudio!=='undefined')welcomeAudio.track?.pause();
+    if(battleAudio.ready){const g=battleAudio.master.gain,now=battleAudio.context.currentTime;g.cancelScheduledValues(now);g.setValueAtTime(0,now)}
+    if(typeof warTrack!=='undefined'&&warTrack)warTrack.pause();
+    if(typeof soundPlus!=='undefined'&&soundPlus.drone)soundPlus.drone.media.pause();
+    if(typeof stopVoice==='function')stopVoice();
+    if(typeof briefSound!=='undefined'&&briefSound.bed){briefSound.bed.pause();briefSound.bedLevel=0}
+    if(typeof stopRadio==='function')stopRadio();
+    if(typeof document.querySelectorAll==='function')document.querySelectorAll('audio').forEach(m=>m.pause());
+  }
+  updateAudioStatus();if(typeof musicStatus==='function')musicStatus();
+}
 const syntheticSound=sound,syntheticBlast=blastSound,sampleTick=arcadeTick;
 let gunAudioClock=0;
 function gunRound(){if(playSample('gun',.30,1))return;syntheticSound(210,.035,'triangle',.015)}
@@ -58,4 +74,4 @@ function unlockSamples(){sampleAudio.blocked.clear();for(const id of [...sampleA
 addEventListener('keydown',unlockSamples);
 canvas.addEventListener('pointerdown',unlockSamples);
 document.querySelector('#start')?.addEventListener('click',unlockSamples);
-document.querySelector('#enable-audio')?.addEventListener('click',()=>{muted=false;unlockSamples();const preview=document.querySelector('#engine-preview');if(state!=='play'&&preview){preview.volume=.5;preview.play().catch(()=>{});}updateAudioStatus()});
+document.querySelector('#enable-audio')?.addEventListener('click',()=>{setGameMuted(false);unlockSamples();const preview=document.querySelector('#engine-preview');if(state!=='play'&&preview){preview.volume=.5;preview.play().catch(()=>{});}updateAudioStatus()});

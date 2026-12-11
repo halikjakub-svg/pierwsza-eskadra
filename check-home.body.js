@@ -1,4 +1,5 @@
 // Assertions for check-home.cjs; runs inside the game sandbox.
+assert.equal(muted,false,'sound starts enabled');assert.equal(musicMuted,false,'music starts enabled');
 assert.equal(GAME_TITLE,'PIERWSZA ESKADRA');assert.equal(CAMPAIGNS[0].name,'ZWIADOWCY');assert.equal(CAMPAIGNS[1].name,'WOJNA OBRONNA');
 assert.deepEqual(CAMPAIGNS[0].stages,[1,1.5,2,2.5,3,4,5,6,7]);assert.deepEqual(CAMPAIGNS[1].stages,[STAGE_KRAKOW,STAGE_WARSZAWA,STAGE_RADOMSKO,STAGE_BRZESKO,STAGE_BZURA,STAGE_KRESY]);
 for(const c of CAMPAIGNS)for(const s of c.stages)assert.ok(STAGE_INFO[s]&&STAGE_INFO[s].title,'stage info '+s);
@@ -36,7 +37,70 @@ launchMission(1);assert.equal(stage,CAMPAIGNS[0].stages[1],'the campaign flies o
 state='title';openCampaignMap(0);launchMission(0);assert.equal(practice,null,'a cleared mission is flown again as the campaign');assert.equal(stage,1);
 state='title';openCampaignMap();closeCampaignMap();assert.equal(mapOpen,false,'back to the title page');
 finished[0]=CAMPAIGNS[0].last;state='title';openCampaignMap(8);draw();pickCampaign(1);openCampaignMap();draw();mapOpen=false;mapOn=false;}
+// Muting must stop a radio call immediately, without waiting for another animation frame.
+{
+  const savedRadio=radioPlayer,savedBed=briefSound.bed,savedVoice=briefSound.voice;
+  const media=()=>({paused:false,pause(){this.paused=true}}),radio=media(),bed=media(),voice=media();
+  radioPlayer=radio;briefSound.bed=bed;briefSound.voice=voice;
+  setGameMuted(true);
+  assert.ok(muted&&radio.paused&&bed.paused&&voice.paused,'mute stops radio, briefing and voice immediately');
+  setGameMuted(false);assert.equal(muted,false);
+  radioPlayer=savedRadio;briefSound.bed=savedBed;briefSound.voice=savedVoice;
+}
+// Briefing music obeys the music switch and a finished bed must not restart each frame.
+{
+  const savedBrief=briefing,savedMusic=musicMuted,savedState=state,savedPaused=paused;
+  const savedBeds=briefSound.beds,savedBed=briefSound.bed,savedFor=briefSound.bedFor;
+  let plays=0;globalThis.Audio=class{constructor(){this.paused=true;this.ended=false}pause(){this.paused=true}play(){plays++;this.paused=false;return Promise.resolve()}};
+  briefSound.beds={};briefSound.bed=null;briefSound.bedFor=null;
+  state='play';paused=false;briefing={n:1,age:0,page:0};musicMuted=true;tickBriefSound(.1);
+  assert.equal(plays,0,'disabled music stays silent during briefing');
+  musicMuted=false;tickBriefSound(.1);const bed=briefSound.bed;
+  assert.equal(plays,1);assert.equal(bed.loop,false,'briefing bed is not looped');
+  bed.paused=bed.ended=true;tickBriefSound(.1);assert.equal(plays,1,'ended bed stays ended');
+  toggleWarMusic();assert.ok(musicMuted&&bed.paused,'music toggle stops briefing bed');
+  delete globalThis.Audio;briefing=savedBrief;musicMuted=savedMusic;state=savedState;paused=savedPaused;
+  briefSound.beds=savedBeds;briefSound.bed=savedBed;briefSound.bedFor=savedFor;
+}
+// Finish the actual San boss, tally and fly-away, rather than calling advanceStage directly.
+{
+  practice=null;state='play';paused=false;briefing=null;finale=null;victoryFlight=null;
+  startStage(2);briefing=null;t=46;spawnBoss();boss.engines.forEach(e=>e.hp=0);
+  update(0);assert.ok(finale,'San boss starts its finale');
+  for(let n=0;n<20*60;n++){invul=999;arcadeTick(1/60);if(state==='play'&&!paused)update(1/60);draw()}
+  assert.equal(stage,STAGE_LAWICA,'full San finale reaches Ławica');
+  assert.equal(state,'play');
+}
 // Every mission's life icon uses the flight sprite's crop, including canvas-backed aircraft.
+{
+  practice=null;paused=false;briefing=null;state='play';victoryFlight=null;startStage(STAGE_LWOW);briefing=null;
+  finale={phase:'tally',age:0,rows:[['ŻYCIA ×3',3000]]};
+  // Deliberately invalid combat data must never be processed after the mission has ended.
+  foes=[{hp:1,group:'removed',x:player.x,y:player.y}];shots=[{x:NaN,y:NaN}];
+  const before=score;
+  for(let n=0;n<13*60;n++){arcadeTick(1/60);if(state==='play'&&!paused)update(1/60);draw()}
+  assert.equal(stage,STAGE_WKRA,'Lwów tally, departure and next stage complete');
+  assert.equal(score,before+3000,'tally bonus is awarded exactly once');
+  assert.equal(state,'play');assert.equal(victoryFlight,null);
+}
+{
+  practice=null;state='play';paused=true;briefing=null;victoryFlight=null;startStage(2);briefing=null;
+  finale={phase:'tally',age:3,rows:[['ŻYCIA ×3',3000]]};const before=score;
+  assert.ok(continueTally(),'continue also works after focus loss paused the tally');
+  assert.equal(paused,false);assert.equal(state,'departure');assert.equal(score,before+3000);
+  assert.equal(continueTally(),false);assert.equal(score,before+3000,'repeated input cannot award the tally twice');
+  arcadeTick(5.6);assert.equal(stage,STAGE_LAWICA);
+}
+{
+  const savedUpdate=update,savedDraw=draw,savedTick=arcadeTick,savedRaf=requestAnimationFrame,savedError=console.error;
+  let scheduled=0,errors=0,draws=0;
+  try{
+    state='play';paused=false;arcadeTick=()=>{};update=()=>{throw Error('test frame failure')};draw=()=>draws++;
+    requestAnimationFrame=()=>scheduled++;console.error=()=>errors++;
+    frame(1000);assert.equal(scheduled,1,'an exception cannot stop scheduling frames');assert.equal(errors,1);
+    update=()=>{};frame(1016);assert.equal(scheduled,2);assert.equal(draws,1,'the next frame works again');
+  }finally{update=savedUpdate;draw=savedDraw;arcadeTick=savedTick;requestAnimationFrame=savedRaf;console.error=savedError;frame.lastError=null}
+}
 {
   const savedStage=stage,create=document.createElement,source=spriteSources.player;
   let drawn=null,exports=0;

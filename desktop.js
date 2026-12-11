@@ -30,7 +30,7 @@ const stageArt=s=>missionIllustrationFiles[s]||((sceneFor(s)||{}).src||CAMPAIGNS
 const two=n=>String(n).padStart(2,'0');
 const flightPhase=()=>{const f=typeof finale!=='undefined'&&finale;if(f||(bossSpawned&&!boss))return 3;if(boss)return 2;return 1};
 const PHASES=['PATROL','CEL','POWRÓT'];
-let deskTab='play',deskPick={},deskSettings=false,deskAsk=false,deskSign='',flySign='';
+let deskTab='welcome',deskPick={},deskSettings=false,deskAsk=false,deskSign='',flySign='';
 // Life icons use the same cropped sprite as the aircraft in flight, including canvas sources.
 const lifeSprites=new WeakMap();
 // Short historical type notes; roles describe the real aircraft, not the arcade armament.
@@ -200,12 +200,12 @@ body.dfly #lpanel{grid-column:1;justify-self:end;align-items:center;text-align:c
   // ---------- the bar on top
   function renderNav(){
     const tab=document.body.classList.contains('dfly')?'play':deskTab;
-    nav.innerHTML=`<div class="logo"><span>${EMBLEM}</span>PIERWSZA ESKADRA</div><div class="tabs">${[['play','GRAJ'],['camps','KAMPANIE'],['recs','REKORDY'],['ctl','STEROWANIE']].map(([id,t])=>`<button data-tab="${id}" class="${tab===id?'on':''}">${t}</button>`).join('')}</div>
-      <div class="tools"><button data-act="sound" title="Dźwięk">${muted?D_ICON.mute:D_ICON.snd}</button><i></i><button data-act="settings" title="Ustawienia">${D_ICON.gear}</button></div>`;
+    nav.innerHTML=`<div class="logo"><span>${EMBLEM}</span>PIERWSZA ESKADRA</div><div class="tabs">${[['welcome','ODPRAWA'],['play','GRAJ'],['camps','KAMPANIE'],['recs','REKORDY'],['ctl','STEROWANIE']].map(([id,t])=>`<button data-tab="${id}" class="${tab===id?'on':''}">${t}</button>`).join('')}</div>
+      <div class="tools"><button data-act="sound" aria-label="Dźwięk" aria-pressed="${!muted}" title="${muted?'Włącz dźwięk':'Wycisz dźwięk'}">${muted?D_ICON.mute:D_ICON.snd}</button><i></i><button data-act="settings" title="Ustawienia">${D_ICON.gear}</button></div>`;
   }
   nav.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
     if(b.dataset.tab){if(document.body.classList.contains('dfly')){if(state==='play'||state==='continue'){paused=true;deskAsk=b.dataset.tab;ask.classList.add('on')}return}deskTab=b.dataset.tab;deskSettings=false}
-    else if(b.dataset.act==='sound')muted=!muted;
+    else if(b.dataset.act==='sound')setGameMuted(!muted);
     else if(b.dataset.act==='settings'){if(document.body.classList.contains('dfly'))paused=true;deskSettings=!deskSettings}
     deskSign=flySign='';tick()});
   ask.innerHTML='<div><b>PRZERWAĆ LOT?</b><p>Wynik tego lotu nie zostanie zapisany.</p><button class="y" data-y="1">PRZERWIJ</button><button data-n="1">LEĆ DALEJ</button></div>';
@@ -219,7 +219,11 @@ body.dfly #lpanel{grid-column:1;justify-self:end;align-items:center;text-align:c
   function renderHome(){
     const i=viewPick(),c=CAMPAIGNS[i],open=c.open(),n=c.stages.length,done=campaignDone(i)?n:clearedCount(i);
     let body='';
-    if(deskTab==='play'){
+    if(deskTab==='welcome'){
+      const ci=CAMPAIGNS.findIndex((cc,j)=>cc.open()&&!campaignDone(j)),j=ci<0?0:ci,k=nextMission(j),s=CAMPAIGNS[j].stages[k],info=STAGE_INFO[s]||{};
+      const returning=serviceTotal>0||CAMPAIGNS.some((cc,q)=>clearedCount(q)>0);
+      body=`<section class="box welcome" aria-labelledby="welcome-title" style="--welcome-art:url('${stageArt(s)}')"><div class="welcome-copy"><div class="welcome-kicker">ODPRAWA W ESKADRZE · 1915–1945</div><button class="welcome-audio" data-welcome-audio hidden>♫ WŁĄCZ MUZYKĘ ODPRAWY</button><h1 id="welcome-title">Niebo czeka.<br>Dołącz do eskadry.</h1><p>Od drewnianych dwupłatowców po myśliwce II wojny światowej. Wykonuj misje, poznawaj maszyny i wracaj do bazy.</p><div class="welcome-mission"><span>${returning?'TWÓJ NASTĘPNY LOT':'PIERWSZA MISJA'}</span><b>${esc(info.title||'GORLICE')}</b><small>${esc(info.date||'')} · ${esc(planeName(s))} · ${minutesText(missionMinutes(s))}</small></div><button class="go" data-welcome="fly" data-campaign="${j}" data-mission="${k}"><span class="flight-icon" aria-hidden="true">${lifeIcon(s)}</span>${returning?'KONTYNUUJ KAMPANIĘ':'ROZPOCZNIJ PIERWSZY LOT'}</button><button class="tr" data-welcome="train" data-campaign="${j}" data-mission="${k}">POZNAJ STEROWANIE · TRENING</button><button class="welcome-browse" data-welcome="browse">Przejrzyj kampanie →</button></div><div class="welcome-caption">${esc(info.title||'')}<span>${esc(info.date||'')}</span></div></section><div class="welcome-features"><div><b>4 KAMPANIE</b><span>Kolejne rozdziały lotniczej historii</span></div><div><b>HISTORYCZNE MASZYNY</b><span>Poznaj samoloty kolejnych epok</span></div><div><b>WALKA O REKORD</b><span>Wracaj do misji i doskonal swoje loty</span></div></div>`;
+    }else if(deskTab==='play'){
       const k=deskPick[i]!==undefined?deskPick[i]:nextMission(i),s=c.stages[k],info=STAGE_INFO[s]||{},st=open?missionState(i,k):'locked',goal=GOALS[s]||[];
       const pts=routePoints(n),path=pts.map((p,j)=>(j?'L':'M')+p.x*10+' '+p.y*6).join(' ');
       const over=state==='gameover'?`<div class="over">${practiceResult?'TRENING · '+((STAGE_INFO[practiceResult.stage]||{}).title||'')+(practiceResult.won?' · MISJA WYKONANA':' · ZESTRZELONY')+' · WYNIK '+two(practiceResult.score).padStart(7,'0'):'KONIEC LOTU · WYNIK '+String(score).padStart(7,'0')}</div>`:'';
@@ -252,6 +256,13 @@ body.dfly #lpanel{grid-column:1;justify-self:end;align-items:center;text-align:c
   home.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
     try{if(typeof unlockSamples==='function')unlockSamples()}catch{}try{if(typeof musicGesture==='function')musicGesture()}catch{}
     const i=viewPick();
+    if(b.dataset.welcome){
+      if(b.dataset.welcome==='browse'){deskTab='play'}else{
+        pickCampaign(+b.dataset.campaign,true);if(state==='gameover')state='title';
+        if(b.dataset.welcome==='train')playStage(+b.dataset.mission);else launchMission(+b.dataset.mission);
+      }
+      deskSign='';tick();return;
+    }
     if(b.dataset.camp){const j=+b.dataset.camp;if(CAMPAIGNS[j].open()){deskPeek=null;pickCampaign(j,true)}else{deskPeek=j;sound(300,.06,'triangle',.02)}if(b.dataset.then)deskTab='play'}
     else if(b.dataset.pick){deskPick[i]=+b.dataset.pick;sound(520,.05,'triangle',.02)}
     else if(b.dataset.act==='go'){const k=deskPick[i]!==undefined?deskPick[i]:nextMission(i);if(state==='gameover')state='title';launchMission(k)}
@@ -260,8 +271,8 @@ body.dfly #lpanel{grid-column:1;justify-self:end;align-items:center;text-align:c
     deskSign='';tick()});
 
   sheet.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
-    if(b.dataset.set==='sound')muted=!muted;
-    else if(b.dataset.set==='music'){musicMuted=!musicMuted;try{musicStatus()}catch{}}
+    if(b.dataset.set==='sound')setGameMuted(!muted);
+    else if(b.dataset.set==='music'){toggleWarMusic()}
     else if(b.dataset.set==='full'){const p=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();if(p&&p.catch)p.catch(()=>{});setTimeout(()=>{tick.set=''},300)}
     tick.set='';deskSign='';tick()});
   // ---------- the flight's side panels

@@ -139,8 +139,8 @@ if(typeof document!=='undefined'&&document.body&&document.body.appendChild&&type
     else if(act==='map'){if(state==='gameover')state='title';hide();openCampaignMap()}
     else if(act==='settings'){homeSettings=true;homeSign=''}
     else if(act==='closeset'){homeSettings=false;homeSign=''}
-    else if(act==='sound'){muted=!muted;homeSign=''}
-    else if(act==='music'){musicMuted=!musicMuted;try{musicStatus()}catch{}homeSign=''}
+    else if(act==='sound'){setGameMuted(!muted);homeSign=''}
+    else if(act==='music'){toggleWarMusic();homeSign=''}
     else if(act==='full'){(document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()).catch?.(()=>{});setTimeout(()=>{homeSign=''},300)}
     tick();
   });

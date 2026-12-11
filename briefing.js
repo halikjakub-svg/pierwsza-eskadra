@@ -134,7 +134,7 @@ function drawBrief(){
 const deskBrief=()=>typeof document!=='undefined'&&!!document.body&&!!document.body.classList&&document.body.classList.contains('dfly');
 const ORDER_ART={x:14,y:14,w:572,h:400},ORDER_MAP={x:438,y:28,w:134,h:100},ORDER_GO={x:36,y:706,w:528,h:54};
 // Dedicated briefing paintings; the terrain in flight keeps its original artwork.
-const missionIllustrationFiles={1:'assets/gorlice-briefing-v1.jpg',[STAGE_PRZEMYSL]:'assets/przemysl-briefing-v1.jpg',2:'assets/san-briefing-v1.jpg',[STAGE_LAWICA]:'assets/lawica-briefing-v1.jpg'};
+const missionIllustrationFiles={1:'assets/gorlice-briefing-v1.jpg',[STAGE_PRZEMYSL]:'assets/przemysl-briefing-v1.jpg',2:'assets/san-briefing-v1.jpg',[STAGE_LAWICA]:'assets/lawica-briefing-v1.jpg',3:'assets/brody-briefing-v1.jpg',[STAGE_LWOW]:'assets/lwow-briefing-v1.jpg',[STAGE_WKRA]:'assets/wkra-briefing-v1.jpg',[STAGE_KOMAROW]:'assets/komarow-briefing-v1.jpg',[STAGE_NIEMEN]:'assets/niemen-briefing-v1.jpg'};
 const missionIllustrations={};
 for(const [n,src]of Object.entries(missionIllustrationFiles)){
   const art=missionIllustrations[n]={image:new Image(),ready:false};
@@ -222,14 +222,18 @@ const VO='assets/audio/voice/',BRIEF_VOICES={1:VO+'gorlice.mp3',[STAGE_PRZEMYSL]
 const briefSound={beds:{},bed:null,voice:null,voiceFor:null,bedLevel:0};
 function briefAudioOk(){return typeof Audio!=='undefined'&&!muted}
 function stopVoice(){if(briefSound.voice&&!briefSound.voice.paused)briefSound.voice.pause()}
-function bedFor(n){const src=briefBedFor(n);if(!briefSound.beds[src]){const a=new Audio(src);a.loop=true;a.preload='auto';briefSound.beds[src]=a}return briefSound.beds[src]}
+function bedFor(n){const src=briefBedFor(n);if(!briefSound.beds[src]){const a=new Audio(src);a.loop=false;a.preload='auto';briefSound.beds[src]=a}return briefSound.beds[src]}
 function tickBriefSound(dt){
   const s=briefSound,on=briefing&&state==='play'&&!paused&&briefAudioOk();
   if(on){
     if(typeof stopRadio==='function')stopRadio();
-    const bed=bedFor(briefing.n);
-    if(s.bed&&s.bed!==bed){s.bed.pause();s.bedLevel=0}
-    s.bed=bed;s.bedLevel=Math.min(BED_VOLUME,s.bedLevel+dt*.5);bed.volume=s.bedLevel;if(bed.paused){bed.currentTime=0;bed.play().catch(()=>{})}
+    if(!musicMuted){
+      const bed=bedFor(briefing.n);
+      if(s.bed&&s.bed!==bed){s.bed.pause();s.bedLevel=0}
+      if(s.bedFor!==briefing){s.bedFor=briefing;bed.currentTime=0}
+      s.bed=bed;s.bedLevel=Math.min(BED_VOLUME,s.bedLevel+dt*.5);bed.volume=s.bedLevel;
+      if(bed.paused&&!bed.ended)bed.play().catch(()=>{})
+    }else if(s.bed){s.bed.pause();s.bedLevel=0}
     const src=BRIEF_VOICES[briefing.n];
     if(briefing.page===0&&src&&s.voiceFor!==briefing&&briefing.age>=VOICE_DELAY){
       s.voiceFor=briefing;s.voice??=new Audio();s.voice.pause();s.voice.src=src;s.voice.volume=1;s.voice.play().catch(()=>{})}

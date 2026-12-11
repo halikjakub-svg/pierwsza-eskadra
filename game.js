@@ -6,7 +6,7 @@ let state='title',paused=false,muted=false,audio,t=0,last=0,score=0,hp=5,player,
 function sound(freq,dur=.08,type='square',vol=.025){if(muted)return;try{audio??=new(window.AudioContext||window.webkitAudioContext)();if(audio.state==='suspended')audio.resume();const o=audio.createOscillator(),g=audio.createGain();o.type=type;o.frequency.value=freq;g.gain.setValueAtTime(vol,audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+dur);o.connect(g);g.connect(audio.destination);o.start();o.stop(audio.currentTime+dur)}catch{}}
 function start(){state='play';paused=false;t=0;score=0;hp=5;player={x:300,y:680};bullets=[];foes=[];shots=[];particles=[];items=[];texts=[];groups={};wave=0;nextWave=1.5;boss=null;bossSpawned=false;rapid=shield=double=invul=fireClock=0;keys[' ']=false;last=performance.now();sound(300,.2);statusEl.textContent='Patrol rozpoczęty';}
 document.querySelector('#start').onclick=start;
-addEventListener('keydown',e=>{if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault();keys[e.key.toLowerCase()]=true;if(e.key==='Enter')arcadeAction();if(e.key.toLowerCase()==='p'&&state==='play')paused=!paused;if(e.key.toLowerCase()==='m')muted=!muted});
+addEventListener('keydown',e=>{if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault();keys[e.key.toLowerCase()]=true;if(e.key==='Enter')arcadeAction();if(e.key.toLowerCase()==='p'&&state==='play')paused=!paused;if(e.key.toLowerCase()==='m')setGameMuted(!muted)});
 addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);addEventListener('blur',()=>{Object.keys(keys).forEach(k=>keys[k]=false);if(state==='play')paused=true});
 let pointerId=null;function point(e){let r=canvas.getBoundingClientRect();player.x=clamp((e.clientX-r.left)*W/r.width,25,575);player.y=clamp((e.clientY-r.top)*H/r.height-(e.pointerType==='touch'?70:0),90,760)}
 canvas.onpointerdown=e=>{if(state!=='play'){arcadeAction();return}pointer=true;pointerId=e.pointerId;canvas.setPointerCapture(e.pointerId);point(e)};canvas.onpointermove=e=>{if(pointer&&state==='play'&&e.pointerId===pointerId)point(e)};canvas.onpointerup=canvas.onpointercancel=e=>{if(!e||e.pointerId===pointerId)pointer=false};
@@ -49,5 +49,16 @@ for(const tx of texts){ctx.globalAlpha=Math.min(1,tx.life);ctx.fillStyle=tx.colo
 ctx.fillStyle='#142019ee';ctx.fillRect(0,0,600,57);ctx.fillStyle='#e0c58a';ctx.font='bold 18px Georgia';ctx.textAlign='left';ctx.fillText('PIERWSZA ESKADRA',18,25);ctx.font='13px monospace';ctx.fillText('KAMPANIE LOTNICZE 1915–1945',18,44);ctx.textAlign='right';ctx.fillText(String(score).padStart(7,'0'),582,25);ctx.fillText('✚'.repeat(Math.max(0,hp)),582,45);
 if(state==='play'){ctx.fillStyle='#142019cc';ctx.fillRect(0,773,600,27);ctx.textAlign='left';ctx.fillStyle='#e0c58a';ctx.font='12px monospace';ctx.fillText([rapid>0?'OSTRZAŁ '+Math.ceil(rapid)+'s':'',shield>0?'AS '+Math.ceil(shield)+'s':'',double>0?'×2 '+Math.ceil(double)+'s':''].filter(Boolean).join('   ')||'WASD / STRZAŁKI · SPACJA: OGIEŃ · P: PAUZA',15,791);ctx.textAlign='right';ctx.fillText(Math.floor(t)+'s',583,791)}
 if(paused&&state==='play'){ctx.fillStyle='#0c1915d9';ctx.fillRect(0,57,W,H-57);ctx.textAlign='center';ctx.fillStyle='#d5b66e';ctx.font='14px Georgia';ctx.fillText(typeof STAGE_INFO!=='undefined'&&STAGE_INFO[stage]?STAGE_INFO[stage].title+' · '+STAGE_INFO[stage].date:'GORLICE · 2 MAJA 1915',300,278);ctx.font='bold 42px Georgia';ctx.fillText(paused?'PAUZA':state==='title'?'ALBATROS B.I':state==='win'?'PATROL UKOŃCZONY':'KONIEC PATROLU',300,335);ctx.font='17px Georgia';ctx.fillStyle='#e1ddc9';ctx.fillText(state==='title'?'Pierwszy lot nad linią frontu.':paused?'Naciśnij P, aby kontynuować.':'Wynik: '+score.toLocaleString('pl-PL'),300,380);if(!paused){ctx.font='15px Georgia';ctx.fillText('ENTER LUB DOTKNIJ EKRANU',300,443);ctx.fillStyle='#a6b39f';ctx.fillText('Ruch: WASD / strzałki · Strzał: spacja',300,485);ctx.fillText('Zniszcz formację, zbierz bonus, przetrwaj.',300,514)}}}
-function frame(now){let dt=Math.min((now-last)/1000,.033);last=now;if(typeof arcadeTick==='function')arcadeTick(dt);if(state==='play'&&!paused)update(dt);ctx.setTransform(SS,0,0,SS,0,0);ctx.imageSmoothingQuality='high';draw();requestAnimationFrame(frame)}requestAnimationFrame(frame);
+function frame(now){
+  const dt=Number.isFinite(now-last)?clamp((now-last)/1000,0,.033):0;last=now;
+  try{
+    if(typeof arcadeTick==='function')arcadeTick(dt);
+    if(state==='play'&&!paused)update(dt);
+    ctx.setTransform(SS,0,0,SS,0,0);ctx.imageSmoothingQuality='high';draw();
+  }catch(error){
+    // Keep input and later frames alive; expose the original exception for diagnosis.
+    const message=error?.stack||String(error);
+    if(frame.lastError!==message){frame.lastError=message;console.error('[Eskadra: klatka gry]',error)}
+  }finally{requestAnimationFrame(frame)}
+}requestAnimationFrame(frame);
 

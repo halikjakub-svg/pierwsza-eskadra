@@ -22,6 +22,46 @@
       "file": "assets/lawica-briefing-v1.jpg",
       "use": "Mission 4, Lawica 1919: LVG C.V with Polish checkerboards over a fictional winter aerodrome.",
       "source": "exec-84d5ee01-ffa1-4ec7-8ecf-5acfb2410e43.png"
+    },
+    {
+      "file": "assets/brody-briefing-v1.jpg",
+      "use": "Mission 5, Brody 1920: single-seat Polish Balilla over summer farmland, with a fictional armoured steam train in the background.",
+      "generated": "2026-12-11",
+      "source": "exec-a5b72146-de9c-463d-b75d-8f59d52d559f.png",
+      "references": ["assets/lawica-briefing-v1.jpg", "assets/balilla-topdown-v1.png", "assets/armoured-train-v1.png"],
+      "prompt_summary": "New landscape mission illustration matching the existing painterly historical series. One-pilot Ansaldo A.1 Balilla with Polish checkerboards in the foreground; clearly legible armoured steam train on a continuous railway by a small bridge behind it. Summer 1920 countryside, warm light, muted olive and ochre palette, no text or UI."
+    },
+    {
+      "file": "assets/lwow-briefing-v1.jpg",
+      "use": "Mission 6, Defence of Lwow 1920: single-seat Polish Balilla banking toward the viewer above an artistic city panorama.",
+      "generated": "2026-12-11",
+      "source": "exec-bc8b4cd6-3e91-44a8-8bdc-6a17168e355b.png",
+      "references": ["assets/brody-briefing-v1.jpg", "assets/balilla-topdown-v1.png", "assets/lwow-city-v1.jpg"],
+      "prompt_summary": "New 1536x1024 painterly mission illustration. Radically different front three-quarter camera, ahead and slightly below a single-seat Ansaldo A.1 Balilla, strong bank toward the viewer. Polish checkerboards, wooden fuselage, linen wings, one pilot. Dense period Lwow rooftops and cathedral-inspired silhouette below, cool overcast late summer light. No train, rear view, modern objects, text or UI."
+    },
+    {
+      "file": "assets/wkra-briefing-v1.jpg",
+      "use": "Mission 7, Nad Wkra 1920: Polish Balilla on a fictional bombing pass over rural pontoon crossings.",
+      "generated": "2026-12-11",
+      "source": "exec-b9ec0db6-01fb-4486-9084-2c78e3ce22c6.png",
+      "references": ["assets/lwow-briefing-v1.jpg", "assets/balilla-topdown-v1.png", "assets/wkra-valley-v1.jpg"],
+      "prompt_summary": "New landscape painterly historical mission art, steep aerial view of a winding summer river and wooden pontoon bridges. Smaller single-seat Polish Balilla on a diagonal bombing pass; separated falling period bomb, localized impact at military bridgehead, water splash and small horse-drawn supply wagons. Olive greens, sandy banks and silver water. No city, train, modern vehicles, typography or UI."
+    },
+    {
+      "file": "assets/komarow-briefing-v1.jpg",
+      "use": "Mission 8, Komarow 1920: Polish Balilla in side profile above a fictional cavalry and horse-drawn supply column.",
+      "generated": "2026-12-11",
+      "source": "exec-32057a89-9bda-4ed6-93d0-b91a799bfaf9.png",
+      "references": ["assets/brody-briefing-v1.jpg", "assets/balilla-topdown-v1.png"],
+      "prompt_summary": "New landscape painterly mission illustration. Single-seat Polish Balilla flies left to right in side profile, low above late-summer fields. A coherent cavalry column, covered horse-drawn wagons and machine-gun cart follow a dusty rural road below. Pale blue sky, stubble and olive hedgerows. Distinct from rear-view, frontal and river compositions. No tanks, train, modern equipment, typography or UI."
+    },
+    {
+      "file": "assets/niemen-briefing-v1.jpg",
+      "use": "Mission 9, Nad Niemnem 1920: a smaller Polish Balilla above a broad misty river valley, with a fictional wooden crossing and distant withdrawing column.",
+      "generated": "2026-12-11",
+      "source": "exec-20f479d2-156a-49bd-99fa-498330611309.png",
+      "references": ["assets/wkra-briefing-v1.jpg", "assets/balilla-topdown-v1.png"],
+      "prompt_summary": "New landscape 1536x1024 painterly finale illustration: beautiful expansive Niemen valley, graceful river bends, high rounded wooded banks and early autumn mist. Smaller Polish Balilla seen from behind and the side, flying along the valley. Wooden military crossing, tiny retreating horse-drawn columns on a distant road, modest barge and thin smoke on horizon. Silver-blue water and forest greens with sparse amber leaves; calm last-sortie atmosphere. No foreground bombing, modern equipment, typography or UI."
     }
   ]
 }

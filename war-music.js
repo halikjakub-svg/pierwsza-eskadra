@@ -1,6 +1,6 @@
 'use strict';
-// Diegetic sound is the default; optional score is available on N.
-let musicMuted=true,musicBlocked=false,musicError=false;
+// Sound and music start enabled; the player can mute music with N or the settings.
+let musicMuted=false,musicBlocked=false,musicError=false;
 const warTrack=typeof Audio==='undefined'?null:new Audio('assets/audio/war-rhythm.wav');
 if(warTrack){warTrack.preload='auto';warTrack.loop=true;warTrack.volume=0;warTrack.addEventListener('error',()=>{musicError=true;musicStatus()})}
 const musicTick=arcadeTick;
@@ -9,7 +9,7 @@ arcadeTick=function(dt){musicTick(dt);if(!warTrack)return;const active=state==='
   if(active&&!musicBlocked&&!musicError){const gunfire=(keys[' ']||pointer)&&fireClock>0;const level=t>=40?.075:.05;warTrack.volume=gunfire?level*.6:level;if(warTrack.paused)warTrack.play()?.catch(e=>{if(e?.name==='NotAllowedError')musicBlocked=true;else if(e?.name!=='AbortError')musicError=true;musicStatus()})}else warTrack.pause();musicStatus();
 };
 function musicGesture(){musicBlocked=false;if(state==='play'&&!paused)arcadeTick(0)}
-function toggleWarMusic(){musicMuted=!musicMuted;musicGesture();musicStatus()}
+function toggleWarMusic(){musicMuted=!musicMuted;if(musicMuted){warTrack?.pause();if(typeof briefSound!=='undefined'&&briefSound.bed){briefSound.bed.pause();briefSound.bedLevel=0}}musicGesture();musicStatus()}
 addEventListener('keydown',e=>{if(e.key.toLowerCase()==='n'&&!e.repeat)toggleWarMusic();else musicGesture()});
 canvas.addEventListener('pointerdown',musicGesture);
 document.querySelector('#start')?.addEventListener('click',()=>{if(warTrack&&t<.1)warTrack.currentTime=0;musicGesture()});
