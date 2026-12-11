@@ -2,15 +2,22 @@
 // the controls, what each pickup does, the signs on the field and what scores.
 // Pickup and sign icons are the panel's own drawings (panel.js), copied out as pictures.
 const CTL_CSS=`
-.ctlpage{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;text-align:left}
-.ctlpage section{background:#0f1c17cc;border:1px solid #c9a65a44;border-radius:6px;padding:12px 14px}
-.ctlpage h5{margin:0 0 8px;font:700 15px 'Roboto Condensed','Arial Narrow',Arial,sans-serif;letter-spacing:.08em;color:#e1bd6d}
-.ctlpage ul{list-style:none;margin:0;padding:0}.ctlpage li{display:flex;align-items:center;gap:10px;padding:4px 0;font-size:14px;line-height:1.25;color:#e8dfc7}
-.ctlpage li img,.ctlpage li .gi{flex:0 0 34px;width:34px;height:34px}.ctlpage li b{color:#ffe09a}
-.ctlpage kbd{display:inline-block;min-width:20px;padding:1px 5px;margin-right:3px;border:1px solid #c9a65a88;border-radius:3px;background:#22302a;font:12px monospace;color:#f1e3bd;text-align:center}
-.ctlpage li,#mhome .ctlpage li,#mhome .ctlpage li:first-child{justify-content:flex-start;margin:0;padding:4px 0;border:0;border-radius:0;background:none;font-size:14px;color:#e8dfc7}
-#mhome .ctlpage{grid-template-columns:1fr}#mhome .ctlpage li span{text-align:left}
-.ctlpage .pts{margin-left:auto;font:700 13px monospace;color:#ffe09a;white-space:nowrap}`;
+.ctlpage{display:grid;gap:20px;text-align:left;padding:26px;font-family:'Roboto Condensed','Arial Narrow',Arial,sans-serif}
+.ctlpage .ctl-intro{padding:0 0 4px}.ctlpage .ctl-eyebrow{font-size:11px;letter-spacing:.18em;color:#ccb172}.ctlpage h3{margin:7px 0 5px;font:700 30px Georgia,serif;color:#f1e3bd}.ctlpage .ctl-intro p{margin:0;font-size:16px;line-height:1.5;color:#abbba9}
+.ctlpage section{min-width:0;background:linear-gradient(145deg,#17271f,#101d17);border:1px solid #c9a65a44;border-radius:10px;padding:22px}
+.ctlpage h5{margin:0 0 18px;font:700 18px Arial,sans-serif;letter-spacing:.02em;color:#e4c47a}
+.ctlpage .ctl-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.ctlpage ul{list-style:none;margin:0;padding:0}
+.ctlpage li,#mhome .ctlpage li,#mhome .ctlpage li:first-child{display:grid;grid-template-columns:60px minmax(0,1fr);align-items:center;gap:16px;margin:0;padding:18px 0;border:0;border-bottom:1px solid #b69a5a20;border-radius:0;background:none;font:16px/1.5 Arial,sans-serif;letter-spacing:0;color:#d9e0d0;justify-content:initial}
+.ctlpage li:last-child,#mhome .ctlpage li:last-child{border-bottom:0}.ctlpage .ctl-icon{display:grid;place-items:center;width:60px;height:60px;border-radius:14px;background:#d9bd7610;border:1px solid #d9bd7620}.ctlpage li img,.ctlpage li .gi{width:46px;height:46px;object-fit:contain}.ctlpage li b{display:block;color:#f3e5c1;font:700 18px/1.35 Arial,sans-serif;margin-bottom:5px}
+#dhome .ctlpage .ctl-copy small,#mhome .ctlpage .ctl-copy small{display:block;font:16px/1.55 Arial,sans-serif;letter-spacing:0;color:#bcc9bd}
+.ctlpage .ctl-points{grid-column:1/-1}.ctlpage .ctl-points ul{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.ctlpage .ctl-points li,#mhome .ctlpage .ctl-points li{grid-template-columns:52px minmax(0,1fr);gap:12px;padding:16px;border:1px solid #c9a65a25;border-radius:12px;background:#0c191480;align-items:start}.ctlpage .ctl-points .ctl-icon{width:52px;height:52px}.ctlpage .ctl-points .gi,.ctlpage .ctl-points img{width:40px;height:40px}.ctlpage .pts{grid-column:2;justify-self:start;text-align:left;font:700 17px/1.4 Arial,sans-serif;letter-spacing:0;color:#f6d78f;background:none;border:0;padding:0}
+.ctlpage .ctl-note{margin:20px 0 0;border-top:1px solid #b69a5a44;padding:18px 0 0;font:16px/1.6 Arial,sans-serif;color:#bcc9bd}.ctlpage .ctl-note b{color:#e8c77d}#dhome .ctlpage .ctl-note small,#mhome .ctlpage .ctl-note small{font:13px/1.6 Arial,sans-serif;letter-spacing:.03em}
+.ctlpage .ctl-keys{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.ctlpage .ctl-key{display:flex;flex-direction:column;justify-content:center;gap:8px;min-height:84px;padding:12px 15px;border:1px solid #b69a5a33;border-radius:7px;background:#0d1914}.ctlpage .ctl-key:first-child{grid-column:span 2}.ctlpage .ctl-key strong{font-size:15px;font-weight:600;color:#c3d0be}.ctlpage .ctl-caps{min-height:29px;display:flex;align-items:center;flex-wrap:wrap;gap:4px;color:#e3d4a9;font-size:15px}
+.ctlpage kbd{display:inline-grid;place-items:center;min-width:26px;min-height:28px;padding:2px 6px;border:1px solid #ddcc9955;border-bottom:3px solid #776f50;border-radius:4px;background:linear-gradient(#ede4cb,#c1bba4);font:700 14px monospace;color:#1b281d;text-align:center}.ctlpage .ctl-slash{margin:0 5px;color:#899b86}
+.ctlpage .ctl-keyhint{margin:15px 0 0;font-size:14px;color:#9fb09b;line-height:1.6}
+@media(max-width:1100px){.ctlpage{padding:20px}.ctlpage .ctl-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.ctlpage .ctl-points{grid-column:1/-1}.ctlpage .ctl-points ul{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:24px}.ctlpage .ctl-keys{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#mhome .ctlpage{padding:10px 0 24px;gap:16px}#mhome .ctlpage .ctl-grid{grid-template-columns:1fr}#mhome .ctlpage section{padding:18px}#mhome .ctlpage .ctl-points ul{display:block}#mhome .ctlpage .ctl-keys{grid-template-columns:repeat(2,minmax(0,1fr))}#mhome .ctlpage h3{font-size:25px}#mhome .ctlpage li span{text-align:left}`;
 if(typeof document!=='undefined'&&document.head){const st=document.createElement('style');st.textContent=CTL_CSS;document.head.appendChild(st)}
 
 const CTL_PICKUPS=[['repair','Naprawa','łata kadłub'],['ammo','Amunicja','zapas bomb'],['weapon','S · W · Z','broń: szybka, rozrzut, zapalająca — litera się zmienia, łap tę, którą chcesz'],['double','×2','podwójne punkty przez chwilę'],['shield','Tarcza','wytrzyma jedno trafienie'],['rocket','Rakiety','pociski na cele naziemne i bombowce (1915–1920)'],['wing','Skrzydłowy','dołącza do szyku i strzela razem z Tobą']];
@@ -36,13 +43,15 @@ const ctlEsc=s=>String(s).replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt
 function controlsPage(touch){
   const keys=touch
     ?[['Przeciągaj palcem','samolot leci za palcem i strzela sam'],['BOMBA','przycisk po lewej'],['PĘTLA','unik — chwila nietykalności'],['RAKIETY','gdy są w etapie'],['❚❚','pauza']]
-    :[['<kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / strzałki','ruch'],['<kbd>SPACJA</kbd>','ogień'],['<kbd>B</kbd>','bomba'],['<kbd>X</kbd>','pętla — unik'],['<kbd>R</kbd>','rakiety (gdy są w etapie)'],['<kbd>ESC</kbd> <kbd>P</kbd>','pauza'],['<kbd>M</kbd> <kbd>N</kbd>','dźwięk · muzyka'],['<kbd>SPACJA</kbd> w filmie','pomija wstęp i odprawę']];
-  const li=(ic,b,t,p)=>`<li>${ic}<span><b>${b}</b> — ${t}</span>${p?`<span class="pts">${p}</span>`:''}</li>`;
+    :[['<kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><span class="ctl-slash">/</span><kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd>','Ruch'],['<kbd>SPACJA</kbd>','Ogień'],['<kbd>B</kbd>','Bomba'],['<kbd>X</kbd>','Pętla — unik'],['<kbd>R</kbd>','Rakiety, gdy są dostępne'],['<kbd>ESC</kbd><kbd>P</kbd>','Pauza'],['<kbd>M</kbd><kbd>N</kbd>','Dźwięk · muzyka']];
+  const li=(ic,b,t)=>`<li><span class="ctl-icon" aria-hidden="true">${ic}</span><span class="ctl-copy"><b>${b}</b><small>${t}</small></span></li>`;
   return `<div class="ctlpage">
-    <section><h5>STEROWANIE</h5><ul>${keys.map(([k,t])=>`<li><span>${touch?`<b>${k}</b>`:k}</span><span>— ${t}</span></li>`).join('')}</ul></section>
+    <header class="ctl-intro"><span class="ctl-eyebrow">PODRĘCZNIK PILOTA</span><h3>Przygotuj się do lotu</h3><p>Sterowanie, wsparcie i zasady zdobywania punktów.</p></header>
+    <section class="ctl-flight"><h5>STEROWANIE</h5><div class="ctl-keys">${keys.map(([k,t])=>`<div class="ctl-key"><div class="ctl-caps">${touch?`<b>${k}</b>`:k}</div><strong>${t}</strong></div>`).join('')}</div>${touch?'':`<p class="ctl-keyhint">Wstęp i odprawa: <b>Spacja</b> — dalej · <b>Enter</b> — od razu do lotu.</p>`}</section>
+    <div class="ctl-grid">
     <section><h5>ZRZUTY NA SPADOCHRONACH</h5><ul>${CTL_PICKUPS.map(([k,b,t])=>li(ctlImg(k),b,ctlEsc(t))).join('')}</ul></section>
     <section><h5>NA POLU WALKI</h5><ul>${CTL_SIGNS.map(([k,b,t])=>li(ctlImg(k),b,ctlEsc(t))).join('')}</ul></section>
-    <section><h5>PUNKTY ZA CELE NAZIEMNE</h5><ul>${CTL_POINTS.map(([k,b,p])=>`<li>${ctlImg(k)}<span>${ctlEsc(b)}</span><span class="pts">${p}</span></li>`).join('')}</ul>
-      <p style="margin:8px 0 0;font-size:13px;color:#b6a274">Na koniec etapu: <b style="color:#ffe09a">czysty lot</b> bez jednego trafienia +2000.</p></section>
-  </div>`;
+    <section class="ctl-points"><h5>PUNKTACJA</h5><ul>${CTL_POINTS.map(([k,b,p])=>`<li><span class="ctl-icon" aria-hidden="true">${ctlImg(k)}</span><span>${ctlEsc(b)}</span><span class="pts">${p}</span></li>`).join('')}</ul>
+      <p class="ctl-note"><b>+2000 za czysty lot</b><br>Ukończ etap bez jednego trafienia.<br><small>PUNKTY ZA CELE NAZIEMNE I POWIETRZNE</small></p></section>
+    </div></div>`;
 }

@@ -87,18 +87,31 @@ detonate=function(x,y,radius,damageBoss=false,source='bomb'){
 };
 
 // ---------- projectiles: tracer streaks instead of glowing bars and balls
+const tracerArt={};
+function drawTracer(x,y,angle,enemy=false){
+  const key=enemy?'enemy':'player';
+  if(!tracerArt[key]){
+    const c=sheet(32,76),g=c.getContext('2d');g.scale(2,2);
+    const warm=enemy?'255,83,48':'255,197,72';
+    const halo=g.createRadialGradient(8,9,0,8,9,8);
+    halo.addColorStop(0,`rgba(${warm},.65)`);halo.addColorStop(.4,`rgba(${warm},.22)`);halo.addColorStop(1,`rgba(${warm},0)`);
+    g.fillStyle=halo;g.fillRect(0,1,16,16);
+    const tail=g.createLinearGradient(0,5,0,35);
+    tail.addColorStop(0,enemy?'#ff9b70':'#ffe6a0');tail.addColorStop(.35,`rgba(${warm},.7)`);tail.addColorStop(1,`rgba(${warm},0)`);
+    g.fillStyle=tail;g.beginPath();g.moveTo(6.6,7);g.quadraticCurveTo(6.7,20,8,35);g.quadraticCurveTo(9.3,20,9.4,7);g.closePath();g.fill();
+    g.strokeStyle=enemy?'#fff0d9':'#fffde9';g.lineCap='round';g.lineWidth=1.6;g.beginPath();g.moveTo(8,5);g.lineTo(8,12);g.stroke();
+    tracerArt[key]=c;
+  }
+  ctx.save();ctx.translate(x,y);ctx.rotate(angle);ctx.drawImage(tracerArt[key],-8,-5,16,38);ctx.restore();
+}
 function drawProjectiles(){
   ctx.save();ctx.lineCap='round';
-  for(const b of bullets){const lean=-(b.vx||0)*.04;
-    ctx.strokeStyle='#ffd58a4d';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(b.x+lean,b.y+26);ctx.lineTo(b.x,b.y+8);ctx.stroke();
-    ctx.strokeStyle='#fff8dc';ctx.lineWidth=1.7;ctx.beginPath();ctx.moveTo(b.x,b.y+8);ctx.lineTo(b.x,b.y);ctx.stroke()}
+  for(const b of bullets)drawTracer(b.x,b.y,Math.atan2(b.vx||0,560));
   for(const s of shots){const speed=Math.hypot(s.vx,s.vy)||1,ux=s.vx/speed,uy=s.vy/speed;
     if(s.shell){ctx.strokeStyle='#d9d2bd33';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(s.x-ux*20,s.y-uy*20);ctx.lineTo(s.x-ux*4,s.y-uy*4);ctx.stroke();
       ctx.strokeStyle='#211f1a';ctx.lineWidth=4.5;ctx.beginPath();ctx.moveTo(s.x-ux*4,s.y-uy*4);ctx.lineTo(s.x+ux*3,s.y+uy*3);ctx.stroke();
       ctx.strokeStyle='#c9a45c';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(s.x-ux*4,s.y-uy*4);ctx.lineTo(s.x-ux*2,s.y-uy*2);ctx.stroke();continue}
-    drawBlob(BLOB.fire,s.x,s.y,7,.5,true);
-    ctx.strokeStyle='#ff8f4266';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(s.x-ux*14,s.y-uy*14);ctx.lineTo(s.x-ux*3,s.y-uy*3);ctx.stroke();
-    ctx.strokeStyle='#ffedc8';ctx.lineWidth=2.6;ctx.beginPath();ctx.moveTo(s.x-ux*3,s.y-uy*3);ctx.lineTo(s.x,s.y);ctx.stroke()}
+    drawTracer(s.x,s.y,Math.atan2(ux,-uy),true)}
   ctx.restore();
 }
 

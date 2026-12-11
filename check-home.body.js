@@ -4,6 +4,20 @@ assert.equal(GAME_TITLE,'PIERWSZA ESKADRA');assert.equal(CAMPAIGNS[0].name,'ZWIA
 assert.deepEqual(CAMPAIGNS[0].stages,[1,1.5,2,2.5,3,4,5,6,7]);assert.deepEqual(CAMPAIGNS[1].stages,[STAGE_KRAKOW,STAGE_WARSZAWA,STAGE_RADOMSKO,STAGE_BRZESKO,STAGE_BZURA,STAGE_KRESY]);
 for(const c of CAMPAIGNS)for(const s of c.stages)assert.ok(STAGE_INFO[s]&&STAGE_INFO[s].title,'stage info '+s);
 assert.equal(campaignOfStage(2.5),0);assert.equal(campaignOfStage(STAGE_WARSZAWA),1);
+{
+  const c=CAMPAIGNS[0],p=campaignRoutePoints(c);
+  assert.equal(p.length,9);assert.ok(p.every(v=>v.geo&&v.x>0&&v.x<100&&v.y>0&&v.y<100));
+  assert.ok(p[3].x<p[6].x&&p[6].x<p[8].x,'Ławica west of Wkra, Wkra west of Niemen');
+  assert.ok(p[8].y<p[6].y&&p[6].y<p[0].y,'north-up geography: Niemen, Wkra, Gorlice');
+  assert.ok(p[4].x>p[5].x,'Brody east of Lwów');
+  assert.ok(Math.abs(p[0].x-51.3333333333)<1e-6&&Math.abs(p[0].y-82.1538461538)<1e-6,'Gorlice aligns with the atlas guide');
+  for(let i=0;i<p.length;i++)for(let j=i+1;j<p.length;j++)assert.ok(Math.abs(p[i].lx-p[j].lx)>16||Math.abs(p[i].ly-p[j].ly)>6,'atlas label centers are separated');
+  for(const c of CAMPAIGNS){const pts=campaignRoutePoints(c);assert.equal(pts.length,c.stages.length);assert.ok(pts.every(p=>p.x>0&&p.x<100&&p.y>0&&p.y<100),'all campaign pins are on the map');}
+  const west=campaignRoutePoints(CAMPAIGNS[2]);
+  assert.equal(west[4].anchorX,81,'Tunisia is a separate inset, not a fictional place in Europe');
+  assert.ok(west[8].anchorX>west[9].anchorX,'Warsaw east of Dresden');
+  assert.deepEqual(campaignRoutePoints({id:'future',stages:[1,2]}),routePoints(2),'unconfigured campaigns retain their fallback layout');
+}
 // The front page draws in every state of the list: closed, open, finished, with and without scores.
 unlocked39=false;state='title';draw();unlocked39=true;draw();
 assert.ok(pickCampaign(1));assert.equal(records,recordLists[1]);assert.ok(pickCampaign(0));assert.equal(records,recordLists[0]);

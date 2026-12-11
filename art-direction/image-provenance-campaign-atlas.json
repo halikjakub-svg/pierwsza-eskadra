@@ -1,0 +1,11 @@
+{
+  "generated": "2026-12-11",
+  "tool": "OpenAI image_gen",
+  "note": "An artistic campaign atlas, not a surveyed or documentary map. Interactive mission pins are projected independently from missionAt coordinates. The generated landmark scenery is illustrative. No historical state borders are asserted.",
+  "file": "assets/campaign-atlas-1915-v1.jpg",
+  "source": "exec-6a9e6ed0-5072-4d9e-8d75-c75367b4367a.png",
+  "bounds": {"west":15,"east":27,"south":48.5,"north":55},
+  "guide": ".tools/build-atlas-guide.cjs",
+  "style_reference": "assets/gorlice-valley-v1.jpg",
+  "prompt_summary": "Square north-up illustrated atlas of Poland and the eastern campaign area, with continuous painterly aerial terrain and nine integrated miniature scenes: Gorlice village, Przemysl fort, San bridge, Lawica airfield, Brody train, Lwow city, Wkra pontoon crossing, Komarow cavalry and Niemen valley. Follow the geographic position guide; no text, numbered markers or dotted route in the image."
+}

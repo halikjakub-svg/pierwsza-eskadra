@@ -10,7 +10,7 @@
 // The flight itself, the briefing and the campaign map stay in the game window. Loaded after mobile.js.
 // the Sterowanie tab's icon: a game pad
 const PAD_ICON='<svg viewBox="0 0 24 24"><path d="M7 7h10a5 5 0 0 1 4.8 6.4l-1.1 3.7a2.4 2.4 0 0 1-4 1l-2.2-2.1h-5l-2.2 2.1a2.4 2.4 0 0 1-4-1l-1.1-3.7A5 5 0 0 1 7 7z" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M7.5 10.5v3M6 12h3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="16" cy="11" r="1.1" fill="currentColor"/><circle cx="17.6" cy="13.4" r="1.1" fill="currentColor"/></svg>';
-const HERO={'1915':'assets/hero-1915-v1.jpg','1939':'assets/hero-1939-v1.jpg','1940':'assets/hero-1940-v1.jpg'};
+const HERO={'1915':'assets/hero-1915-v1.jpg','1939':'assets/hero-1939-v1.jpg','1940':'assets/hero-1940-v1.jpg','1942':'assets/hero-1942-v1.jpg'};
 const phoneMode=()=>typeof innerWidth!=='undefined'&&(touchDevice||innerWidth<=850);
 const missionMinutes=s=>{const b=battles[s-1];const k=b&&b.balance&&b.balance.targetBossSeconds;const sec=(b&&b.bossEntrySeconds||45)+(k?(k[0]+k[1])/2:40);return Math.max(1,Math.round(sec/60*2)/2)};
 const minutesText=m=>'ok. '+String(m).replace('.5','½')+' min';

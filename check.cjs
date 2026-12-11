@@ -1,6 +1,6 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
 const noop=()=>{},listeners={},storage={};
-const ctx=new Proxy({},{get:()=>noop,set:()=>true});
+const ctx=new Proxy({},{get:(_,key)=>key==='createLinearGradient'||key==='createRadialGradient'?()=>({addColorStop:noop}):noop,set:()=>true});
 const canvas={getContext:()=>ctx,addEventListener:noop};
 const el={innerHTML:'',textContent:'',addEventListener:noop};
 const sandbox={window:{},document:{addEventListener:noop,querySelector:q=>q==='canvas'?canvas:el,createElement:()=>({getContext:()=>ctx})},addEventListener:(name,fn)=>(listeners[name]??=[]).push(fn),requestAnimationFrame:noop,performance:{now:()=>0},console,Math,setTimeout,Image:class {constructor(){this.naturalWidth=1600;this.naturalHeight=1000}set src(v){if(v.includes('gorlice-valley')){this.naturalWidth=724;this.naturalHeight=2172}if(v.includes('san-valley')){this.naturalWidth=1024;this.naturalHeight=3072}this.onload?.()}},localStorage:{getItem:k=>storage[k]||null,setItem:(k,v)=>storage[k]=v},assert};

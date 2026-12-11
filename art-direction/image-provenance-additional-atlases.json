@@ -1,0 +1,26 @@
+{
+  "generated": "2026-12-11",
+  "tool": "OpenAI image_gen (built-in)",
+  "style_reference": "assets/campaign-atlas-1915-v1.jpg",
+  "note": "Illustrated campaign scenery, not documentary cartography. Mission pins use geographic coordinates independently of generated scenery. No routes or text are baked into the artwork.",
+  "maps": [
+    {
+      "file": "assets/campaign-atlas-1939-v1.jpg",
+      "source": "exec-95998806-6339-4372-aecb-a967d9c69d2b.png",
+      "bounds": [17,27,48,54.5],
+      "prompt_summary": "Square north-up painterly miniature atlas of Poland in September 1939. Continuous fields, forests, river valleys and roads with Krakow airfield and city, Warsaw on the Vistula, Radomsko military road column, Brzesko evacuation train, Bzura marsh bridge and eastern borderland railway. Follow supplied geographic guide; no text or UI markers."
+    },
+    {
+      "file": "assets/campaign-atlas-1940-v1.jpg",
+      "source": "exec-51ef3666-25a2-4868-ae1c-3164d618800c.png",
+      "bounds": [-6,24,46,56],
+      "prompt_summary": "Square north-up miniature illustrated atlas of Western Europe. Recognizable Britain, Channel and northern France, London and British airfields, Dieppe harbour, Normandy landing, V-1 launch ramp, Falaise roads, Warsaw supply drops and Dresden railway. Separate framed Tunisia desert inset in the lower right. Match the first campaign atlas style; no text or UI markers."
+    },
+    {
+      "file": "assets/campaign-atlas-1942-v1.jpg",
+      "source": "exec-ff99c277-4c3d-49de-b433-67a5c57474c4.png",
+      "bounds": [18,48,46,57],
+      "prompt_summary": "Square north-up painterly miniature atlas of the eastern front. Continuous olive forest and river landscape, localized snowy ruined Stalingrad and Volga in the lower right, Kursk wheat fields and tank battle, Lenino marsh bridge and Studzianki village. Follow geographic guide; no text or UI markers."
+    }
+  ]
+}
