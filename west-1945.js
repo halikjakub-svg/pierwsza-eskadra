@@ -48,7 +48,7 @@ advanceStage=function(){
 function legendInList(){
   if(!west45||typeof campaignDone!=='function')return;const i=CAMPAIGNS.indexOf(west45);
   if(campaignDone(i)&&!west45.stages.includes(STAGE_LEGEND))west45.stages.push(STAGE_LEGEND);
-  if(typeof markCleared==='function'&&!markCleared.legendSafe){const mc=markCleared;markCleared=function(i,s){if(s===STAGE_LEGEND)return;mc(i,s)};markCleared.legendSafe=true}
+  if(typeof markCleared==='function'&&!markCleared.legendSafe){const mc=markCleared,w=function(i,s){if(s===STAGE_LEGEND)return;mc(i,s)};w.bonusESafe=!!mc.bonusESafe;w.legendSafe=true;markCleared=w}
 }
 
 // ================= Dresden

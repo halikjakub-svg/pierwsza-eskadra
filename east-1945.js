@@ -37,7 +37,7 @@ function bonusDone(s){try{return localStorage.getItem(bonusKey(s))==='1'}catch{r
 function bonusEInList(){
   if(!eastC||typeof campaignDone!=='function')return;const i=CAMPAIGNS.indexOf(eastC);
   if(campaignDone(i))for(const s of BONUS_E)if(!eastC.stages.includes(s))eastC.stages.push(s);
-  if(typeof markCleared==='function'&&!markCleared.bonusESafe){const mc=markCleared;markCleared=function(i,s){if(BONUS_E.includes(s))return;mc(i,s)};markCleared.bonusESafe=true}
+  if(typeof markCleared==='function'&&!markCleared.bonusESafe){const mc=markCleared,w=function(i,s){if(BONUS_E.includes(s))return;mc(i,s)};w.legendSafe=!!mc.legendSafe;w.bonusESafe=true;markCleared=w}
 }
 const e45Advance=advanceStage;
 advanceStage=function(){if(isBonusE())return false;return e45Advance()};

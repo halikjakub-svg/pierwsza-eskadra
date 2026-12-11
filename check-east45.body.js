@@ -28,3 +28,8 @@ run(6,()=>finale);assert.ok(finale&&finale.rows.some(r=>/ZATRZYMANY/.test(r[0]))
 go(STAGE_GOLD);spawnBoss();run(60,()=>finale);assert.ok(train.gone&&finale&&finale.rows.some(r=>/TUNELU/.test(r[0])),'or it is lost in the tunnel');
 assert.ok(bonusDone(STAGE_GOLD));
 for(const n of BONUS_E){intro={n,age:2.5};draw();intro=null}
+
+// The draw loop calls both list hooks every frame; markCleared must be wrapped once, not grow until the stack overflows.
+{const before=markCleared;for(let k=0;k<20000;k++){bonusEInList();legendInList()}
+ const after=markCleared;bonusEInList();legendInList();assert.equal(markCleared,after,'markCleared stops being re-wrapped');
+ assert.ok(markCleared.bonusESafe&&markCleared.legendSafe);markCleared(0,CAMPAIGNS[0].stages[0]);markCleared(0,STAGE_WOLF);markCleared(0,STAGE_LEGEND)}
