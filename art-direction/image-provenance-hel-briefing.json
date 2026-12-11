@@ -1,0 +1,10 @@
+{
+  "generated":"2026-12-11",
+  "tool":"OpenAI image_gen (built-in)",
+  "file":"assets/hel-briefing-v1.webp",
+  "source":"exec-d9ba963b-32c6-45a8-9bdd-7f337fda3aee.png",
+  "style_references":["assets/westerplatte-briefing-v1.webp","assets/krakow-briefing-v1.webp"],
+  "historical_context":["https://muzeummw.pl/3-wrzesnia-atak-na-oorp-wicher-i-gryf/","https://nmm.pl/2020/09/01/okret-flagowy-ii-rp-wicher-w-wojnie-obronnej-1939-r/"],
+  "prompt_summary":"Landscape 3:2 painterly Hel game briefing, September 3rd 1939. Small prewar naval harbour on the sandy pine-covered peninsula, Baltic water on both sides beyond, modest fishing village. Intact ORP Wicher (slender grey destroyer with three funnels) and ORP Gryf (broader one-funnel minelayer) at separate quays, modest AA fire, distant Ju 87s and water splashes. Olive Polish gull-wing P.11c with checkerboards viewed from above its front-left quarter, banking over the bay. Match Westerplatte/Krakow brush texture and warm sunlight, brighter maritime palette. No modern marina, high-rises, modern lighthouse, text or UI.",
+  "note":"Local preview. Artistic illustration of the game's fictional fighter defence of Hel, not documentary history. Gameplay terrain and audio unchanged."
+}
