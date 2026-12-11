@@ -79,11 +79,11 @@ function lifeIcon(n=stage){
 function routePoints(n){return Array.from({length:n},(_,k)=>{const x=n===1?50:9+82*k/(n-1),y=n===1?52:50+15*Math.sin(k*1.05+.3)+(k%2?-5:5);return {x,y,up:n===1?true:k%2===1}})}
 // Matches the illustrated atlas guide: 15–27 E, 48.5–55 N, north up.
 const CAMPAIGN_ATLAS={src:'assets/campaign-atlas-1915-v1.jpg',west:15,east:27,south:48.5,north:55};
-const ATLAS_LABELS=[[45,89],[63,93],[54,67],[15.25,32],[89,69],[84,88],[45,29],[75,59],[75,12]];
+const ATLAS_LABELS=[[42,91],[63,93],[49,66],[15.25,32],[89,69],[84,88],[45,29],[75,59],[75,12]];
 const CAMPAIGN_ATLASES={
   '1915':{...CAMPAIGN_ATLAS,labels:ATLAS_LABELS},
-  '1939':{src:'assets/campaign-atlas-1939-v2.webp',west:17,east:27,south:48,north:56,labels:[[22,82],[47,40],[8,30],[30,12],[24.5,56],[45,81],[54,35],[26,43],[84,82.5]],offsets:[[0,0],[0,0],[-3,3],[3,-3],[0,0],[0,0],[0,0],[0,0],[0,0]]},
-  '1940':{src:'assets/campaign-atlas-1940-v1.jpg',west:-6,east:24,south:46,north:56,labels:[[12,25],[31,54],[7,42],[33,67],[81,96],[9,77],[38,33],[29,84],[86,47],[65,42]],offsets:[[-4,-8],[4,2],[-5,2],[5,0],[0,0],[-5,0],[10,-7],[4,4],[0,0],[0,0]]},
+  '1939':{src:'assets/campaign-atlas-1939-v2.webp',west:17,east:27,south:48,north:56,labels:[[22,85],[49,37],[12,33],[31,16],[24.5,53],[46,85],[65,28],[26,40],[84,82.5]],offsets:[[0,0],[0,0],[-3,3],[3,-3],[0,0],[0,0],[0,0],[0,0],[0,0]]},
+  '1940':{src:'assets/campaign-atlas-1940-v1.jpg',west:-6,east:24,south:46,north:56,labels:[[12,23],[45,54],[12,59],[45,67],[81,94],[9,85.5],[38,27],[30,88],[86,50],[67,62]],offsets:[[-4,-8],[4,2],[-5,2],[5,0],[0,0],[-5,0],[10,-7],[4,4],[0,0],[0,0]]},
   '1942':{src:'assets/campaign-atlas-1942-v1.jpg',west:18,east:48,south:46,north:57,labels:[[83,88],[65,64],[47,13],[14,40]]}
 };
 // legends sit in a framed inset on the atlas (Riese and the gold train lie west of the East atlas);
@@ -91,11 +91,13 @@ const CAMPAIGN_ATLASES={
 const ATLAS_INSETS={'1940':{x:64,y:10,w:33,h:20,title:'LEGENDA · 1945',stages:()=>typeof STAGE_LEGEND!=='undefined'?[STAGE_LEGEND]:[]},
   '1942':{x:3,y:68,w:46,h:28,title:'LEGENDY · 1945',stages:()=>typeof BONUS_E!=='undefined'?BONUS_E:[]}};
 const legendName=s=>typeof STAGE_LEGEND!=='undefined'&&s===STAGE_LEGEND?'Baza pod lodem':plSentence((STAGE_INFO[s]||{}).title||'');
+const atlasLabelLeft=p=>p.inset?`${p.lx}%`:`clamp(80px,${p.geo?p.lx:p.x}%,calc(100% - 80px))`;
+function insetLabelStyle(c){const n=ATLAS_INSETS[c.id];return n?`max-width:calc(${n.w/(n.stages().length||1)}% - 6px);`:''}
 function insetPoint(c,s){const n=ATLAS_INSETS[c.id],list=n?n.stages():[],q=list.indexOf(s);if(q<0)return null;
-  const x=n.x+n.w*(q+.5)/list.length;return {x,y:n.y+n.h*.46,anchorX:x,anchorY:n.y+n.h*.46,lx:x,ly:n.y+n.h*.8,geo:true,inset:true}}
+  const x=n.x+n.w*(q+.5)/list.length;return {x,y:n.y+n.h*.46,anchorX:x,anchorY:n.y+n.h*.46,lx:x,ly:n.y+n.h*.88,geo:true,inset:true}}
 function atlasInsetHtml(c){const n=ATLAS_INSETS[c.id];if(!n)return '';const list=n.stages();if(!list.length)return '';
   const missing=list.filter(s=>!c.stages.includes(s)).map(s=>{const p=insetPoint(c,s),si=STAGE_INFO[s]||{};
-    return `<button class="node locked legend" disabled style="left:${p.x}%;top:${p.y}%" title="${esc(si.title||'')} · po ukończeniu kampanii"><span class="nn">${D_ICON.lock}</span></button><div class="lab legend" style="left:${p.lx}%;top:${p.ly}%"><b>LEGENDA</b><i>${esc(legendName(s))}</i></div>`}).join('');
+    return `<button class="node locked legend" disabled style="left:${p.x}%;top:${p.y}%" title="${esc(si.title||'')} · po ukończeniu kampanii"><span class="nn">${D_ICON.lock}</span></button><div class="lab legend" style="left:${atlasLabelLeft(p)};${insetLabelStyle(c)}top:${p.ly}%"><b>LEGENDA</b><i>${esc(legendName(s))}</i></div>`}).join('');
   return `<div class="atlas-inset" style="left:${n.x}%;top:${n.y}%;width:${n.w}%;height:${n.h}%"><span>${n.title}</span></div>${missing}`}
 function campaignRoutePoints(c){
   const b=CAMPAIGN_ATLASES[c.id];if(!b)return routePoints(c.stages.length);
@@ -148,7 +150,7 @@ body.dmenu #dhome{display:block}
 #dhome .node .nn{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;width:100%;height:100%;font:700 13px/1 'Roboto Condensed','Arial Narrow',Arial,sans-serif;color:#f4ecd6}#dhome .node .nn svg{width:13px;height:13px}#dhome .node.next .nn{color:#2a2410}#dhome .node.sel .nn{font-size:15px}
 #dhome .atlas-inset{position:absolute;border:1px solid #e1bd6d99;border-radius:6px;background:#0b1c16c4;box-shadow:0 4px 14px #0008,inset 0 0 0 3px #0b1c1680;pointer-events:none}#dhome .atlas-inset span{position:absolute;left:50%;top:-10px;transform:translateX(-50%);padding:2px 10px;border-radius:3px;background:#0b1c16;border:1px solid #e1bd6d99;font-size:11px;font-weight:700;letter-spacing:.12em;color:#e8d9af;white-space:nowrap}
 #dhome .node.legend{border-style:dashed}#dhome .node.legend:disabled{cursor:default;opacity:.7}#dhome .lab.legend b{color:#e1bd6d}
-#dhome .map.atlas .lab{transform:translate(-50%,-50%);padding:3px 6px;border-radius:4px;background:#0b1c16b8;box-shadow:0 2px 6px #0003}
+#dhome .map.atlas .lab{transform:translate(-50%,-50%);padding:7px 10px;border:1px solid #d5bd7b33;border-radius:7px;background:#0b1c16d9;box-shadow:0 3px 10px #0004}
 #dhome .map.atlas-1940 .geo{left:12px;right:auto}
 #dhome .atlas-theatre{position:absolute;left:66%;top:69%;width:30%;text-align:center;font-size:11px;font-weight:700;letter-spacing:.1em;color:#e8d9af;background:#0b1c16b8;border-radius:3px;padding:3px;pointer-events:none}
 #dhome .map:before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50% 55%,#0c171300 40%,#0c1713aa 100%),linear-gradient(#0c171355,#0c171300 30%)}
@@ -158,8 +160,8 @@ body.dmenu #dhome{display:block}
 #dhome .node.next:before{content:'';position:absolute;inset:6px;border-radius:50%;background:#ffd56e}
 #dhome .node.locked{opacity:.75}#dhome .peek{position:absolute;left:50%;top:14px;transform:translateX(-50%);z-index:3;display:flex;align-items:center;gap:8px;padding:7px 14px;border-radius:16px;background:#0c1713d9;border:1px solid #b69a5a;color:#e7cc8b;font-size:13px;letter-spacing:.06em;white-space:nowrap}#dhome .peek span{width:16px;height:16px}
 #dhome .node.sel{width:42px;height:42px;outline:2px solid #ffe09a;outline-offset:4px}
-#dhome .lab{position:absolute;transform:translateX(-50%);text-align:center;white-space:nowrap;pointer-events:none;text-shadow:0 1px 3px #000,0 0 8px #000}
-#dhome .lab b{display:block;font-size:14px;letter-spacing:.05em;color:#f4ecd6}#dhome .lab i{font-style:normal;font-size:13px;color:#e6dcc0}
+#dhome .lab{position:absolute;transform:translateX(-50%);text-align:center;width:max-content;max-width:160px;white-space:normal;pointer-events:none;text-shadow:0 1px 3px #000,0 0 8px #000}
+#dhome .lab b{display:block;margin-bottom:4px;font-size:10px;line-height:1.2;font-weight:600;letter-spacing:.14em;color:#b8c5ae}#dhome .lab i{display:block;font-style:normal;font-size:18px;line-height:1.15;font-weight:700;letter-spacing:0;color:#f4e8c9}
 #dhome .lab.sel b,#dhome .lab.sel i{color:#ffd56e}
 #dhome .geo{position:absolute;right:12px;bottom:10px;left:auto;width:auto;z-index:3;display:flex;gap:6px;align-items:center;font:inherit;font-size:14px;color:#e8dfc7;background:#0c1713cc;border:1px solid #b69a5a66;border-radius:14px;padding:5px 12px;cursor:pointer}#dhome .geo span{width:16px;height:16px;color:#e7cc8b}
 #dhome .over{position:absolute;left:50%;top:14px;transform:translateX(-50%);z-index:3;background:#2a1d14ee;border:1px solid #c07a4a;color:#f0c9a0;padding:8px 18px;border-radius:8px;font-size:17px;letter-spacing:.04em}
@@ -285,7 +287,7 @@ body.dfly #lpanel{grid-column:1;justify-self:end;align-items:center;text-align:c
           ${c.id==='1940'?'<span class="atlas-theatre">TUNEZJA · 1943</span>':''}
           ${CAMPAIGN_ATLASES[c.id]?atlasInsetHtml(c)+`<svg class="leads" viewBox="0 0 100 100" preserveAspectRatio="none">${pts.filter(p=>p.geo&&!p.inset).map(p=>`<line x1="${p.x}" y1="${p.y}" x2="${p.lx}" y2="${p.ly}"/>`).join('')}</svg>`:''}
           ${pts.map((p,j)=>{const ms=open?missionState(i,j):'locked',si=STAGE_INFO[c.stages[j]]||{},atlas=!!CAMPAIGN_ATLASES[c.id];return `<button class="node ${ms} ${j===k?'sel':''}${p.inset?' legend':''}" data-pick="${j}" style="left:${p.x}%;top:${p.y}%" title="${esc(si.title||'')}">${ms==='done'?D_ICON.check:atlas?`<span class="nn">${p.inset?'★':j+1}</span>`:''}</button>
-            <div class="lab ${j===k?'sel':''}" style="left:${p.geo?p.lx:p.x}%;${p.geo?`top:${p.ly}%`:p.up?`bottom:${100-p.y+5}%`:`top:${p.y+5}%`}"><b>${p.inset?'LEGENDA':'MISJA '+two(j+1)}</b><i>${esc(p.inset?legendName(c.stages[j]):plSentence(si.title||''))}</i></div>`}).join('')}
+            <div class="lab ${j===k?'sel':''}${p.inset?' legend':''}" style="left:${atlasLabelLeft(p)};${p.inset?insetLabelStyle(c):''}${p.geo?`top:${p.ly}%`:p.up?`bottom:${100-p.y+5}%`:`top:${p.y+5}%`}"><b>${p.inset?'LEGENDA':'MISJA '+two(j+1)}</b><i>${esc(p.inset?legendName(c.stages[j]):plSentence(si.title||''))}</i></div>`}).join('')}
           ${open?'':`<div class="peek"><span>${D_ICON.lock}</span>PODGLĄD · ${esc(c.key||'KAMPANIA ZAMKNIĘTA')}</div>`}${open?`<button class="geo" data-act="map"><span>${D_ICON.map}</span>mapa kampanii</button>`:''}</div>
         <div class="right"><div class="art" style="background-image:url(${stageArt(s)})"></div><div class="info">
           <div class="mn">MISJA ${two(k+1)}</div><div class="mt">${esc(info.title||'')}</div><div class="md">${esc(info.date||'')}</div>
