@@ -367,7 +367,7 @@ BRIEF_VOICES[STAGE_STUD]=VO+'e42-studzianki.mp3';
 // whole line also lowered names ("stacji słotwina"), so names, abbreviations and Roman numerals come back.
 const PROPER_WORDS=new Set(('górę cmentarną sanem brodami lwowa wkrą komarowem grodnem frankfurcie kraków krakowa warszawę warszawy warszawa radomskiem bzurze bzura '+
   'słotwina słotwiny brzesko londyn londynem londynu blenheimy maczugi mierieję mieriei studzianek studzianki anglię dieppe skalskiego normandia falaise drezno '+
-  'stalingrad kursk lenino gorlice brody lwów komarów niemnem przemyśl ławica radomsko kresy wisłą wisłę prochorowka trigubowa trigubowej wiarusa wiarus').split(' '));
+  'stalingrad kursk lenino gorlice brody lwów komarów niemnem przemyśl ławica radomsko kresy wisłą wisłę szaniec szańcu szańca prochorowka trigubowa trigubowej wiarusa wiarus').split(' '));
 function plSentence(s,everyWord){
   const lower=String(s||'').toLocaleLowerCase('pl');
   return lower.replace(/[^\s]+/g,(w,at)=>{const bare=w.replace(/[.,:;!?„”"()]/g,'');
