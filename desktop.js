@@ -226,8 +226,18 @@ body.dfly #lpanel{grid-column:1;justify-self:end;align-items:center;text-align:c
 #rpanel .fact{border:1px solid #b69a5a55;border-radius:8px;background:linear-gradient(#142219,#101d17);padding:14px 16px}#rpanel .fact .fh{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:700;letter-spacing:.12em;color:#e1bd6d}#rpanel .fact .fh span{width:22px;height:22px}#rpanel .fact .fh i{margin-left:auto;display:flex;gap:5px}#rpanel .fact .fh i b{width:7px;height:7px;border-radius:50%;background:#3b4a3e}#rpanel .fact .fh i b.on{background:#e1bd6d}#rpanel .fact p{margin:10px 0 0;font-size:16px;line-height:1.4;color:#e8dfc7;letter-spacing:.01em}
 #rpanel .card small{font-size:12px;color:#a9b5a0;letter-spacing:.05em}
 #dask{position:fixed;inset:0;z-index:45;display:none;place-items:center;background:#000a}#dask.on{display:grid}
-#dask div{background:#13211a;border:1px solid #b69a5a;border-radius:10px;padding:22px 26px;text-align:center;width:360px}#dask b{display:block;font-size:24px;color:#f1e3bd;margin-bottom:6px}#dask p{color:#a9b5a0;margin:0 0 16px}
-#dask button{font:inherit;font-size:18px;padding:8px 26px;margin:0 6px;border-radius:6px;border:1px solid #b69a5a;background:#0c1713;color:#e7cc8b;cursor:pointer}#dask button.y{background:linear-gradient(#f3d487,#c39a45);color:#1a1d12;border-color:#ffe09a}`;
+#dask .box{position:relative;width:440px;padding:26px 28px 24px;text-align:center;border:1px solid #b69a5a;border-radius:14px;background:linear-gradient(180deg,#1b2c22,#0f1b15);box-shadow:inset 0 1px 0 #ffffff12,0 0 0 4px #0a120e,0 0 0 5px #b69a5a44,0 18px 50px #000c}
+#dask .ico{width:52px;height:52px;margin:-4px auto 10px;display:grid;place-items:center;border:1px solid #ecd79a99;border-radius:50%;background:linear-gradient(145deg,#293b30,#101e18);box-shadow:inset 0 1px 0 #ffffff18;color:#e7cc8b}#dask .ico svg{width:28px;height:28px}
+#dask b{display:block;font-size:26px;font-weight:800;letter-spacing:.06em;color:#f1e3bd;margin-bottom:6px}
+#dask p{color:#a9b5a0;font-size:15px;margin:0 0 22px;padding-bottom:18px;border-bottom:1px solid #b69a5a44}
+#dask .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#dask button{min-height:52px;padding:8px 14px;border-radius:10px;font:inherit;font-size:18px;font-weight:800;letter-spacing:.06em;cursor:pointer;transition:background .16s,box-shadow .16s,transform .16s,color .16s,border-color .16s}
+#dask button.n{border:1px solid #f7d995;background:linear-gradient(180deg,#f4dba0 0%,#e5bf70 52%,#cda452 100%);color:#18231a;text-shadow:0 1px 0 #fff4;box-shadow:inset 0 1px 0 #fff7,inset 0 -2px 0 #8e6e2d55,0 4px 0 #6c552644,0 8px 18px #0004}
+#dask button.n:hover{background:linear-gradient(180deg,#fbe8b6,#edc97e 52%,#d8ae5b);transform:translateY(-1px)}
+#dask button.y{border:1px solid #b69a5a99;background:linear-gradient(180deg,#1d2e24,#101c16);color:#e7cc8b;box-shadow:inset 0 1px 0 #ffffff10,0 4px 0 #0006}
+#dask button.y:hover{border-color:#d9775f;color:#ffb39f;background:linear-gradient(180deg,#2e211c,#1a1310)}
+#dask button:active{transform:translateY(2px)}
+#dask button:focus-visible{outline:2px solid #ffe2a0;outline-offset:3px}`;
   document.head.appendChild(css);
   const mk=(id,tag='div',parent=document.body)=>{const el=document.createElement(tag);el.id=id;parent.appendChild(el);return el};
   const nav=mk('dnav'),home=mk('dhome'),ask=mk('dask'),sheet=mk('dset');
@@ -246,7 +256,10 @@ body.dfly #lpanel{grid-column:1;justify-self:end;align-items:center;text-align:c
     else if(b.dataset.act==='sound')setGameMuted(!muted);
     else if(b.dataset.act==='settings'){if(document.body.classList.contains('dfly'))paused=true;deskSettings=!deskSettings}
     deskSign=flySign='';tick()});
-  ask.innerHTML='<div><b>PRZERWAĆ LOT?</b><p>Wynik tego lotu nie zostanie zapisany.</p><button class="y" data-y="1">PRZERWIJ</button><button data-n="1">LEĆ DALEJ</button></div>';
+  ask.innerHTML='<div class="box" role="alertdialog" aria-labelledby="dask-t" aria-describedby="dask-p"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/></svg></div><b id="dask-t">PRZERWAĆ LOT?</b><p id="dask-p">Wynik tego lotu nie zostanie zapisany.</p><div class="row"><button class="y" data-y="1">PRZERWIJ</button><button class="n" data-n="1">LEĆ DALEJ</button></div></div>';
+  // Esc or Enter keeps flying; the safe choice has the focus
+  ask.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();ask.querySelector('.n').click()}});
+  new MutationObserver(()=>{if(ask.classList.contains('on'))ask.querySelector('.n').focus()}).observe(ask,{attributes:true,attributeFilter:['class']});
   ask.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
     if(b.dataset.y){deskTab=deskAsk||'play';abortFlight()}else{paused=false;deskAsk=false}ask.classList.remove('on');deskSign=flySign='';tick()});
 
