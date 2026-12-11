@@ -135,13 +135,15 @@ const deskBrief=()=>typeof document!=='undefined'&&!!document.body&&!!document.b
 const ORDER_ART={x:14,y:14,w:572,h:400},ORDER_MAP={x:438,y:28,w:134,h:100},ORDER_GO={x:36,y:706,w:528,h:54};
 // Dedicated briefing paintings; the terrain in flight keeps its original artwork.
 const missionIllustrationFiles={1:'assets/gorlice-briefing-v1.jpg',[STAGE_PRZEMYSL]:'assets/przemysl-briefing-v1.jpg',2:'assets/san-briefing-v1.jpg',[STAGE_LAWICA]:'assets/lawica-briefing-v1.jpg',3:'assets/brody-briefing-v1.jpg',[STAGE_LWOW]:'assets/lwow-briefing-v1.jpg',[STAGE_WKRA]:'assets/wkra-briefing-v1.jpg',[STAGE_KOMAROW]:'assets/komarow-briefing-v1.jpg',[STAGE_NIEMEN]:'assets/niemen-briefing-v1.jpg'};
+missionIllustrationFiles[STAGE_WARSZAWA]='assets/warszawa-briefing-v1.webp';
 const missionIllustrations={};
 for(const [n,src]of Object.entries(missionIllustrationFiles)){
   const art=missionIllustrations[n]={image:new Image(),ready:false};
-  art.image.onload=()=>{art.ready=true};art.image.src=src;
+  art.image.onload=()=>{art.ready=true};
+  art.load=()=>{if(!art.started){art.started=true;art.image.src=src}return art};
 }
 function drawMissionIllustration(n,r){
-  const art=missionIllustrations[n];if(!art||!art.ready)return false;
+  const art=missionIllustrations[n];if(!art)return false;art.load();if(!art.ready)return false;
   const im=art.image,k=Math.max(r.w/im.naturalWidth,r.h/im.naturalHeight),w=r.w/k,h=r.h/k;
   ctx.drawImage(im,(im.naturalWidth-w)/2,(im.naturalHeight-h)/2,w,h,r.x,r.y,r.w,r.h);return true;
 }

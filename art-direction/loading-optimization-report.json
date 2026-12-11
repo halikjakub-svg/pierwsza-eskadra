@@ -1,0 +1,9 @@
+{
+  "date":"2026-12-11",
+  "baseline_commit":"54054fb",
+  "measurement":"Unique programmatic image requests during script initialization, measured in the existing game test sandbox. Excludes CSS backgrounds, audio, scripts and time-to-load; not a network speed benchmark.",
+  "before":{"files":80,"bytes":17445204},
+  "after":{"files":51,"bytes":3641412},
+  "changes":["Future mission briefing illustrations load on demand","Intro scenery loads when its intro starts","Hidden canvas campaign backgrounds load on first use","DOM home screen skips hidden canvas painting","53 root PNG assets use smaller lossless WebP derivatives with content hashes","Visible pixels and dimensions verified unchanged","Existing JPEG artwork is not recompressed","Only the next visible atlas is warmed after startup finishes","Cached pictures avoid redundant background downloads"],
+  "audio":"No recorded voice files or voice mappings changed"
+}

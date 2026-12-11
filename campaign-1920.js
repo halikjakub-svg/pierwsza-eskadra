@@ -46,7 +46,7 @@ zoneInfo=function(){
 };
 
 // ---------- aircraft of the Red Air Fleet
-function artSprite(src){const o={sprite:null},im=new Image();im.onload=()=>{o.sprite={image:im,x:0,y:0,w:im.naturalWidth,h:im.naturalHeight}};im.onerror=()=>{o.sprite=null};im.src=src;return o}
+function artSprite(src,lazy=false){const o={sprite:null},im=new Image();let started=false,sprite=null;im.onload=()=>{sprite={image:im,x:0,y:0,w:im.naturalWidth,h:im.naturalHeight};if(!lazy)o.sprite=sprite};im.onerror=()=>{sprite=null;if(!lazy)o.sprite=null};o.load=()=>{if(!started){started=true;im.src=src}return o};if(lazy)Object.defineProperty(o,'sprite',{get(){o.load();return sprite}});else o.load();return o}
 const nieuportArt=artSprite(aircraftCatalog['nieuport-24bis'].art),strutterArt=artSprite(aircraftCatalog['sopwith-strutter'].art),
   spadArt=artSprite(aircraftCatalog['spad-vii'].art),redMurometsArt=artSprite('assets/muromets-red-star-v1.png');
 const foe1920=spriteSources.foe,muromets1920=spriteSources.muromets;

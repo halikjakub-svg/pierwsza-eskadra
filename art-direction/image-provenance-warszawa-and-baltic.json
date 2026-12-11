@@ -1,0 +1,8 @@
+{
+  "generated": "2026-12-11",
+  "tool": "OpenAI image_gen (built-in)",
+  "images": [
+    {"file":"assets/warszawa-briefing-v1.webp","source":"exec-65d89405-d9b9-4fca-934a-047834b74939.png","prompt_summary":"Landscape painterly 1939 aviation briefing, matching hero-1939 and San briefing artwork: Polish olive PZL P.11c gull-wing monoplane with checkerboards banking toward three distant Heinkel He 111 bombers over pre-war Warsaw, Vistula, bridges and Old Town. No modern skyline, text or UI."},
+    {"file":"assets/campaign-atlas-1939-v2.webp","source":"exec-57712e8a-a7bc-42cc-8efc-ad80705cc7ee.png","bounds":{"west":17,"east":27,"south":48,"north":56},"prompt_summary":"Square north-up illustrated miniature atlas matching the previous campaign map. Expand north to show Baltic Sea, Bay of Gdansk, narrow Hel peninsula and Westerplatte harbour. Continuous Polish landscape with Warsaw, Krakow, Brzesko railway, Radomsko column, Bzura marsh bridge and eastern railway. No text, UI pins or routes.","note":"Illustrative scenery. Interactive mission coordinates are projected independently; coastal pins are slightly displaced for legibility."}
+  ]
+}

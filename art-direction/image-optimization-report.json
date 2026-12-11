@@ -1,0 +1,320 @@
+[
+  {
+    "source": "albatros-topdown-v1.png",
+    "originalBytes": 62580,
+    "optimizedBytes": 53984,
+    "visiblePixelsIdentical": true
+  },
+  {
+    "source": "armoured-car-v1.png",
+    "originalBytes": 128040,
+    "optimizedBytes": 123566,
+    "visiblePixelsIdentical": true
+  },
+  {
+    "source": "armoured-train-v1.png",
+    "originalBytes": 77811,
+    "optimizedBytes": 69586,
+    "visiblePixelsIdentical": true
+  },
+  {
+    "source": "balilla-topdown-v1.png",
+    "originalBytes": 146591,
+    "optimizedBytes": 130650,
+    "visiblePixelsIdentical": true
+  },
+  {
+    "source": "bf-109-topdown-v1.png",
+    "originalBytes": 27877,
+    "optimizedBytes": 25506,
+    "visiblePixelsIdentical": true
+  },
+  {
+    "source": "bf-110-topdown-v1.png",
+    "originalBytes": 36824,
+    "optimizedBytes": 33578,
+    "visiblePixelsIdentical": true
+  },
+  {
+    "source": "blenheim-topdown-v1.png",
+    "originalBytes": 57794,
+    "optimizedBytes": 49266,
+    "visiblePixelsIdentical": true
+  },
+  {
+    "source": "bowser-topdown-v1.png",
+    "originalBytes": 27522,
+    "optimizedBytes": 25858,
+    "visiblePixelsIdentical": true
+  },
+  {
+    "source": "cavalry-gallop-v1.png",
+    "originalBytes": 94121,
+    "optimizedBytes": 91978,
+    "visiblePixelsIdentical": true
+  },
+  {
+    "source": "cloud-a-v1.png",
+    "originalBytes": 210035,
+    "optimizedBytes": 157282,
+    "visiblePixelsIdentical": true
+  },
+  {
+    "source": "cloud-b-v1.png",
+    "originalBytes": 209010,
+    "optimizedBytes": 157404,
+    "visiblePixelsIdentical": true
+  },
+  {
+    "source": "do-17-topdown-v1.png",
+    "originalBytes": 38890,
+    "optimizedBytes": 35172,
+    "visiblePixelsIdentical": true
+  },
+  {
+    "source": "do-217-topdown-v1.png",
+    "originalBytes": 46697,
+    "optimizedBytes": 40806,
+    "visiblePixelsIdentical": true
+  },
+  {
+    "source": "evacuation-train-topdown-v1.png",
+    "originalBytes": 44327,
+    "optimizedBytes": 39124,
+    "visiblePixelsIdentical": true
+  },
+  {
+    "source": "flak-halftrack-topdown-v1.png",
+    "originalBytes": 23310,
+    "optimizedBytes": 21656,
+    "visiblePixelsIdentical": true
+  },
+  {
+    "source": "fokker-dvii-topdown-v1.png",
+    "originalBytes": 46402,
+    "optimizedBytes": 39434,
+    "visiblePixelsIdentical": true
+  },
+  {
+    "source": "frankfurt-airfield-v1.png",
+    "originalBytes": 295760,
+    "optimizedBytes": 282566,
+    "visiblePixelsIdentical": true
+  },
+  {
+    "source": "fw-190-topdown-v1.png",
+    "originalBytes": 44300,
+    "optimizedBytes": 38516,
+    "visiblePixelsIdentical": true
+  },
+  {
+    "source": "grodno-fort-v1.png",
+    "originalBytes": 232230,
+    "optimizedBytes": 219182,
+    "visiblePixelsIdentical": true
+  },
+  {
+    "source": "halifax-topdown-v1.png",
+    "originalBytes": 56908,
+    "optimizedBytes": 48050,
+    "visiblePixelsIdentical": true
+  },
+  {
+    "source": "he-111-topdown-v1.png",
+    "originalBytes": 53343,
+    "optimizedBytes": 45998,
+    "visiblePixelsIdentical": true
+  },
+  {
+    "source": "hs-123-topdown-v1.png",
+    "originalBytes": 37402,
+    "optimizedBytes": 31778,
+    "visiblePixelsIdentical": true
+  },
+  {
+    "source": "hurricane-303-topdown-v1.png",
+    "originalBytes": 47932,
+    "optimizedBytes": 40810,
+    "visiblePixelsIdentical": true
+  },
+  {
+    "source": "i-153-topdown-v1.png",
+    "originalBytes": 52991,
+    "optimizedBytes": 47336,
+    "visiblePixelsIdentical": true
+  },
+  {
+    "source": "i-16-topdown-v1.png",
+    "originalBytes": 43710,
+    "optimizedBytes": 39994,
+    "visiblePixelsIdentical": true
+  },
+  {
+    "source": "il2-topdown-v1.png",
+    "originalBytes": 20159,
+    "optimizedBytes": 17190,
+    "visiblePixelsIdentical": true
+  },
+  {
+    "source": "jak1-topdown-v1.png",
+    "originalBytes": 14576,
+    "optimizedBytes": 13054,
+    "visiblePixelsIdentical": true
+  },
+  {
+    "source": "ju-87b-topdown-v1.png",
+    "originalBytes": 37621,
+    "optimizedBytes": 34868,
+    "visiblePixelsIdentical": true
+  },
+  {
+    "source": "ju52-topdown-v1.png",
+    "originalBytes": 27457,
+    "optimizedBytes": 25160,
+    "visiblePixelsIdentical": true
+  },
+  {
+    "source": "lancaster-topdown-v1.png",
+    "originalBytes": 61965,
+    "optimizedBytes": 52464,
+    "visiblePixelsIdentical": true
+  },
+  {
+    "source": "lorry-topdown-v1.png",
+    "originalBytes": 24998,
+    "optimizedBytes": 22222,
+    "visiblePixelsIdentical": true
+  },
+  {
+    "source": "lvg-cv-topdown-v1.png",
+    "originalBytes": 38612,
+    "optimizedBytes": 32716,
+    "visiblePixelsIdentical": true
+  },
+  {
+    "source": "morane-l-red-star-v1.png",
+    "originalBytes": 71494,
+    "optimizedBytes": 62584,
+    "visiblePixelsIdentical": true
+  },
+  {
+    "source": "morane-l-topdown-v1.png",
+    "originalBytes": 75821,
+    "optimizedBytes": 66134,
+    "visiblePixelsIdentical": true
+  },
+  {
+    "source": "muromets-red-star-v1.png",
+    "originalBytes": 92597,
+    "optimizedBytes": 82544,
+    "visiblePixelsIdentical": true
+  },
+  {
+    "source": "muromets-topdown-v1.png",
+    "originalBytes": 96614,
+    "optimizedBytes": 85576,
+    "visiblePixelsIdentical": true
+  },
+  {
+    "source": "mustang-topdown-v1.png",
+    "originalBytes": 49496,
+    "optimizedBytes": 40620,
+    "visiblePixelsIdentical": true
+  },
+  {
+    "source": "nieuport-24bis-topdown-v1.png",
+    "originalBytes": 130834,
+    "optimizedBytes": 118644,
+    "visiblePixelsIdentical": true
+  },
+  {
+    "source": "orp-gryf-topdown-v1.png",
+    "originalBytes": 134442,
+    "optimizedBytes": 91022,
+    "visiblePixelsIdentical": true
+  },
+  {
+    "source": "orp-wicher-topdown-v1.png",
+    "originalBytes": 98342,
+    "optimizedBytes": 66792,
+    "visiblePixelsIdentical": true
+  },
+  {
+    "source": "panzer-topdown-v1.png",
+    "originalBytes": 21812,
+    "optimizedBytes": 20290,
+    "visiblePixelsIdentical": true
+  },
+  {
+    "source": "przemysl-fort-v1.png",
+    "originalBytes": 254578,
+    "optimizedBytes": 242546,
+    "visiblePixelsIdentical": true
+  },
+  {
+    "source": "pzl-p11c-topdown-v1.png",
+    "originalBytes": 37797,
+    "optimizedBytes": 32106,
+    "visiblePixelsIdentical": true
+  },
+  {
+    "source": "pzl-p23-topdown-v1.png",
+    "originalBytes": 32388,
+    "optimizedBytes": 26554,
+    "visiblePixelsIdentical": true
+  },
+  {
+    "source": "r-5-topdown-v1.png",
+    "originalBytes": 65609,
+    "optimizedBytes": 58800,
+    "visiblePixelsIdentical": true
+  },
+  {
+    "source": "sb-topdown-v1.png",
+    "originalBytes": 65793,
+    "optimizedBytes": 60012,
+    "visiblePixelsIdentical": true
+  },
+  {
+    "source": "schleswig-holstein-topdown-v1.png",
+    "originalBytes": 127899,
+    "optimizedBytes": 86210,
+    "visiblePixelsIdentical": true
+  },
+  {
+    "source": "sopwith-strutter-topdown-v1.png",
+    "originalBytes": 166215,
+    "optimizedBytes": 148552,
+    "visiblePixelsIdentical": true
+  },
+  {
+    "source": "spad-vii-topdown-v1.png",
+    "originalBytes": 147063,
+    "optimizedBytes": 130162,
+    "visiblePixelsIdentical": true
+  },
+  {
+    "source": "spitfire-topdown-v1.png",
+    "originalBytes": 47996,
+    "optimizedBytes": 42470,
+    "visiblePixelsIdentical": true
+  },
+  {
+    "source": "supply-train-v1.png",
+    "originalBytes": 71633,
+    "optimizedBytes": 66208,
+    "visiblePixelsIdentical": true
+  },
+  {
+    "source": "uboot-topdown-v1.png",
+    "originalBytes": 191996,
+    "optimizedBytes": 158434,
+    "visiblePixelsIdentical": true
+  },
+  {
+    "source": "v1-topdown-v1.png",
+    "originalBytes": 23345,
+    "optimizedBytes": 20108,
+    "visiblePixelsIdentical": true
+  }
+]

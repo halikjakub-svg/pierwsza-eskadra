@@ -1,7 +1,7 @@
 // Short intro scenes before the three Dywizjon 303 briefings, on the computer only (desktop.js deskMode).
 // Drawn in code from the game's own terrain and sprites: about five seconds, skipped with a key or a click.
 const INTRO_LEN=5.2,INTRO_FADE=.6;
-const introImg=src=>{if(typeof Image==='undefined')return {};const i=new Image();i.src=src;return i};
+const introImg=src=>{if(typeof Image==='undefined')return {};const i=new Image();let started=false;i.load=()=>{if(!started){started=true;i.src=src}};return i};
 const INTRO_ART={[STAGE_303A]:introImg('assets/hertford-1940-v1.jpg'),[STAGE_303B]:introImg('assets/kent-1940-v1.jpg'),[STAGE_LONDYN]:introImg('assets/london-1940-v1.jpg')};
 const INTRO_TEXT={[STAGE_303A]:['DYWIZJON 303','NORTHOLT · 30 SIERPNIA 1940'],[STAGE_303B]:['DYWIZJON 303','NAD KENTEM · 6 WRZEŚNIA 1940'],[STAGE_LONDYN]:['DYWIZJON 303','NAD LONDYNEM · 15 WRZEŚNIA 1940']};
 let intro=null;
@@ -10,6 +10,7 @@ const ease=x=>x<0?0:x>1?1:x*x*(3-2*x);
 
 // The terrain, filling the screen, scrolled (and in London slowly zoomed) by the camera.
 function introGround(img,scroll,zoom){
+  if(img&&img.load)img.load();
   if(!img||!img.complete||!img.naturalWidth){ctx.fillStyle='#24331f';ctx.fillRect(0,0,W,H);return}
   const k=W/img.naturalWidth*zoom,h=img.naturalHeight*k,y=Math.min(0,H-h)+scroll*(h-H);
   ctx.drawImage(img,(W-img.naturalWidth*k)/2,Math.min(0,Math.max(H-h,y)),img.naturalWidth*k,h);
@@ -65,7 +66,7 @@ startStage=function(n){introStartStage(n);intro=INTRO_SCENE[n]&&briefing&&deskMo
 const introStart=start;
 start=function(){introStart();if(!intro&&briefing&&INTRO_SCENE[stage]&&deskMode()&&briefing.age===0)intro={n:stage,age:0}};
 const introUpdate=update;
-update=function(dt){if(introOn()){intro.age+=dt;if(intro.age>=INTRO_LEN)intro=null;return}if(state!=='play')intro=null;introUpdate(dt)};
+update=function(dt){if(introOn()){const image=INTRO_ART[intro.n];if(image&&image.load)image.load();if(image&&image.complete===false)return;intro.age+=dt;if(intro.age>=INTRO_LEN)intro=null;return}if(state!=='play')intro=null;introUpdate(dt)};
 const introDraw=draw;
 draw=function(){introDraw();if(introOn())drawIntro()};
 const introPointer=canvas.onpointerdown;

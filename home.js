@@ -12,7 +12,7 @@ Object.assign(CAMPAIGNS[0],{id:'1915',name:'ZWIADOWCY',years:'1915–1920',title
 Object.assign(CAMPAIGNS[1],{id:'1939',name:'WOJNA OBRONNA',years:'1–16 IX 1939',title:'WOJNA OBRONNA 1939',last:STAGE_KRESY,key:'UKOŃCZ KAMPANIĘ „ZWIADOWCY”',bg:'assets/warszawa-1939-v1.jpg',bgAt:.1,plane:'assets/pzl-p11c-topdown-v1.png'});
 for(const c of CAMPAIGNS){
   c.stages=[];for(let s=c.first,guard=0;guard<40;guard++){c.stages.push(s);if(s===c.last)break;s=nextStageId(s)}
-  c.bgArt=artSprite(c.bg);c.planeArt=artSprite(c.plane);
+  c.bgArt=artSprite(c.bg,true);c.planeArt=artSprite(c.plane);
 }
 const campaignOfStage=n=>Math.max(0,CAMPAIGNS.findIndex(c=>c.stages.includes(n)));
 

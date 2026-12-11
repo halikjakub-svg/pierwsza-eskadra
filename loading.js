@@ -11,7 +11,7 @@ const LOAD={asked:0,done:0,bytes:0,shown:false,finished:false,start:typeof perfo
     set(v){if(!LOAD.finished&&!this.__counted&&typeof v==='string'&&!v.startsWith('blob:')&&!v.startsWith('data:')){this.__counted=true;LOAD.asked++;
       const done=()=>{LOAD.done++;try{const e=performance.getEntriesByName(this.src)[0];if(e)LOAD.bytes+=e.encodedBodySize||e.transferSize||0}catch{}loadingPaint()};
       this.addEventListener('load',done,{once:true});this.addEventListener('error',done,{once:true})}
-      d.set.call(this,v)}});
+      d.set.call(this,typeof imageAsset==='function'?imageAsset(v):v)}});
   // the overlay
   const css=document.createElement('style');css.textContent=
     '#loading{position:fixed;inset:0;z-index:50;display:flex;text-align:center;padding:0 18px;box-sizing:border-box;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:radial-gradient(ellipse at 50% 35%,#24382b 0,#0c1713 70%);color:#e8dfc7;font-family:Georgia,serif;transition:opacity .5s}'+
@@ -60,3 +60,16 @@ function lazyScene(s,src){
   return s;
 }
 const sceneProgress=s=>!s?1:s.ready?1:s.total?Math.min(.98,s.got/s.total):0;
+
+// Warm only the next visible screen, once startup downloads have finished.
+const warmImages=new Map();
+function warmImage(src,priority='low'){
+  if(typeof Image==='undefined'||warmImages.has(src))return;
+  const image=new Image();warmImages.set(src,image);image.fetchPriority=priority;image.decoding='async';image.src=src;
+}
+const queuedWarmImages=new Set();
+function warmImageLater(src){
+  if(typeof document==='undefined'||queuedWarmImages.has(src))return;queuedWarmImages.add(src);
+  const run=()=>{if(!LOAD.finished){setTimeout(run,250);return}if(typeof requestIdleCallback==='function')requestIdleCallback(()=>warmImage(src),{timeout:3000});else setTimeout(()=>warmImage(src),500)};
+  if(document.readyState==='complete')run();else addEventListener('load',run,{once:true});
+}

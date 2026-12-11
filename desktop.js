@@ -26,7 +26,7 @@ const D_ICON={
   rocket:'<svg viewBox="0 0 24 24"><path d="M12 2.5c2.5 2 3.5 5 3.5 8.5v5h-7v-5c0-3.5 1-6.5 3.5-8.5zM8.5 13 6 16v3l2.5-2m7-4L18 16v3l-2.5-2M10.5 19.5h3l-1.5 2.5z" fill="currentColor"/></svg>'};
 const EMBLEM='<svg viewBox="0 0 120 60" aria-hidden="true"><g fill="#d9b45f">'+[0,1,2,3].map(i=>`<path d="M6 ${20+i*6}h${40-i*7}l3 3H${9+i*3}z"/><path d="M114 ${20+i*6}h-${40-i*7}l-3 3H${111-i*3}z"/>`).join('')+'</g><circle cx="60" cy="30" r="19" fill="#13211a" stroke="#d9b45f" stroke-width="3"/><g transform="translate(49 19)"><rect width="22" height="22" fill="#f2efe6"/><rect width="5.5" height="5.5" fill="#c8323a"/><rect x="11" width="5.5" height="5.5" fill="#c8323a"/><rect x="5.5" y="5.5" width="5.5" height="5.5" fill="#c8323a"/><rect x="16.5" y="5.5" width="5.5" height="5.5" fill="#c8323a"/><rect y="11" width="5.5" height="5.5" fill="#c8323a"/><rect x="11" y="11" width="5.5" height="5.5" fill="#c8323a"/><rect x="5.5" y="16.5" width="5.5" height="5.5" fill="#c8323a"/><rect x="16.5" y="16.5" width="5.5" height="5.5" fill="#c8323a"/></g></svg>';
 const deskMode=()=>typeof innerWidth!=='undefined'&&!phoneMode();
-const stageArt=s=>missionIllustrationFiles[s]||((sceneFor(s)||{}).src||CAMPAIGNS[campaignOfStage(s)].bg);
+const stageArt=s=>{const src=missionIllustrationFiles[s]||((sceneFor(s)||{}).src||CAMPAIGNS[campaignOfStage(s)].bg);if(typeof warmImage==='function')warmImage(src,'high');return src};
 const two=n=>String(n).padStart(2,'0');
 const flightPhase=()=>{const f=typeof finale!=='undefined'&&finale;if(f||(bossSpawned&&!boss))return 3;if(boss)return 2;return 1};
 const PHASES=['PATROL','CEL','POWRÓT'];
@@ -82,7 +82,7 @@ const CAMPAIGN_ATLAS={src:'assets/campaign-atlas-1915-v1.jpg',west:15,east:27,so
 const ATLAS_LABELS=[[45,89],[63,93],[54,67],[15.25,32],[89,69],[84,88],[45,29],[75,59],[75,12]];
 const CAMPAIGN_ATLASES={
   '1915':{...CAMPAIGN_ATLAS,labels:ATLAS_LABELS},
-  '1939':{src:'assets/campaign-atlas-1939-v1.jpg',west:17,east:27,south:48,north:54.5,labels:[[22,79],[47,27],[8,14],[30,7],[24.5,46],[45,77],[23,29],[78,81]]},
+  '1939':{src:'assets/campaign-atlas-1939-v2.webp',west:17,east:27,south:48,north:56,labels:[[22,82],[47,40],[8,30],[30,12],[24.5,56],[45,81],[26,43],[84,82.5]],offsets:[[0,0],[0,0],[-3,3],[3,-3],[0,0],[0,0],[0,0],[0,0]]},
   '1940':{src:'assets/campaign-atlas-1940-v1.jpg',west:-6,east:24,south:46,north:56,labels:[[12,25],[31,54],[7,42],[33,67],[81,96],[9,77],[38,33],[29,84],[86,47],[65,42]],offsets:[[-4,-8],[4,2],[-5,2],[5,0],[0,0],[-5,0],[10,-7],[4,4],[0,0],[0,0]]},
   '1942':{src:'assets/campaign-atlas-1942-v1.jpg',west:18,east:48,south:46,north:57,labels:[[83,88],[65,64],[47,13],[14,40]]}
 };
@@ -273,6 +273,7 @@ body.dfly #lpanel{grid-column:1;justify-self:end;align-items:center;text-align:c
     if(deskTab==='welcome'){
       const ci=CAMPAIGNS.findIndex((cc,j)=>cc.open()&&!campaignDone(j)),j=ci<0?0:ci,k=nextMission(j),s=CAMPAIGNS[j].stages[k],info=STAGE_INFO[s]||{};
       const returning=serviceTotal>0||CAMPAIGNS.some((cc,q)=>clearedCount(q)>0);
+      if(typeof warmImageLater==='function')warmImageLater(CAMPAIGN_ATLASES[CAMPAIGNS[j].id].src);
       body=`<section class="box welcome" aria-labelledby="welcome-title" style="--welcome-art:url('${stageArt(s)}')"><div class="welcome-copy"><div class="welcome-kicker">ODPRAWA W ESKADRZE · 1915–1945</div><button class="welcome-audio" data-welcome-audio hidden>♫ WŁĄCZ MUZYKĘ ODPRAWY</button><h1 id="welcome-title">Niebo czeka.<br>Dołącz do eskadry.</h1><p>Od drewnianych dwupłatowców po myśliwce II wojny światowej. Wykonuj misje, poznawaj maszyny i wracaj do bazy.</p><div class="welcome-mission"><span>${returning?'TWÓJ NASTĘPNY LOT':'PIERWSZA MISJA'}</span><b>${esc(info.title||'GORLICE')}</b><small>${esc(info.date||'')} · ${esc(planeName(s))} · ${minutesText(missionMinutes(s))}</small></div><button class="go" data-welcome="fly" data-campaign="${j}" data-mission="${k}"><span class="flight-icon" aria-hidden="true">${lifeIcon(s)}</span>${returning?'KONTYNUUJ KAMPANIĘ':'ROZPOCZNIJ PIERWSZY LOT'}</button><button class="tr" data-welcome="train" data-campaign="${j}" data-mission="${k}">POZNAJ STEROWANIE · TRENING</button><button class="welcome-browse" data-welcome="browse">Przejrzyj kampanie →</button></div><div class="welcome-caption">${esc(info.title||'')}<span>${esc(info.date||'')}</span></div></section><div class="welcome-features"><div><b>4 KAMPANIE</b><span>Kolejne rozdziały lotniczej historii</span></div><div><b>HISTORYCZNE MASZYNY</b><span>Poznaj samoloty kolejnych epok</span></div><div><b>WALKA O REKORD</b><span>Wracaj do misji i doskonal swoje loty</span></div></div>`;
     }else if(deskTab==='play'){
       const k=deskPick[i]!==undefined?deskPick[i]:nextMission(i),s=c.stages[k],info=STAGE_INFO[s]||{},st=open?missionState(i,k):'locked',goal=GOALS[s]||[];
@@ -390,6 +391,8 @@ body.dfly #lpanel{grid-column:1;justify-self:end;align-items:center;text-align:c
 // ---------- under the game, the stage of the flight in place of the keyboard strip
 const deskDraw=draw;
 draw=function(){
+  // The DOM menu already paints this screen; avoid drawing (and loading) hidden canvas tiles.
+  if(onMenu()&&!mapOpen&&typeof document!=='undefined'&&document.body&&((typeof deskMode==='function'&&deskMode())||(typeof document.getElementById==='function'&&document.getElementById('mhome')?.classList.contains('on'))))return;
   deskDraw();
   if(typeof document==='undefined'||!document.body||!document.body.classList||!document.body.classList.contains('dfly'))return;
   if(state!=='play'||(typeof briefing!=='undefined'&&briefing))return;
