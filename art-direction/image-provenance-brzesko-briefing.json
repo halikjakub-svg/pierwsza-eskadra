@@ -1,0 +1,10 @@
+{
+  "generated":"2026-12-11",
+  "tool":"OpenAI image_gen (built-in)",
+  "file":"assets/brzesko-briefing-v1.webp",
+  "source":"exec-d75bb01c-4eee-47cc-885b-a45f6f580327.png",
+  "style_references":["assets/krakow-briefing-v1.webp","assets/warszawa-briefing-v1.webp"],
+  "historical_references":"art-direction/brzesko-briefing-references.json",
+  "prompt_summary":"Landscape 3:2 painterly Brzesko/Slotwina mission, afternoon September 5th 1939. Continuous artistically compressed aerial landscape: evacuation steam train beside prewar provincial station in foreground; Wolny family white two-storey manor with dark hipped roof, central attic and broad timber veranda, park, pond and former mill/coffee-factory outbuildings; Brzesko market and St James church; Okocim brewery brick halls and chimneys farther away. Olive Polish P.11c with checkerboards above, two tiny incoming He 111s in distance. No postwar winery, modern railway infrastructure, silos, text or UI.",
+  "note":"Local preview. Artistic illustration inspired by documented places; not documentary cartography or an exact architectural reconstruction. Gameplay terrain and voice files unchanged."
+}

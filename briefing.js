@@ -137,6 +137,7 @@ const ORDER_ART={x:14,y:14,w:572,h:400},ORDER_MAP={x:438,y:28,w:134,h:100},ORDER
 const missionIllustrationFiles={1:'assets/gorlice-briefing-v1.jpg',[STAGE_PRZEMYSL]:'assets/przemysl-briefing-v1.jpg',2:'assets/san-briefing-v1.jpg',[STAGE_LAWICA]:'assets/lawica-briefing-v1.jpg',3:'assets/brody-briefing-v1.jpg',[STAGE_LWOW]:'assets/lwow-briefing-v1.jpg',[STAGE_WKRA]:'assets/wkra-briefing-v1.jpg',[STAGE_KOMAROW]:'assets/komarow-briefing-v1.jpg',[STAGE_NIEMEN]:'assets/niemen-briefing-v1.jpg'};
 missionIllustrationFiles[STAGE_WARSZAWA]='assets/warszawa-briefing-v1.webp';
 missionIllustrationFiles[STAGE_KRAKOW]='assets/krakow-briefing-v1.webp';
+missionIllustrationFiles[STAGE_BRZESKO]='assets/brzesko-briefing-v1.webp';
 const missionIllustrations={};
 for(const [n,src]of Object.entries(missionIllustrationFiles)){
   const art=missionIllustrations[n]={image:new Image(),ready:false};

@@ -1,0 +1,14 @@
+{
+  "date":"2026-12-11",
+  "purpose":"Local Brzesko / Slotwina 1939 mission illustration",
+  "user_clarification":"The winery site means the Wolny family estate (Majątek Wolnych).",
+  "references":[
+    {"url":"https://rodzinawolnych.wordpress.com/8-2/slotwina-oni-tam-zyli/","use":"Primary family archive: estate, manor photographs and former coffee business; coffee production ceased around 1923."},
+    {"url":"https://www.informatorbrzeski.pl/slotwina-pamiec-miejsca-od-zelenskich-i-swiata-mlodej-polski-po-kawe-wolnego/","use":"Estate history and archival manor image observed in browser: pale two-storey rectangular house, dark hipped roof, central attic pavilion, broad timber veranda, park and pond. Postwar winery construction began in 1960."},
+    {"url":"https://brzesko.ws/_brzesko/documents/Historia/Slotwina/jf_utw_slotwina.html","use":"Railway and estate history; period manor, park, pond and industrial outbuildings."},
+    {"url":"https://www.perlypolski.pl/miasta-i-wsie/galeria/182-brzesko/297/92-okocim-na-starych-pocztowkach/297","use":"Historical Okocim brewery postcard: clustered brick industrial roofs and tall narrow chimneys."},
+    {"url":"https://brzesko.ws/DesktopDefault.aspx?tabID=3546","use":"Index of interwar market-square photographs."}
+  ],
+  "composition":"Artistically compressed continuous aerial view from Slotwina toward Brzesko: evacuation steam train/station foreground, Wolny estate/park/pond middle ground, town market and Okocim brewery farther away. PZL P.11c in the upper foreground.",
+  "limitations":"Illustration inspired by the documented landmarks, not a surveyed layout or architectural reconstruction. No postwar winery, electric railway catenary or modern brewery silos."
+}
