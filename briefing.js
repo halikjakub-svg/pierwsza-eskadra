@@ -215,6 +215,10 @@ start=function(){const before=credits;briefStart();if(credits<before&&briefsOn&&
 // Narrator and music (ElevenLabs Music, one track per campaign). The order card is read aloud (voice
 // "George", eleven_multilingual_v2); a quiet looping bed plays under both pages and fades out
 // when the flight starts. SPACE cuts the voice. Both follow the master mute (M).
+// Briefings re-recorded in Jakub's own voice keep their file names; the revision makes browsers
+// (GitHub Pages lets them keep a file 10 minutes) fetch the new take. Bump it on every new take.
+const VOICE_REV={'gorlice.mp3':3,'przemysl.mp3':2};
+const voiceUrl=src=>{if(!src)return src;const v=VOICE_REV[src.split('/').pop()];return v?src+'?v='+v:src};
 const VO='assets/audio/voice/',BRIEF_VOICES={1:VO+'gorlice.mp3',[STAGE_PRZEMYSL]:VO+'przemysl.mp3',2:VO+'san.mp3',[STAGE_LAWICA]:VO+'lawica.mp3',3:VO+'brody.mp3',[STAGE_LWOW]:VO+'lwow.mp3',[STAGE_WKRA]:VO+'wkra.mp3',[STAGE_KOMAROW]:VO+'komarow.mp3',[STAGE_NIEMEN]:VO+'niemen.mp3',[STAGE_KRAKOW]:VO+'krakow.mp3',[STAGE_WARSZAWA]:VO+'warszawa.mp3',[STAGE_RADOMSKO]:VO+'radomsko.mp3',[STAGE_BZURA]:VO+'bzura.mp3'},
   briefBedFor=n=>n>8?'assets/audio/brief-bed-1939.mp3':'assets/audio/brief-bed.mp3',BED_VOLUME=.3,VOICE_DELAY=.6;
 // One voice player and one bed player per campaign, made once and reused: Chrome refuses new
@@ -234,7 +238,7 @@ function tickBriefSound(dt){
       s.bed=bed;s.bedLevel=Math.min(BED_VOLUME,s.bedLevel+dt*.5);bed.volume=s.bedLevel;
       if(bed.paused&&!bed.ended)bed.play().catch(()=>{})
     }else if(s.bed){s.bed.pause();s.bedLevel=0}
-    const src=BRIEF_VOICES[briefing.n];
+    const src=voiceUrl(BRIEF_VOICES[briefing.n]);
     if(briefing.page===0&&src&&s.voiceFor!==briefing&&briefing.age>=VOICE_DELAY){
       s.voiceFor=briefing;s.voice??=new Audio();s.voice.pause();s.voice.src=src;s.voice.volume=1;s.voice.play().catch(()=>{})}
     if(briefing.page!==0)stopVoice();
