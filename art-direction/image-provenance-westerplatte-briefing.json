@@ -1,0 +1,10 @@
+{
+  "generated":"2026-12-11",
+  "tool":"OpenAI image_gen (built-in)",
+  "file":"assets/westerplatte-briefing-v1.webp",
+  "source":"exec-6a85dcce-0134-48cb-8465-fa581525ee5b.png",
+  "style_references":["assets/krakow-briefing-v1.webp","assets/brzesko-briefing-v1.webp"],
+  "historical_context":["https://muzeumpomorza.pl/resource/4533_westerplatte-niemiecki-pancernik-schleswigholstein-ostrzeliwuje-polskie-pozycje-na-westerplatte.html","https://www.history.navy.mil/our-collections/photography/numerical-list-of-images/nhhc-series/nh-series/NH-60000/NH-60558.html"],
+  "prompt_summary":"Landscape 3:2 painterly Westerplatte game briefing. Complete grey Schleswig-Holstein pre-dreadnought in the narrow Nowy Port channel, two funnels and twin main-gun turrets fore and aft, small muzzle flash, restrained smoke. Historic warehouses, early dock cranes, steam merchant ships, tugboats and red-brick lighthouse on one bank; wooded peninsula with modest barracks and concrete guardhouses on the other. Olive Polish P.11c with checkerboards viewed from above/behind in a bank, two distant Ju 87s. Match Krakow and Brzesko brushwork and warm light with maritime blue-green water. No modern monument, container cranes, text or UI.",
+  "note":"Local preview. Artistic illustration of the game's fictional aerial mission, not a reconstruction of a documented Polish sortie. Gameplay terrain and audio unchanged."
+}

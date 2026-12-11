@@ -138,6 +138,7 @@ const missionIllustrationFiles={1:'assets/gorlice-briefing-v1.jpg',[STAGE_PRZEMY
 missionIllustrationFiles[STAGE_WARSZAWA]='assets/warszawa-briefing-v1.webp';
 missionIllustrationFiles[STAGE_KRAKOW]='assets/krakow-briefing-v1.webp';
 missionIllustrationFiles[STAGE_BRZESKO]='assets/brzesko-briefing-v1.webp';
+missionIllustrationFiles[STAGE_WESTERPLATTE]='assets/westerplatte-briefing-v1.webp';
 const missionIllustrations={};
 for(const [n,src]of Object.entries(missionIllustrationFiles)){
   const art=missionIllustrations[n]={image:new Image(),ready:false};
