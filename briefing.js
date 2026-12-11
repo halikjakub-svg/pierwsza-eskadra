@@ -217,7 +217,7 @@ start=function(){const before=credits;briefStart();if(credits<before&&briefsOn&&
 // when the flight starts. SPACE cuts the voice. Both follow the master mute (M).
 // Briefings re-recorded in Jakub's own voice keep their file names; the revision makes browsers
 // (GitHub Pages lets them keep a file 10 minutes) fetch the new take. Bump it on every new take.
-const VOICE_REV={'gorlice.mp3':3,'przemysl.mp3':2,'san.mp3':3,'lawica.mp3':2,'brody.mp3':2,'lwow.mp3':2,'wkra.mp3':2,'komarow.mp3':2,'niemen.mp3':2};
+const VOICE_REV={'gorlice.mp3':3,'przemysl.mp3':2,'san.mp3':3,'lawica.mp3':2,'brody.mp3':2,'lwow.mp3':2,'wkra.mp3':2,'komarow.mp3':2,'niemen.mp3':2,'radio-mission.mp3':2};
 const voiceUrl=src=>{if(!src)return src;const v=VOICE_REV[src.split('/').pop()];return v?src+'?v='+v:src};
 const VO='assets/audio/voice/',BRIEF_VOICES={1:VO+'gorlice.mp3',[STAGE_PRZEMYSL]:VO+'przemysl.mp3',2:VO+'san.mp3',[STAGE_LAWICA]:VO+'lawica.mp3',3:VO+'brody.mp3',[STAGE_LWOW]:VO+'lwow.mp3',[STAGE_WKRA]:VO+'wkra.mp3',[STAGE_KOMAROW]:VO+'komarow.mp3',[STAGE_NIEMEN]:VO+'niemen.mp3',[STAGE_KRAKOW]:VO+'krakow.mp3',[STAGE_WARSZAWA]:VO+'warszawa.mp3',[STAGE_RADOMSKO]:VO+'radomsko.mp3',[STAGE_BZURA]:VO+'bzura.mp3'},
   briefBedFor=n=>n>8?'assets/audio/brief-bed-1939.mp3':'assets/audio/brief-bed.mp3',BED_VOLUME=.3,VOICE_DELAY=.6;
@@ -256,7 +256,7 @@ arcadeTick=function(dt){briefArcadeTick(dt);if(!briefing)return;
   if(typeof battleAudio!=='undefined'&&battleAudio.ready&&typeof audioParam==='function')audioParam(battleAudio.engineBus.gain,.08,.2)};
 // The radio call after a mission: "Misja wykonana! Dobra robota!" (or the campaign's end),
 // George again, filtered and with static so it sounds like a radio set. One reused player.
-const RADIO={mission:'assets/audio/voice/radio-mission.mp3',campaign:'assets/audio/voice/radio-campaign.mp3'},RADIO_AT=.5;
+const RADIO={mission:voiceUrl('assets/audio/voice/radio-mission.mp3'),campaign:'assets/audio/voice/radio-campaign.mp3'},RADIO_AT=.5;
 let radioPlayer=null,radioFor=null;
 // Fetched ahead, at load: played only when it is needed, a late download would start the call
 // over the next briefing. And it never plays past the start of the next briefing (tickBriefSound).
