@@ -2,7 +2,7 @@
 medals={};careerKills=0;medalQueue=[];
 const kill=()=>{const f={x:300,y:200,hp:0,group:'gm',d:0};groups.gm={remaining:1,missed:false};foes=[f];downFoe(f)};
 credits=1;start();startStage(STAGE_DIEPPE);briefing=null;intro=null;invul=999;
-for(let i=0;i<4;i++)kill();assert.equal(medalCount('kw'),0);kill();assert.equal(medalCount('kw'),1,'five in a stage');kill();assert.equal(medalCount('kw'),1,'once per stage');
+for(let i=0;i<KW_KILLS-1;i++)kill();assert.equal(medalCount('kw'),0);kill();assert.equal(medalCount('kw'),1,'twenty in a stage');kill();assert.equal(medalCount('kw'),1,'once per stage');
 // the plate shows and goes
 update(1/60);assert.ok(medalShow&&medalShow.id==='kw');draw();for(let i=0;i<4*60;i++)update(1/60);assert.equal(medalShow,null);
 // tally with no hit and all ships whole: DFC and Krzyż Zasługi
@@ -10,6 +10,8 @@ finale={phase:'tally',age:0,rows:[]};update(1/60);assert.equal(medalCount('dfc')
 update(1/60);assert.equal(medalCount('dfc'),1,'once per stage');finale=null;
 // a hit spoils the DFC on the next stage
 startStage(STAGE_TUNIS);briefing=null;intro=null;kill();invul=0;shield=0;evade=0;hp=5;hurt();finale={phase:'tally',age:0,rows:[]};update(1/60);assert.equal(medalCount('dfc'),1);finale=null;
+// a clean stage with too few kills earns no DFC
+{const n=medalCount('dfc');startStage(STAGE_DIEPPE);briefing=null;intro=null;for(let i=0;i<DFC_KILLS-1;i++)kill();finale={phase:'tally',age:0,rows:[]};update(1/60);assert.equal(medalCount('dfc'),n,'DFC needs enough kills');finale=null}
 // the career medal
 careerKills=ML_KILLS-1;kill();assert.equal(medalCount('ml'),1);
 // nothing in practice

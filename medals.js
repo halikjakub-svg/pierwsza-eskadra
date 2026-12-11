@@ -2,18 +2,18 @@
 // Ranks (ranks.js) grow with the career's points; medals reward what was done in one flight.
 // Awarded in flight with a plate and a bugle, kept in localStorage, shown in a medal case on the
 // records pages (computer and phone). Never in practice flights. Loaded after stats.js.
-// The drawings are simplified interpretations of each decoration and its ribbon.
-const MEDALS_KEY='gunbus1915.medals',CAREER_KEY='gunbus1915.careerKills',KW_KILLS=5,ML_KILLS=100,KW_MAX=4;
+// The drawings follow each decoration and its ribbon: raised rims, polished metal, enamel, eagle, monograms.
+const MEDALS_KEY='gunbus1915.medals',CAREER_KEY='gunbus1915.careerKills',KW_KILLS=20,DFC_KILLS=10,ML_KILLS=500,KW_MAX=4;
 const MEDALS=[
-  {id:'kw',name:'Krzyż Walecznych',why:'5 zestrzeleń w jednym etapie',max:KW_MAX,
+  {id:'kw',name:'Krzyż Walecznych',why:KW_KILLS+' zestrzeleń w jednym etapie',max:KW_MAX,
    ribbon:['#b3202f','#f4f0e6',.14],shape:'pattee',metal:['#b98a4e','#6e4e26']},
   {id:'vm',name:'Virtuti Militari · Krzyż Srebrny',why:'cała kampania bez utraty życia',max:1,
    ribbon:['#1d3a6e','#111111',.16],shape:'vm',metal:['#d9dde2','#7c838c']},
-  {id:'dfc',name:'Distinguished Flying Cross',why:'cel misji rozbity bez jednego trafienia',max:3,
+  {id:'dfc',name:'Distinguished Flying Cross',why:'cel misji rozbity bez jednego trafienia, co najmniej '+DFC_KILLS+' zestrzeleń',max:3,
    ribbon:'diag',shape:'flory',metal:['#e4e6ea','#868b93']},
   {id:'kz',name:'Krzyż Zasługi',why:'wszyscy osłaniani cali: koledzy, Blenheimy, okręty lub stanowiska',max:3,
    ribbon:['#b3202f','#2a4d9b',.12],shape:'rays',metal:['#e7c86b','#8a6a22']},
-  {id:'ml',name:'Medal Lotniczy',why:'100 zestrzeleń w całej karierze',max:1,
+  {id:'ml',name:'Medal Lotniczy',why:ML_KILLS+' zestrzeleń w całej karierze',max:1,
    ribbon:['#6f8fb3','#f4f0e6',.18],shape:'round',metal:['#d9dde2','#7c838c']}];
 const medalById=id=>MEDALS.find(m=>m.id===id);
 let medals={},careerKills=0,medalQueue=[],medalShow=null,runClean=null;
@@ -26,24 +26,56 @@ function award(id){
 }
 const inPractice=()=>typeof practice!=='undefined'&&practice!==null;
 
-// ---------- the drawings, as SVG: a ribbon above and the decoration hanging from it
-function ribbonSvg(m){
-  if(m.ribbon==='diag'){let s='<clipPath id="rc"><rect x="14" y="2" width="36" height="22"/></clipPath><g clip-path="url(#rc)"><rect x="14" y="2" width="36" height="22" fill="#f4f0e6"/>';
-    for(let i=-4;i<10;i++)s+=`<path d="M${10+i*7} 26 L${22+i*7} 0" stroke="#5b2a86" stroke-width="3.2"/>`;return s+'</g>'}
-  const [base,stripe,w]=m.ribbon,sw=36*w;
-  return `<rect x="14" y="2" width="36" height="22" fill="${base}"/><rect x="${14+36*.18}" y="2" width="${sw}" height="22" fill="${stripe}"/><rect x="${50-36*.18-sw}" y="2" width="${sw}" height="22" fill="${stripe}"/>`;
+// ---------- the drawings, as SVG: a folded ribbon above and the decoration hanging from it.
+// Closer to the real decorations: raised rims, polished metal, enamel, the eagle and monograms.
+const RIB='M14 2 H50 V19 L32 26 L14 19Z';
+function ribbonSvg(m,p){
+  let stripes;
+  if(m.ribbon==='diag'){stripes='<rect x="14" y="2" width="36" height="24" fill="#f4f0e6"/>';for(let i=-4;i<10;i++)stripes+=`<path d="M${10+i*6} 28 L${24+i*6} 0" stroke="#5b2a86" stroke-width="2.6"/>`}
+  else{const [base,stripe,w]=m.ribbon,sw=36*w;stripes=`<rect x="14" y="2" width="36" height="24" fill="${base}"/><rect x="${14+36*.16}" y="2" width="${sw}" height="24" fill="${stripe}"/><rect x="${50-36*.16-sw}" y="2" width="${sw}" height="24" fill="${stripe}"/>`}
+  let weave='';for(let x=15;x<50;x+=1.6)weave+=`<path d="M${x} 2 V26" stroke="#000" stroke-width=".35" opacity=".13"/>`;
+  return `<defs><clipPath id="${p}r"><path d="${RIB}"/></clipPath><linearGradient id="${p}rs" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".45"/><stop offset=".22" stop-color="#fff" stop-opacity=".12"/><stop offset=".6" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".35"/></linearGradient></defs>
+  <path d="${RIB}" transform="translate(.8 1.2)" fill="#000" opacity=".35"/><g clip-path="url(#${p}r)">${stripes}${weave}<rect x="14" y="2" width="36" height="24" fill="url(#${p}rs)"/><path d="M32 2 V26" stroke="#000" stroke-width=".5" opacity=".18"/></g><path d="${RIB}" fill="none" stroke="#000" stroke-opacity=".45" stroke-width=".6"/>`;
 }
-function bodySvg(m){
-  const [hi,lo]=m.metal,g=`<linearGradient id="mg${m.id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${hi}"/><stop offset="1" stop-color="${lo}"/></linearGradient>`,f=`url(#mg${m.id})`;
-  const cross=(r,i)=>`M32 ${52-r} L${32+i} ${52-i} L${32+r} 52 L${32+i} ${52+i} L32 ${52+r} L${32-i} ${52+i} L${32-r} 52 L${32-i} ${52-i}Z`;
-  const pattee=(r,i,c='')=>`<path d="M${32-i} ${52-r} H${32+i} L${32+3} ${52-4} L${32+r} ${52-i} V${52+i} L${32+4} ${52+3} L${32+i} ${52+r} H${32-i} L${32-3} ${52+4} L${32-r} ${52+i} V${52-i} L${32-4} ${52-3}Z" fill="${c||f}" stroke="${lo}" stroke-width="1"/>`;
-  if(m.shape==='round')return g+`<circle cx="32" cy="52" r="15" fill="${f}" stroke="${lo}"/><circle cx="32" cy="52" r="11" fill="none" stroke="${lo}" stroke-width=".8"/><path d="M20 52 Q26 46 32 50 Q38 46 44 52 Q38 50 32 54 Q26 50 20 52Z" fill="${lo}"/>`;
-  if(m.shape==='vm')return g+pattee(17,9)+pattee(14,6.5,'#1b1b1b')+`<circle cx="32" cy="52" r="5" fill="${f}"/><path d="M29.5 51 L32 48.5 L34.5 51 L32 55Z" fill="#fff" opacity=".85"/>`;
-  if(m.shape==='flory')return g+`<path d="${cross(18,4)}" fill="${f}" stroke="${lo}"/>`+[[32,34],[50,52],[32,70],[14,52]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="3.4" fill="${f}" stroke="${lo}" stroke-width=".8"/>`).join('')+`<circle cx="32" cy="52" r="5.5" fill="${f}" stroke="${lo}"/><path d="M27 52 Q32 47 37 52" fill="none" stroke="${lo}"/>`;
-  if(m.shape==='rays')return g+[0,1,2,3].map(k=>`<path d="M32 52 L${32+Math.cos(k*1.5708+.785)*19} ${52+Math.sin(k*1.5708+.785)*19}" stroke="${f}" stroke-width="5" stroke-dasharray="2 1"/>`).join('')+pattee(16,7,'#b3202f')+`<circle cx="32" cy="52" r="5.5" fill="${f}" stroke="${lo}"/>`;
-  return g+pattee(17,8)+`<circle cx="32" cy="52" r="4.5" fill="none" stroke="${lo}"/>`;
+// a cross with flaring arms around (32,52): r reach, a half-width at the end, b the waist
+const pattee=(r,a,b)=>`M${32-a} ${52-r} Q32 ${52-r+1.6} ${32+a} ${52-r} L${32+b} ${52-b} L${32+r} ${52-a} Q${32+r-1.6} 52 ${32+r} ${52+a} L${32+b} ${52+b} L${32+a} ${52+r} Q32 ${52+r-1.6} ${32-a} ${52+r} L${32-b} ${52+b} L${32-r} ${52+a} Q${32-r+1.6} 52 ${32-r} ${52-a} L${32-b} ${52-b}Z`;
+const shrink=(k)=>`transform="translate(32 52) scale(${k}) translate(-32 -52)"`;
+// the White Eagle, small, crowned; s scales it
+const eagle=(cx,cy,s,fill)=>`<g transform="translate(${cx} ${cy}) scale(${s})" fill="${fill}"><path d="M0 -1.6 C-1.6 -3.6 -4.6 -3.8 -6 -1.8 C-5.4 -1.2 -4.6 -.8 -3.8 -.6 C-4.6 .2 -4.4 1 -3.6 1.6 C-2.6 1 -1.6 .6 -.9 .9Z M0 -1.6 C1.6 -3.6 4.6 -3.8 6 -1.8 C5.4 -1.2 4.6 -.8 3.8 -.6 C4.6 .2 4.4 1 3.6 1.6 C2.6 1 1.6 .6 .9 .9Z"/><path d="M-1 -2.4 Q0 -3.4 1 -2.4 L1.1 1.8 L2.2 3.6 L0 3 L-2.2 3.6 L-1.1 1.8Z"/><circle cx="0" cy="-3.4" r=".95"/><path d="M-1 -4.9 L-.6 -4.2 L0 -4.8 L.6 -4.2 L1 -4.9 L.9 -4.1 H-.9Z"/></g>`;
+const flyingEagle=(fill)=>`<g fill="${fill}"><path d="M32 52 C28 44 21 42 16 45 C19 46 22 48 24 50 C21 50 19 52 18 54 C22 53 26 53 30 54Z M32 52 C36 44 43 42 48 45 C45 46 42 48 40 50 C43 50 45 52 46 54 C42 53 38 53 34 54Z"/><path d="M30.6 50 Q32 47.6 33.4 50 L33.2 56 L35 59 L32 58 L29 59 L30.8 56Z"/><circle cx="32" cy="48.6" r="1.4"/></g>`;
+const wreath=(r,col)=>{let s='';for(let k=0;k<14;k++){const a=Math.PI*(.62+k*.125);if(k===7)continue;const x=32+Math.cos(a)*r,y=52+Math.sin(a)*r;s+=`<ellipse cx="${x.toFixed(2)}" cy="${y.toFixed(2)}" rx="1.5" ry=".7" transform="rotate(${(a*180/Math.PI+90).toFixed(0)} ${x.toFixed(2)} ${y.toFixed(2)})" fill="${col}"/>`}return s};
+function bodySvg(m,p){
+  const [hi,lo]=m.metal;
+  const defs=`<defs><linearGradient id="${p}m" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${lo}"/><stop offset=".3" stop-color="${hi}"/><stop offset=".45" stop-color="#fffbe9"/><stop offset=".58" stop-color="${hi}"/><stop offset="1" stop-color="${lo}"/></linearGradient><linearGradient id="${p}b" x1="1" y1="1" x2="0" y2="0"><stop offset="0" stop-color="${hi}"/><stop offset="1" stop-color="${lo}"/></linearGradient><radialGradient id="${p}e" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#4a4a4a"/><stop offset=".5" stop-color="#121212"/><stop offset="1" stop-color="#000"/></radialGradient><radialGradient id="${p}red" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#e0485a"/><stop offset=".6" stop-color="#a01526"/><stop offset="1" stop-color="#5e0a14"/></radialGradient></defs>`;
+  const M=`url(#${p}m)`,B=`url(#${p}b)`,shadow=d=>`<path d="${d}" transform="translate(1 1.4)" fill="#000" opacity=".4"/>`;
+  const medallion=(r,inner)=>`<circle cx="32" cy="52" r="${r}" fill="${B}" stroke="${lo}" stroke-width=".6"/><circle cx="32" cy="52" r="${r-1}" fill="${M}"/>${inner}`;
+  if(m.shape==='pattee'){const d=pattee(19,8.5,3.6);
+    return defs+shadow(d)+`<path d="${d}" fill="${B}" stroke="${lo}" stroke-width=".7"/><path d="${d}" ${shrink(.8)} fill="${M}"/>`
+      +[[32,38.5,0],[45.5,52,90],[32,65.5,0],[18.5,52,90]].map(([x,y,r])=>`<path d="M${x-2.6} ${y} H${x+2.6}" transform="rotate(${r} ${x} ${y})" stroke="${lo}" stroke-width=".7" stroke-dasharray="1 .6"/>`).join('')
+      +medallion(6.2,eagle(32,52.4,.82,lo))}
+  if(m.shape==='vm'){const d=pattee(19,9,4);
+    return defs+shadow(d)+`<path d="${d}" fill="${M}" stroke="${lo}" stroke-width=".7"/><path d="${d}" ${shrink(.82)} fill="url(#${p}e)"/><path d="${d}" ${shrink(.82)} fill="none" stroke="${hi}" stroke-width=".5" opacity=".6"/>`
+      +[[32,39],[45,52],[32,65],[19,52]].map(([x,y],k)=>`<path d="M${x-(k%2?1.6:3)} ${y-(k%2?3:1.6)} L${x+(k%2?1.6:3)} ${y+(k%2?3:1.6)}" stroke="${hi}" stroke-width=".6" stroke-dasharray=".8 .5" opacity=".75"/>`).join('')
+      +medallion(7,`<circle cx="32" cy="52" r="5" fill="none" stroke="#2f6b3a" stroke-width="1.6" stroke-dasharray="1.2 .5"/>`+eagle(32,52.6,.72,'#f6f3ea'))}
+  if(m.shape==='flory'){
+    const arm='M30.6 52 L29.4 36.5 Q32 33.5 34.6 36.5 L33.4 52Z',wing='M32 50.4 L47 49.6 Q50.6 52 47 54.4 L32 53.6Z';
+    const fleur=(x,y,r)=>`<g transform="rotate(${r} ${x} ${y})"><circle cx="${x}" cy="${y-1.6}" r="1.6" fill="${M}" stroke="${lo}" stroke-width=".5"/><circle cx="${x-1.6}" cy="${y}" r="1.3" fill="${M}" stroke="${lo}" stroke-width=".5"/><circle cx="${x+1.6}" cy="${y}" r="1.3" fill="${M}" stroke="${lo}" stroke-width=".5"/></g>`;
+    const parts=`<path d="${arm}"/><path d="${arm}" transform="rotate(180 32 52)"/><path d="${wing}"/><path d="${wing}" transform="rotate(180 32 52)"/>`;
+    return defs+`<g transform="translate(1 1.4)" fill="#000" opacity=".4">${parts}</g><g fill="${M}" stroke="${lo}" stroke-width=".6">${parts}</g>`
+      +`<path d="M38.5 52 H46.5 M17.5 52 H25.5" stroke="${lo}" stroke-width=".45" opacity=".8"/><path d="M32 38 V45.5 M32 58.5 V66" stroke="${lo}" stroke-width=".45" opacity=".8"/>`
+      +fleur(32,34.6,0)+fleur(32,69.4,180)+fleur(49.6,52,90)+fleur(14.4,52,270)
+      +medallion(7,`<circle cx="32" cy="52" r="5.2" fill="none" stroke="${lo}" stroke-width=".9" stroke-dasharray="1 .5"/><text x="32" y="53.9" text-anchor="middle" font-family="Georgia,serif" font-size="4.6" font-weight="700" fill="${lo}">RAF</text>`)}
+  if(m.shape==='rays'){const d=pattee(17,7.5,3.2);
+    const rays=[45,135,225,315].map(a=>`<g transform="rotate(${a} 32 52)">${[-4,-2,0,2,4].map(o=>`<path d="M32 52 L${32+o*.9} ${52-19+Math.abs(o)*.6}" stroke="${M}" stroke-width="1.5" stroke-linecap="round"/>`).join('')}</g>`).join('');
+    return defs+`<g opacity=".95">${rays}</g>`+shadow(d)+`<path d="${d}" fill="${M}" stroke="${lo}" stroke-width=".7"/><path d="${d}" ${shrink(.78)} fill="url(#${p}red)"/>`
+      +medallion(6.4,`<text x="32" y="54.1" text-anchor="middle" font-family="Georgia,serif" font-size="6" font-weight="700" fill="#a01526">RP</text>`)}
+  // round: the Air Force Medal, a raised rim, an eagle in flight and a laurel spray
+  return defs+`<circle cx="33" cy="53.4" r="17.5" fill="#000" opacity=".4"/><circle cx="32" cy="52" r="17.5" fill="${B}" stroke="${lo}" stroke-width=".7"/><circle cx="32" cy="52" r="15.2" fill="${M}"/><circle cx="32" cy="52" r="15.2" fill="none" stroke="${lo}" stroke-width=".5" stroke-dasharray=".6 .9"/>`
+    +flyingEagle(lo)+wreath(12,lo)+`<path d="M32 65 l1 -2 l1 2z" fill="${lo}"/>`;
 }
-const medalSvg=(m,gray)=>`<svg viewBox="0 0 64 74" xmlns="http://www.w3.org/2000/svg"${gray?' style="filter:grayscale(1) brightness(.45);opacity:.6"':''}>${ribbonSvg(m)}<path d="M28 24 V33 M36 24 V33" stroke="${m.metal[1]}" stroke-width="1.4"/><circle cx="32" cy="33.5" r="2.2" fill="none" stroke="${m.metal[1]}" stroke-width="1.2"/>${bodySvg(m)}</svg>`;
+let medalSvgN=0;
+const medalSvg=(m,gray)=>{const p='md'+m.id+(gray?'g':'')+(medalSvgN++);
+  return `<svg viewBox="0 0 64 74" xmlns="http://www.w3.org/2000/svg"${gray?' style="filter:grayscale(1) brightness(.4) contrast(1.2);opacity:.55"':''}>${ribbonSvg(m,p)}<path d="M30.4 25 Q32 28.5 33.6 25" fill="none" stroke="${m.metal[1]}" stroke-width="1.3"/><circle cx="32" cy="30.2" r="2.1" fill="none" stroke="${m.metal[0]}" stroke-width="1.1"/><circle cx="32" cy="30.2" r="2.1" fill="none" stroke="${m.metal[1]}" stroke-width=".4"/>${bodySvg(m,p)}</svg>`};
 // the same drawings as pictures for the canvas plate
 const medalImgs={};
 function medalImg(id){
@@ -64,7 +96,7 @@ const medalsHurt=hurt;
 hurt=function(){const h=hp;medalsHurt.apply(this,arguments);if(hp<h&&runClean)runClean.clean=false};
 function medalsAtTally(){
   const s=stageStats;if(s.medalsDone||inPractice())return;s.medalsDone=true;
-  if(!s.hits&&s.kills)award('dfc');
+  if(!s.hits&&s.kills>=DFC_KILLS)award('dfc');
   const guarded=typeof friends!=='undefined'&&friends.length&&is303()?friends.filter(f=>f.hp>0).length===friends.length
     :typeof guards!=='undefined'&&guards.length&&is42()?guards.filter(g=>g.hp>0).length===guards.length:false;
   if(guarded)award('kz');
@@ -94,16 +126,20 @@ draw=function(){medalsDraw();
 };
 
 // ---------- the medal case on the records pages
-const MEDAL_CSS=`.medals{margin-top:16px;background:#0f1c17cc;border:1px solid #c9a65a44;border-radius:6px;padding:12px 14px;text-align:left}
-.medals h5{margin:0 0 4px;font:700 15px 'Roboto Condensed','Arial Narrow',Arial,sans-serif;letter-spacing:.08em;color:#e1bd6d}.medals p.ck{margin:0 0 8px;font-size:13px;color:#a9b5a0}
-.medals .mg{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
-.medals .md{display:flex;gap:8px;align-items:center}.medals .md svg{flex:0 0 58px;width:58px;height:67px}
-.medals .md b{display:block;font-size:14px;color:#ffe09a;line-height:1.15}.medals .md.no b{color:#8d9888}.medals .md i{display:block;font-style:normal;font-size:12px;color:#a9b5a0;line-height:1.2}.medals .md em{font-style:normal;color:#e1bd6d}
-#mhome .medals{margin:16px 12px 0}#mhome .medals .mg{grid-template-columns:1fr 1fr}`;
+const MEDAL_CSS=`.medals{margin-top:16px;background:linear-gradient(#13241b,#0c1712);border:1px solid #c9a65a55;border-radius:8px;padding:14px 16px;text-align:left;box-shadow:inset 0 1px 0 #ffffff0d}
+.medals h5{margin:0 0 4px;font:700 15px 'Roboto Condensed','Arial Narrow',Arial,sans-serif;letter-spacing:.1em;color:#e1bd6d}.medals p.ck{margin:0 0 12px;font-size:13px;color:#a9b5a0}
+.medals .mg{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.medals .md{display:flex;gap:10px;align-items:center;padding:10px 10px 10px 6px;border-radius:6px;border:1px solid #c9a65a2a;background:radial-gradient(120% 140% at 22% 30%,#1f3a2b 0%,#122219 55%,#0b150f 100%);box-shadow:inset 0 0 18px #00000080}
+.medals .md.on{border-color:#e1bd6d66;box-shadow:inset 0 0 18px #00000080,0 0 12px #e1bd6d1f}
+.medals .md svg{flex:0 0 64px;width:64px;height:74px}.medals .md.on svg{filter:drop-shadow(0 3px 4px #000a)}
+.medals .md b{display:block;font-size:14px;color:#ffe09a;line-height:1.15}.medals .md.no b{color:#8d9888}.medals .md i{display:block;font-style:normal;font-size:12px;color:#a9b5a0;line-height:1.25;margin-top:2px}.medals .md em{font-style:normal;color:#e1bd6d}
+.medals .pb{margin-top:6px;height:4px;border-radius:2px;background:#ffffff14;overflow:hidden}.medals .pb span{display:block;height:100%;background:linear-gradient(90deg,#8a6a22,#e1bd6d)}.medals .pn{margin-top:3px;font-size:11px;color:#8d9888;letter-spacing:.04em}
+#mhome .medals{margin:16px 12px 0}#mhome .medals .mg{grid-template-columns:1fr 1fr}#mhome .medals .md{flex-direction:column;text-align:center;align-items:center}`;
 if(typeof document!=='undefined'&&document.head){const st=document.createElement('style');st.textContent=MEDAL_CSS;document.head.appendChild(st)}
 function medalsHtml(){
   return `<div class="medals" data-sig="${medalsSig()}"><h5>MEDALE ZA WYBITNE ZASŁUGI</h5><p class="ck">Zestrzelenia w całej karierze: <b style="color:#ffe09a">${careerKills}</b></p><div class="mg">${MEDALS.map(m=>{const n=medalCount(m.id);
-    return `<div class="md ${n?'':'no'}">${medalSvg(m,!n)}<div><b>${m.name}${n>1?` <em>×${n}</em>`:''}</b><i>${n?'za: ':'zdobądź: '}${m.why}</i></div></div>`}).join('')}</div></div>`;
+    const [have,need,unit]=m.id==='ml'?[Math.min(careerKills,ML_KILLS),ML_KILLS,' zestrzeleń']:[n,m.max,m.max>1?' z '+m.max:''];const prog=m.id==='ml'||m.max>1?`<div class="pb"><span style="width:${Math.round(have/need*100)}%"></span></div><div class="pn">${m.id==='ml'?have+' / '+need+unit:'zdobyte '+n+unit}</div>`:'';
+    return `<div class="md ${n?'on':'no'}">${medalSvg(m,!n)}<div><b>${m.name}${n>1?` <em>×${n}</em>`:''}</b><i>${n?'za: ':'zdobądź: '}${m.why}</i>${prog}</div></div>`}).join('')}</div></div>`;
 }
 const medalsSig=()=>MEDALS.map(m=>medalCount(m.id)).join('')+':'+careerKills;
 function medalsCase(){
