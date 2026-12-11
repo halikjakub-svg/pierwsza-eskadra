@@ -82,7 +82,7 @@ const CAMPAIGN_ATLAS={src:'assets/campaign-atlas-1915-v1.jpg',west:15,east:27,so
 const ATLAS_LABELS=[[45,89],[63,93],[54,67],[15.25,32],[89,69],[84,88],[45,29],[75,59],[75,12]];
 const CAMPAIGN_ATLASES={
   '1915':{...CAMPAIGN_ATLAS,labels:ATLAS_LABELS},
-  '1939':{src:'assets/campaign-atlas-1939-v2.webp',west:17,east:27,south:48,north:56,labels:[[22,82],[47,40],[8,30],[30,12],[24.5,56],[45,81],[26,43],[84,82.5]],offsets:[[0,0],[0,0],[-3,3],[3,-3],[0,0],[0,0],[0,0],[0,0]]},
+  '1939':{src:'assets/campaign-atlas-1939-v2.webp',west:17,east:27,south:48,north:56,labels:[[22,82],[47,40],[8,30],[30,12],[24.5,56],[45,81],[54,35],[26,43],[84,82.5]],offsets:[[0,0],[0,0],[-3,3],[3,-3],[0,0],[0,0],[0,0],[0,0],[0,0]]},
   '1940':{src:'assets/campaign-atlas-1940-v1.jpg',west:-6,east:24,south:46,north:56,labels:[[12,25],[31,54],[7,42],[33,67],[81,96],[9,77],[38,33],[29,84],[86,47],[65,42]],offsets:[[-4,-8],[4,2],[-5,2],[5,0],[0,0],[-5,0],[10,-7],[4,4],[0,0],[0,0]]},
   '1942':{src:'assets/campaign-atlas-1942-v1.jpg',west:18,east:48,south:46,north:57,labels:[[83,88],[65,64],[47,13],[14,40]]}
 };

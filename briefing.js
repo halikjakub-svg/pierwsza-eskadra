@@ -300,6 +300,11 @@ BRIEFS[STAGE_HEL]={map:'1939',at:[18.80,54.60],foe:[[[18.3,54.85],[18.75,54.62]]
 GOALS[STAGE_HEL]=['BROŃ OKRĘTÓW W PORCIE HEL','Heinkle przelatują nad nabrzeżem: zestrzel je przed zrzutem','Stukasy nurkują na Wichra i Gryfa — okręty strzelają razem z tobą','Każdy okręt na wodzie to premia'];
 SITS[STAGE_HEL]=['3 września 1939. W porcie wojennym na Helu stoją ORP Wicher','i ORP Gryf. Nad Zatokę Pucką nadlatują niemieckie bombowce.'];
 BRIEF_VOICES[STAGE_HEL]=VO+'hel.mp3';
+
+BRIEFS[STAGE_WIZNA]={map:'1939',at:[22.42,53.2],foe:[[[22.0,53.9],[22.38,53.25]]],lines:['Odcinek Wizna nad Narwią broni około 720 żołnierzy kpt. Władysława Raginisa.','Od 7 września naciera na nich XIX Korpus Armijny Guderiana — mówi się „40 na 1”.','Schrony ostrzeliwuje artyleria i bombardują Stukasy, a saperzy stawiają mosty na Narwi.','Pozycja pada 10 września. Raginis ginie w ostatnim schronie. To „polskie Termopile”.'],game:'W grze: polski myśliwiec nad Wizną to fikcja — nad pozycją nie walczył żaden.'};
+GOALS[STAGE_WIZNA]=['BROŃ SCHRONÓW POD WIZNĄ','Stukasy nurkują na schrony: zestrzel je przed zrzutem','Saperzy stawiają mosty pontonowe: zerwij trzy przeprawy bombami (B)','Każdy cały schron to premia'];
+SITS[STAGE_WIZNA]=['8 września 1939. Na wzgórzach nad Narwią bronią się schrony kpt. Raginisa,','a niemieccy saperzy stawiają mosty dla czołgów Guderiana.'];
+BRIEF_VOICES[STAGE_WIZNA]=VO+'wizna.mp3';
 // The West, 1940-1945 (anglia-1940.js): Britain and the coast of the continent.
 THEATRES['1940']={b:[-6.5,9.5,47.6,56.2],shapes:[{pts:WEST_GB,close:true,fill:'#1b2a21',color:'#b69a5a'},{pts:WEST_COAST,color:'#b69a5a'}],cities:[[-0.12,51.5,'Londyn'],[2.35,48.86,'Paryż'],[1.85,50.95,'Calais'],[4.9,52.37,'Amsterdam']],
   foeLabel:'wyprawy Luftwaffe',ownLabel:'',note:'mapa poglądowa · wybrzeża w uproszczeniu'};
@@ -426,6 +431,7 @@ const FACTS={
  11.5:['Bitwa nad Bzurą była największą bitwą kampanii wrześniowej.','Armie „Poznań” i „Pomorze” uderzyły na skrzydło Niemców idących na Warszawę.','Część żołnierzy przebiła się przez Puszczę Kampinoską do stolicy.'],
  9.75:['Westerplatte miało się bronić 12 godzin — wytrwało 7 dni.','Salwę Schleswig-Holsteina o 4:45 uważa się za symboliczny początek II wojny światowej.','Schleswig-Holstein przypłynął do Gdańska z „kurtuazyjną wizytą” tydzień przed wojną.'],
  10.125:['Obrona Helu trwała do 2 października 1939 r. — najdłużej na polskim wybrzeżu.','ORP Gryf, zbudowany we Francji, był jednym z największych okrętów polskiej floty.','Bateria cypla im. H. Laskowskiego miała cztery działa kalibru 152 mm.'],
+ 11.375:['Utwór „40:1” szwedzkiego zespołu Sabaton (album The Art of War, 2008) opowiada o obronie Wizny.','Raginis i por. Stanisław Brykalski przysięgli, że nie oddadzą pozycji żywi.','Wizna była zaporą na drodze z Prus Wschodnich na Brześć i na tyły Warszawy.'],
  12.5:['17 września 1939 r. Armia Czerwona wkroczyła do Polski — skutek paktu Ribbentrop–Mołotow.','Wielu polskich lotników przedostało się przez Rumunię do Francji, a potem do Wielkiej Brytanii.','Pokucie to kraina nad Prutem, przy dawnej granicy z Rumunią.'],
  20.25:['30 sierpnia 1940 r. Ludwik Paszkiewicz zestrzelił Bf 110 podczas lotu ćwiczebnego — pierwsze zwycięstwo Dywizjonu 303.','Dywizjon 303 nosił imię Tadeusza Kościuszki.','Na kadłubach Hurricane’ów 303 malowano godło dawnej Eskadry Kościuszkowskiej.'],
  20.375:['Hurricane zestrzelił w bitwie o Anglię więcej samolotów niż Spitfire.','W Dywizjonie 303 latał Czech Josef František — jeden z najskuteczniejszych pilotów bitwy.','6 września 1940 r. dowódca dywizjonu Zdzisław Krasnodębski został ciężko poparzony.'],

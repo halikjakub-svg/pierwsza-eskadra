@@ -2,7 +2,7 @@ const calm=()=>{invul=999;hp=5};
 const go=n=>{finale=null;boss=null;credits=1;start();startStage(n);briefing=null;intro=null;calm();foes=[];shots=[]};
 // order: Warszawa -> Westerplatte -> Hel -> Radomsko, eight stages
 assert.equal(nextStageId(STAGE_WARSZAWA),STAGE_WESTERPLATTE);assert.equal(nextStageId(STAGE_WESTERPLATTE),STAGE_HEL);assert.equal(nextStageId(STAGE_HEL),STAGE_RADOMSKO);
-assert.equal(CAMPAIGNS[1].stages.length,8);
+assert.equal(CAMPAIGNS[1].stages.length,9);
 for(const s of [STAGE_WESTERPLATTE,STAGE_HEL])assert.ok(BRIEFS[s]&&GOALS[s]&&SITS[s]&&BRIEF_VOICES[s]&&STAGE_INFO[s]&&FACTS[s]&&ZONES_1920[s]&&scenes1920[s],'briefing for '+s);
 assert.equal(STAGE_INFO[STAGE_WESTERPLATTE].roman,'III');assert.equal(STAGE_INFO[STAGE_HEL].roman,'IV');
 // Westerplatte: five guardhouses, two turrets

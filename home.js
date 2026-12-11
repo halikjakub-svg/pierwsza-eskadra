@@ -134,4 +134,4 @@ drawCampaignMenu=function(){
 };
 records=recordLists[campaignPick];showCampaign();headerSync();
 if(typeof document.title==='string')document.title='Pierwsza Eskadra';
-statusEl.textContent='Pierwsza Eskadra · kampanie: Zwiadowcy 1915–1920 (dziewięć etapów), Wojna Obronna 1939 (osiem etapów) i Na Zachodzie 1940–1945 (Bitwa o Anglię)';
+statusEl.textContent='Pierwsza Eskadra · kampanie: Zwiadowcy 1915–1920 (dziewięć etapów), Wojna Obronna 1939 (dziewięć etapów) i Na Zachodzie 1940–1945 (Bitwa o Anglię)';

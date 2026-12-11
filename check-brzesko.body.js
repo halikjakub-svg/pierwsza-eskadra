@@ -1,7 +1,7 @@
 // Assertions for check-brzesko.cjs; runs inside the game sandbox. Słotwina-Brzesko, 5 September 1939.
 const calm=()=>{invul=999};
-unlocked39=true;state='title';assert.ok(pickCampaign(1));credits=1;start();assert.equal(nextStageId(STAGE_RADOMSKO),STAGE_BRZESKO);assert.equal(nextStageId(STAGE_BRZESKO),STAGE_BZURA);assert.equal(battles.length,7,'fractional id, the 1920 numbering is untouched');
-startStage(STAGE_BRZESKO);assert.equal(currentBattle.id,'brzesko-1939');assert.equal(STAGE_INFO[stage].roman,'VI');assert.equal(STAGE_INFO[STAGE_BZURA].roman,'VII');draw();
+unlocked39=true;state='title';assert.ok(pickCampaign(1));credits=1;start();assert.equal(nextStageId(STAGE_RADOMSKO),STAGE_BRZESKO);assert.equal(nextStageId(STAGE_BRZESKO),STAGE_WIZNA);assert.equal(nextStageId(STAGE_WIZNA),STAGE_BZURA);assert.equal(battles.length,7,'fractional id, the 1920 numbering is untouched');
+startStage(STAGE_BRZESKO);assert.equal(currentBattle.id,'brzesko-1939');assert.equal(STAGE_INFO[stage].roman,'VI');assert.equal(STAGE_INFO[STAGE_BZURA].roman,'VIII');draw();
 // The way in, then the raid on the station.
 for(let i=0;i<46*60;i++){calm();update(1/60);if(i%120===0)draw()}
 const b=boss;assert.ok(b&&b.kind==='raid');assert.equal(b.cars.length,BRZ_CARS);assert.equal(Math.round(brzTop()),0);draw();
@@ -19,7 +19,7 @@ foes=[];player.x=40;player.y=720;spawnDive();const d=foes[0];d.x=500;assert.equa
 // The raid ends when it is spent; whole carriages pay.
 foes=[];brzBombs=[];b.cars.forEach((c,k)=>c.hp=k<4?2:0);b.sent=BRZ_RAID;const s3=score;hold();update(1/60);assert.equal(boss,null);assert.ok(score>=s3+9000+4*BRZ_CAR_BONUS);assert.ok(finale);
 for(let i=0;i<30*60&&state==='play'&&!(typeof victoryFlight!=='undefined'&&victoryFlight);i++){calm();update(1/60);arcadeTick(1/60);if(i%60===0)draw()}
-for(let i=0;i<10*60&&stage===STAGE_BRZESKO;i++){update(1/60);arcadeTick(1/60);if(i%60===0)draw()}assert.equal(stage,STAGE_BZURA,'on to the Bzura');
+for(let i=0;i<10*60&&stage===STAGE_BRZESKO;i++){update(1/60);arcadeTick(1/60);if(i%60===0)draw()}assert.equal(stage,STAGE_WIZNA,'on to Wizna');
 // A raider that vanishes some other way (rammed, caught in a blast) still counts as spent.
 startStage(STAGE_BRZESKO);for(let i=0;i<46*60;i++){calm();update(1/60)}{const rb=boss;rb.clock=99;spawnLevel();foes[foes.length-1].hp=0;calm();update(1/60);assert.equal(rb.done,1,'a vanished raider counts');}
 // The real run spawns the whole raid by itself.

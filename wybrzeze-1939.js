@@ -31,7 +31,10 @@ ZONES_1920[STAGE_HEL]=[[0,'MIERZEJA HELSKA','WIEŚ RYBACKA · ZATOKA PUCKA'],[16
 scenes1920[STAGE_WESTERPLATTE]=paintedScene('assets/westerplatte-1939-v1.jpg',-60,null);
 scenes1920[STAGE_HEL]=paintedScene('assets/hel-1939-v1.jpg',-60,null);
 const shipArt={schleswig:artSprite('assets/schleswig-holstein-topdown-v1.png'),wicher:artSprite('assets/orp-wicher-topdown-v1.png'),gryf:artSprite('assets/orp-gryf-topdown-v1.png')};
-const isCoast=()=>stage===STAGE_WESTERPLATTE||stage===STAGE_HEL;
+// Wizna (wizna-1939.js) joins this set: the same raid, other ground.
+const COAST_STAGES=new Set([STAGE_WESTERPLATTE,STAGE_HEL]);
+const isCoast=()=>COAST_STAGES.has(stage);
+let coastExtraHud=b=>'';
 const coastFoe=spriteSources.foe;
 spriteSources.foe=()=>isCoast()&&bf109Art.sprite?[bf109Art.sprite,aircraftPixelSpan('bf-109')]:coastFoe();
 
@@ -48,7 +51,7 @@ advanceStage=function(){
 const coastStage=startStage;
 startStage=function(n){
   coastStage(n);coastBombs=[];coastShells=[];coastTracers=[];coastAA=0;coastSupply=0;if(!isCoast())return;
-  hull=Math.min(100,hull+40);ammo=Math.max(ammo,8);
+  hull=Math.min(100,hull+40);ammo=Math.max(ammo,8);if(n!==STAGE_WESTERPLATTE&&n!==STAGE_HEL)return;
   label(300,520,n===STAGE_HEL?'PZL P.11c · 3 WRZEŚNIA 1939':'PZL P.11c · 2 WRZEŚNIA 1939');
   statusEl.textContent=n===STAGE_HEL?'HEL 1939 · Broń okrętów w porcie: Heinkle przelatują nad nabrzeżem, Stukasy nurkują na Wichra i Gryfa':
     'WESTERPLATTE 1939 · Broń wartowni przed Stukasami, bombami (B) ucisz wieże pancernika w kanale';
@@ -154,7 +157,7 @@ function coastImpact(x,y,r,what){
   groundBlast=true;explode(x,y,r,'ground');groundBlast=false;shake=Math.max(shake,6);blastRings.push({x,y,r:6,life:.45});
   if(coastRaidOn()){const b=boss;b.scars.push({x,y});
     for(const g of b.targets){if(g.hp<=0||Math.abs(x-g.x)>g.hw+10||Math.abs(y-g.y)>g.hh+10)continue;g.hp--;
-      label(g.x+(g.ship?70:0),g.y-24,g.ship?(g.hp>0?g.name+' TRAFIONY':g.name+' TONIE'):(g.hp>0?g.name+' TRAFIONA':g.name+' ZBURZONA'),'#ff9a7a');break}}
+      label(g.x+(g.ship?70:0),g.y-24,g.words?g.name+' '+g.words[g.hp>0?0:1]:g.ship?(g.hp>0?g.name+' TRAFIONY':g.name+' TONIE'):(g.hp>0?g.name+' TRAFIONA':g.name+' ZBURZONA'),'#ff9a7a');break}}
   if(evade<=0&&!finale&&Math.hypot(x-player.x,y-player.y)<44)hurt();
 }
 // A bomb of yours on a turret of the battleship.
@@ -210,7 +213,7 @@ function drawGuardhouse(x,y,hp){
 }
 function drawCoastGround(){
   if(!isCoast()||state!=='play')return;const dy=coastDy(),b=coastRaidOn()?boss:null;
-  if(b&&stage===STAGE_WESTERPLATTE)for(const sc of b.scars)ellipseDetail(sc.x,sc.y+dy,12,8,'#14110cbb');
+  if(b&&stage!==STAGE_HEL)for(const sc of b.scars)ellipseDetail(sc.x,sc.y+dy,12,8,'#14110cbb');
   if(stage===STAGE_WESTERPLATTE){
     drawCoastShip(shipArt.schleswig,WP_SHIP.x,WP_SHIP.y+dy,WP_SHIP.len,'afloat');
     const turrets=b?b.turrets:[{x:WP_SHIP.x,y:WP_SHIP.y-WP_SHIP.len*.33,hp:1},{x:WP_SHIP.x,y:WP_SHIP.y+WP_SHIP.len*.34,hp:1}];
@@ -219,7 +222,7 @@ function drawCoastGround(){
       if(q.flash>0){ctx.fillStyle='rgba(255,220,140,'+Math.min(1,q.flash*4)+')';const a=q.aim||0;ctx.beginPath();ctx.arc(q.x+Math.cos(a)*30,y+Math.sin(a)*30,14,0,7);ctx.fill()}
       if(b){ctx.globalAlpha=.75;ctx.strokeStyle='#ffb070';ctx.lineWidth=1.4;ctx.setLineDash?.([4,5]);ctx.beginPath();ctx.arc(q.x,y,26,0,7);ctx.stroke();ctx.setLineDash?.([]);ctx.globalAlpha=1}}
     const posts=b?b.targets:WP_POSTS.map(([x,y])=>({x,y,hp:WP_POST_HP}));for(const g of posts)drawGuardhouse(g.x,g.y+dy,g.hp);
-  }else{
+  }else if(stage===STAGE_HEL){
     const ships=b?b.targets:HEL_SHIPS.map(s=>({ship:s,hp:HEL_SHIP_HP}));
     for(const g of ships){const s=g.ship,y=s.y+dy;drawCoastShip(s.name==='GRYF'?shipArt.gryf:shipArt.wicher,s.x,y,s.len,g.hp>0?'afloat':'sunk');
       if(g.hp<HEL_SHIP_HP){const n=HEL_SHIP_HP-g.hp;for(let k=0;k<n;k++){const sy=y-s.len*.3+k*s.len*.2;drawBlob(BLOB.smoke,s.x+3,sy-10,g.hp>0?13:20,g.hp>0?.55:.8);
@@ -260,6 +263,6 @@ draw=function(){
     if(coastRaidOn()){const b=boss;ctx.save();ctx.textAlign='right';ctx.font='10px monospace';
       const whole=b.targets.every(g=>g.hp===g.max);ctx.fillStyle=whole?'#a7e0b0':'#f0a27d';
       const text=stage===STAGE_WESTERPLATTE?'WARTOWNIE: '+b.targets.map(g=>g.hp===g.max?'■':g.hp>0?'▣':'□').join('')+' · WIEŻE: '+turretsLeft(b):
-        b.targets.map(g=>g.ship.name+' '+'■'.repeat(Math.max(0,g.hp))+'□'.repeat(g.max-Math.max(0,g.hp))).join(' · ');
+        stage!==STAGE_HEL?coastExtraHud(b):b.targets.map(g=>g.ship.name+' '+'■'.repeat(Math.max(0,g.hp))+'□'.repeat(g.max-Math.max(0,g.hp))).join(' · ');
       ctx.fillText(text,584,152);ctx.restore()}}
 };
