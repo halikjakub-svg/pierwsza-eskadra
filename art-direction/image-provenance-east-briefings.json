@@ -1,0 +1,61 @@
+{
+  "generated": "2026-12-11",
+  "tool": "OpenAI image_gen (built-in)",
+  "style_reference": "assets/krakow-briefing-v1.webp",
+  "aircraft_references": [
+    "assets/jak1-topdown-v1.png",
+    "assets/il2-topdown-v1.png"
+  ],
+  "note": "Local artistic mission illustrations, not documentary reconstructions; aircraft markings and scenery interpreted. Wolf Lair, Riese and Golden Train bonus scenes include explicitly fictional legends. Lazy-loaded WebP quality92, no gameplay or audio changes.",
+  "assets": [
+    {
+      "mission": "stalingrad",
+      "stage": "STAGE_STAL",
+      "prompt": "Yak1 Soviet redstar fighter winter whitewash, viewed front-left below wing in hard bank above snowy ruined Stalingrad and broad frozen Volga January1943. Two distant trimotor Ju52 transports struggling through snowcloud, scattered wrecked industrial buildings, blizzard curtain and icy blue light with weak warm horizon.",
+      "source": "C:\\Users\\halik\\.codex\\generated_images\\01a25921-ac93-78b3-9032-91ee01cd5e9d\\exec-f10bdedf-6790-4bf4-915b-1ba201b1a742.png",
+      "file": "assets/stalingrad-briefing-v1.webp"
+    },
+    {
+      "mission": "kursk",
+      "stage": "STAGE_KURSK",
+      "prompt": "Soviet redstar IlyushinIl2 groundattack aircraft, viewed rearquarter from above as tiny PTAB bomblets fall from wings toward armored column on broad summer wheatfields near ProkhorovkaJuly1943, dusttrails, T34s and distant tanks, railway embankment, golden fields dark smoke highcloud. No massive explosions hiding terrain.",
+      "source": "C:\\Users\\halik\\.codex\\generated_images\\01a25921-ac93-78b3-9032-91ee01cd5e9d\\exec-15c591e5-9ce8-43c6-953b-8bad4f5677bd.png",
+      "file": "assets/kursk-briefing-v1.webp"
+    },
+    {
+      "mission": "lenino",
+      "stage": "STAGE_LENINO",
+      "prompt": "Yak1 Sovietredstars fighter in shallow bank viewed low front-right over marshy Mereya river LeninoOctober1943. Small Polish infantry groups crossing wet meadow and makeshift plank crossing below toward distant trenchline; birches autumn ochre, village wooden houses, tiny Ju87 far off, cold mist broken light. No modern flags or monuments.",
+      "source": "C:\\Users\\halik\\.codex\\generated_images\\01a25921-ac93-78b3-9032-91ee01cd5e9d\\exec-a3d3f734-5ced-4b2b-883f-e409e847b4df.png",
+      "file": "assets/lenino-briefing-v1.webp"
+    },
+    {
+      "mission": "studzianki",
+      "stage": "STAGE_STUD",
+      "prompt": "Yak1 Polish1stFighterRegiment in olive wartime camouflage redstars and small Polish eagle emblem near cockpit, viewed high side climbing above StudziankiAugust1944 village with wooden houses orchards and church distant. PolishT34s defending village edge against distant Panthers, dust and limited smoke, late summer warm light, no TVseries markings.",
+      "source": "C:\\Users\\halik\\.codex\\generated_images\\01a25921-ac93-78b3-9032-91ee01cd5e9d\\exec-0cb1cba3-0b3c-483d-9275-c8e036a39e55.png",
+      "file": "assets/studzianki-briefing-v1.webp"
+    },
+    {
+      "mission": "wilczy-szaniec",
+      "stage": "STAGE_WOLF",
+      "prompt": "Fictional bonus: Yak1 redstars above snowy Masurian coniferforest January1945, enormous abandoned damaged concrete bunker among trees and camouflage nets, tiny departing Ju52 carrying crates over distant forest clearing. Aircraft high rear view diagonal, misty coldgreen blue snow and faintgold dawn, mysterious no Nazi symbols.",
+      "source": "C:\\Users\\halik\\.codex\\generated_images\\01a25921-ac93-78b3-9032-91ee01cd5e9d\\exec-b1e56ffb-0cc4-482a-9652-17659a75e705.png",
+      "file": "assets/wilczy-szaniec-briefing-v1.webp"
+    },
+    {
+      "mission": "riese",
+      "stage": "STAGE_RIESE",
+      "prompt": "Fictional bonus adventure in OwlMountains April1945: Yak1 redstars seen from frontside passing forested ridge, tunnel portals narrowgauge construction tracks and spoil heaps among dark firs, mist over mountains, subtle enigmatic bellshaped metal object glowing weakly inside remote shaft in middle distance, not huge UFO. Brooding coolgrey olive with faint amber light.",
+      "source": "C:\\Users\\halik\\.codex\\generated_images\\01a25921-ac93-78b3-9032-91ee01cd5e9d\\exec-8d468d5b-9fe5-4d37-a8d3-84c6cc909f83.png",
+      "file": "assets/riese-briefing-v1.webp"
+    },
+    {
+      "mission": "zloty-pociag",
+      "stage": "STAGE_GOLD",
+      "prompt": "Fictional golden train legend May1945: Yak1 redstars in elevated rearquarter bank above winding railway near Walbrzych, dark steamlocomotive and closed armored-looking wagons approaching stone tunnel portal in wooded Sudeten hillside; mist, industrial town silhouette faraway, rails catching lowgold sunset, no exposed gold or fantasy treasure piles.",
+      "source": "C:\\Users\\halik\\.codex\\generated_images\\01a25921-ac93-78b3-9032-91ee01cd5e9d\\exec-f6881aba-a3ac-430d-9ce2-3662b412cdcb.png",
+      "file": "assets/zloty-pociag-briefing-v1.webp"
+    }
+  ]
+}

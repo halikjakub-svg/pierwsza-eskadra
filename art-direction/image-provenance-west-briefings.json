@@ -1,0 +1,85 @@
+{
+  "generated": "2026-12-11",
+  "tool": "OpenAI image_gen (built-in)",
+  "style_reference": "assets/krakow-briefing-v1.webp",
+  "note": "Local artistic mission illustrations, not documentary reconstructions; aircraft markings and scenery interpreted. Bonus Antarctica scene is explicitly fictional. Lazy-loaded WebP quality92, no gameplay or audio changes.",
+  "assets": [
+    {
+      "mission": "303-pierwszy",
+      "stage": "STAGE_303A",
+      "prompt": "Hawker Hurricane Mk I of Polish RAF 303 Squadron, dark green/brown camouflage RAF roundels small Polish checkerboard by cockpit, low front-left banking view. Hertfordshire patchwork countryside August1940, three Bristol Blenheim twin-engine bombers on training flight below, distant Bf110s approaching. Bright late summer cumulus, tense first encounter.",
+      "source": "C:\\Users\\halik\\.codex\\generated_images\\01a25921-ac93-78b3-9032-91ee01cd5e9d\\exec-eb85fd83-a632-46c1-be5f-b2f3b49578f6.png",
+      "file": "assets/303-pierwszy-briefing-v1.webp"
+    },
+    {
+      "mission": "303-oslona",
+      "stage": "STAGE_303B",
+      "prompt": "Hurricane Mk I of Polish RAF303 with RAF roundels, seen from above and behind in sharp protective bank, two fellow Hurricanes ahead over Kent orchards and redbrick oast houses, one small Bf109 diving from distant cloud. September1940 afternoon broken cloud, dynamic rescue scene.",
+      "source": "C:\\Users\\halik\\.codex\\generated_images\\01a25921-ac93-78b3-9032-91ee01cd5e9d\\exec-9cfdca21-eae2-4570-b77f-ee29f53ad959.png",
+      "file": "assets/303-oslona-briefing-v1.webp"
+    },
+    {
+      "mission": "londyn",
+      "stage": "STAGE_LONDYN",
+      "prompt": "Hurricane MkI Polish RAF303 with RAF roundels viewed low side-front crossing left to right above London Thames, recognizable StPauls dome and TowerBridge in correct broad city silhouette, distant DornierDo17 bomber formation and dock smoke. September1940, pale sun shafts through tall clouds. No modern skyline.",
+      "source": "C:\\Users\\halik\\.codex\\generated_images\\01a25921-ac93-78b3-9032-91ee01cd5e9d\\exec-c3cc0346-b2da-4fd3-a2e8-f259e176aef1.png",
+      "file": "assets/londyn-briefing-v1.webp"
+    },
+    {
+      "mission": "dieppe",
+      "stage": "STAGE_DIEPPE",
+      "prompt": "RAF Polish Wing Spitfire with elliptical wings RAF roundels, seen from high front-right in climbing bank over Dieppe1942 chalk cliffs and pebble beach, waterfront town distant, landing ships and small landing craft with wakes in bluegrey Channel, sparse flak smoke, tiny Fw190 far away, dramatic coastal haze.",
+      "source": "C:\\Users\\halik\\.codex\\generated_images\\01a25921-ac93-78b3-9032-91ee01cd5e9d\\exec-20fee0cb-d74a-4918-9649-7bab807034a6.png",
+      "file": "assets/dieppe-briefing-v1.webp"
+    },
+    {
+      "mission": "tunezja",
+      "stage": "STAGE_TUNIS",
+      "prompt": "Polish Fighting Team Spitfire in RAF desert sand/brown camouflage RAF roundels, low three-quarter front view, April1943 Tunisia warm ochre mountains and wadi, small desert village and palm grove, friendly tanks near dusty track, two tiny Ju87s descending in far distance. Turquoise sky golden dusty light.",
+      "source": "C:\\Users\\halik\\.codex\\generated_images\\01a25921-ac93-78b3-9032-91ee01cd5e9d\\exec-5cf54894-27b2-44ed-9e1f-6bb84bd87e29.png",
+      "file": "assets/tunezja-briefing-v1.webp"
+    },
+    {
+      "mission": "normandia",
+      "stage": "STAGE_NORM",
+      "prompt": "RAF Polish315 MustangIII razorback canopy, RAF roundels and blackwhite invasion stripes, seen from high rear-left diving toward a military truck column on winding Normandy bocage lanes June1944; green hedgerows orchards stone farmhouses, distant coastline and cloud breaks. Distinct sweeping diagonal composition.",
+      "source": "C:\\Users\\halik\\.codex\\generated_images\\01a25921-ac93-78b3-9032-91ee01cd5e9d\\exec-8b99fc65-95ac-4d44-be28-e53fc70c3aba.png",
+      "file": "assets/normandia-briefing-v1.webp"
+    },
+    {
+      "mission": "v1",
+      "stage": "STAGE_V1",
+      "prompt": "RAF Polish316 MustangIII razorback RAF roundels flying side-by-side close to small V1 flying bomb, Mustang wingtip just below V1 wing in tipping maneuver, visibly separate planes and no collision; V1 pulsejet above fuselage with tiny orange exhaust. Kent1944 orchards coast distant barrage balloons, low side perspective, cool early morning light.",
+      "source": "C:\\Users\\halik\\.codex\\generated_images\\01a25921-ac93-78b3-9032-91ee01cd5e9d\\exec-23d7efe6-71be-4347-9a34-0259d90f0e62.png",
+      "file": "assets/v1-briefing-v1.webp"
+    },
+    {
+      "mission": "falaise",
+      "stage": "STAGE_FAL",
+      "prompt": "RAF Polish MustangIII razorback with invasionstripes, viewed from below in rising bank over hill262 MontOrmel August1944, Polish Sherman tanks and defensive earthworks on hill foreground, distant German vehicle columns winding through smoky valley, lategolden light, rural Normandy no modern monument.",
+      "source": "C:\\Users\\halik\\.codex\\generated_images\\01a25921-ac93-78b3-9032-91ee01cd5e9d\\exec-959574ea-1a2c-4178-bc68-72862ef175ba.png",
+      "file": "assets/falaise-briefing-v1.webp"
+    },
+    {
+      "mission": "warszawa44",
+      "stage": "STAGE_WAW44",
+      "prompt": "HandleyPage Halifax four-engine bomber Polish1586 Flight RAF roundels, low flight viewed rear threequarter from above, night over WarsawAugust1944, a few parachute supply containers falling toward tiny signal fires in courtyard, winding Vistula visible and city silhouette with scattered fires, searchlight beams and distant flak. Restrained blueblack amber palette, no modern skyscrapers.",
+      "source": "C:\\Users\\halik\\.codex\\generated_images\\01a25921-ac93-78b3-9032-91ee01cd5e9d\\exec-61cae647-dc94-421b-9dd1-44f97ae479e6.png",
+      "file": "assets/warszawa44-briefing-v1.webp"
+    },
+    {
+      "mission": "drezno",
+      "stage": "STAGE_DRESDEN",
+      "prompt": "AvroLancaster fourengine bomber Polish300Squadron RAF roundels, close elevated frontquarter nighttime view with another small bomber in distance, Dresden Elbe river and historic domes far below beneath cloud gaps, sparse colored Pathfinder marker flares and distant flak bursts. February1945 somber darkblue moonlight muted amber city haze, sober mood no triumphant huge fireball.",
+      "source": "C:\\Users\\halik\\.codex\\generated_images\\01a25921-ac93-78b3-9032-91ee01cd5e9d\\exec-f171b6fa-2d05-4936-8815-5beb771b8aa1.png",
+      "file": "assets/drezno-briefing-v1.webp"
+    },
+    {
+      "mission": "antarktyda",
+      "stage": "STAGE_LEGEND",
+      "prompt": "Fictional bonus adventure: RAF MustangIII razorback sweeping across Antarctic sea ice from above-side, huge bluewhite ice shelf and dark sea channel with small surfaced WWII Uboat and wake, two subtle mysterious glowing amber orbs in distant mist, polar twilight. Painterly mysterious expedition mood, no Nazi insignia or invented historical claims.",
+      "source": "C:\\Users\\halik\\.codex\\generated_images\\01a25921-ac93-78b3-9032-91ee01cd5e9d\\exec-87f9e353-48b2-47fa-afe9-81eeef105b53.png",
+      "file": "assets/antarktyda-briefing-v1.webp"
+    }
+  ]
+}
