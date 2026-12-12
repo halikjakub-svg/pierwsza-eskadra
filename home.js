@@ -8,8 +8,12 @@
 // A single stage can be flown alone as practice: up / down or a click in the stage list.
 // Loaded last.
 const GAME_TITLE='PIERWSZA ESKADRA';
+// The official site presents the first three Scouts missions; local development keeps the full game.
+const PUBLIC_DEMO=typeof location!=='undefined'&&['pierwsza-eskadra.pl','www.pierwsza-eskadra.pl'].includes(location.hostname.toLowerCase());
+const PUBLIC_DEMO_STAGES=[1,STAGE_PRZEMYSL,2];
 Object.assign(CAMPAIGNS[0],{id:'1915',name:'ZWIADOWCY',years:'1915–1920',title:'ZWIADOWCY 1915–1920',last:7,bg:'assets/gorlice-valley-v1.jpg',bgAt:.5,plane:'assets/albatros-topdown-v1.png'});
 Object.assign(CAMPAIGNS[1],{id:'1939',name:'WOJNA OBRONNA',years:'1–16 IX 1939',title:'WOJNA OBRONNA 1939',last:STAGE_KRESY,key:'UKOŃCZ KAMPANIĘ „ZWIADOWCY”',bg:'assets/warszawa-1939-v1.jpg',bgAt:.1,plane:'assets/pzl-p11c-topdown-v1.png'});
+if(PUBLIC_DEMO){Object.assign(CAMPAIGNS[0],{last:2,years:'1915 · DEMO',title:'ZWIADOWCY · WERSJA DEMONSTRACYJNA'});for(const c of CAMPAIGNS.slice(1)){c.open=()=>false;c.key='WKRÓTCE · POZA WERSJĄ DEMO'}}
 for(const c of CAMPAIGNS){
   c.stages=[];for(let s=c.first,guard=0;guard<40;guard++){c.stages.push(s);if(s===c.last)break;s=nextStageId(s)}
   c.bgArt=artSprite(c.bg,true);c.planeArt=artSprite(c.plane);
@@ -35,11 +39,13 @@ function markDone(i){if(campaignDone(i))return;finished[i]=CAMPAIGNS[i].last;try
 // A practice flight starts on the chosen stage, ends after it (won or lost) and goes back to
 // the title page with its score shown; it does not enter the high scores or the finished marks.
 let stagePick=-1,practice=null,practiceResult=null;
+const homeStartStage=startStage;
+startStage=function(n){if(PUBLIC_DEMO&&!PUBLIC_DEMO_STAGES.includes(n))return false;return homeStartStage(n)};
 const homeStart=start;
 start=function(){const before=credits,c=CAMPAIGNS[campaignPick],n=stagePick>=0?c.stages[stagePick]:null;homeStart();
   if(credits<before){practice=n!==null?n:null;practiceResult=null;if(practice!==null&&stage!==practice)startStage(practice)}};
 const homeAdvance=advanceStage;
-advanceStage=function(){if(practice!==null)return false;markCleared(campaignOfStage(stage),stage);return homeAdvance()};
+advanceStage=function(){if(practice!==null)return false;markCleared(campaignOfStage(stage),stage);if(PUBLIC_DEMO&&stage===2)return false;return homeAdvance()};
 const homeEnterRecord=enterRecord;
 enterRecord=function(){if(practice===null){homeEnterRecord();return}
   practiceResult={stage:practice,score,won:state==='win'};recordSaved=true;practice=null;state='gameover';paused=false;pointer=false};

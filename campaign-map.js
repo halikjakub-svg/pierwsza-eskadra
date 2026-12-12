@@ -48,7 +48,7 @@ function openCampaignMap(k){
 function closeCampaignMap(){mapOpen=false;sound(300,.06,'triangle',.03)}
 // Fly the chosen mission. Returns false for a locked one.
 function launchMission(k){
-  const i=campaignPick,c=CAMPAIGNS[i],st=missionState(i,k);if(st==='locked'){sound(140,.12,'square',.03);return false}
+  const i=campaignPick,c=CAMPAIGNS[i];if(!c||!c.open()||!Number.isInteger(k)||k<0||k>=c.stages.length)return false;const st=missionState(i,k);if(st==='locked'){sound(140,.12,'square',.03);return false}
   const alone=false;mapOpen=false;mapLaunching=true;
   try{if(credits<1)credits++;stagePick=alone?k:-1;start();if(!alone&&k>0&&state==='play')startStage(c.stages[k])}finally{mapLaunching=false;stagePick=-1}
   return true;
