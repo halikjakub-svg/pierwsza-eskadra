@@ -317,13 +317,13 @@ SITS[STAGE_KRESY]=['17 września 1939, rano. Od wschodu wkracza Armia Czerwona; 
 BRIEF_VOICES[STAGE_KRESY]=VO+'kresy.mp3';
 
 BRIEFS[STAGE_WESTERPLATTE]={map:'1939',at:[18.67,54.41],foe:[[[18.2,54.15],[18.6,54.38]]],lines:['1 września o 4:45 pancernik Schleswig-Holstein otwiera ogień na Westerplatte.','Wojskowej Składnicy Tranzytowej broni około 200 żołnierzy mjr. Henryka Sucharskiego.','2 września dwa naloty Stukasów niszczą wartownię nr 5 i koszary.','Załoga broni się siedem dni, do 7 września. Miała wytrwać dwanaście godzin.'],game:'W grze: polski myśliwiec nad Westerplatte to fikcja — nad półwyspem nie walczył żaden.'};
-GOALS[STAGE_WESTERPLATTE]=['BROŃ WARTOWNI NA WESTERPLATTE','Stukasy nurkują na wartownie: zestrzel je przed zrzutem','Pancernik w kanale: omijaj salwy, bombami (B) ucisz obie wieże','Każda cała wartownia to premia'];
-SITS[STAGE_WESTERPLATTE]=['2 września 1939, po południu. Nad Gdańskiem nadlatują Ju 87,','a w kanale portowym stoi pancernik Schleswig-Holstein.'];
+GOALS[STAGE_WESTERPLATTE]=['OBROŃ WARTOWNIE I UCISZ WIEŻE PANCERNIKA','Stukasy nurkują na wartownie: zestrzel je przed zrzutem','Pancernik w kanale: omijaj salwy, bombami (B) ucisz obie wieże','Każda cała wartownia to premia'];
+SITS[STAGE_WESTERPLATTE]=['2 września 1939 roku, po południu. Nad Westerplatte nadlatują Stukasy,','w kanale portowym stoi pancernik Schleswig-Holstein.'];
 BRIEF_VOICES[STAGE_WESTERPLATTE]=VO+'westerplatte.mp3';
 
 BRIEFS[STAGE_HEL]={map:'1939',at:[18.80,54.60],foe:[[[18.3,54.85],[18.75,54.62]]],lines:['Półwyspu broni Rejon Umocniony Hel; flotą dowodzi kontradm. Józef Unrug.','3 września niszczyciel ORP Wicher i stawiacz min ORP Gryf odpierają atak','niemieckich niszczycieli, a po południu giną w porcie od bomb Luftwaffe.','Hel broni się najdłużej na wybrzeżu: kapituluje dopiero 2 października.'],game:'W grze: polski myśliwiec nad portem to fikcja, a okręty możesz ocalić.'};
-GOALS[STAGE_HEL]=['BROŃ OKRĘTÓW W PORCIE HEL','Heinkle przelatują nad nabrzeżem: zestrzel je przed zrzutem','Stukasy nurkują na Wichra i Gryfa — okręty strzelają razem z tobą','Każdy okręt na wodzie to premia'];
-SITS[STAGE_HEL]=['3 września 1939. W porcie wojennym na Helu stoją ORP Wicher','i ORP Gryf. Nad Zatokę Pucką nadlatują niemieckie bombowce.'];
+GOALS[STAGE_HEL]=['OBROŃ OKRĘTY','Heinkle przelatują nad nabrzeżem: zestrzel je przed zrzutem','Stukasy nurkują na Wichra i Gryfa — okręty strzelają razem z tobą','Każdy okręt na wodzie to premia'];
+SITS[STAGE_HEL]=['3 września 1939 roku. W porcie wojennym na Helu stoją niszczyciel Wicher','i stawiacz min Gryf. Nad Zatokę Pucką nadlatują niemieckie bombowce.'];
 BRIEF_VOICES[STAGE_HEL]=VO+'hel.mp3';
 
 BRIEFS[STAGE_WIZNA]={map:'1939',at:[22.42,53.2],foe:[[[22.0,53.9],[22.38,53.25]]],lines:['Odcinek Wizna nad Narwią broni około 720 żołnierzy kpt. Władysława Raginisa.','Od 7 września naciera na nich XIX Korpus Armijny Guderiana — mówi się „40 na 1”.','Schrony ostrzeliwuje artyleria i bombardują Stukasy, a saperzy stawiają mosty na Narwi.','Pozycja pada 10 września. Raginis ginie w ostatnim schronie. To „polskie Termopile”.'],game:'W grze: polski myśliwiec nad Wizną to fikcja — nad pozycją nie walczył żaden.'};
