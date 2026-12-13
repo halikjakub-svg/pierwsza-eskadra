@@ -1,21 +1,25 @@
 'use strict';
-// Load the silent animation only when Gorlice's order card is actually shown.
+// Load silent animations only when their mission order card is actually shown.
 // Existing briefing narration and the start button remain in control.
 (()=>{
-  let video=null,session=null,failed=false;
+  const sources={1:'assets/gorlice-briefing-motion-v1.mp4',[STAGE_BRZESKO]:'assets/brzesko-briefing-motion-v1.mp4'};
+  let video=null,session=null,loadedStage=null;
+  const failed=new Set();
   const reduced=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const active=()=>typeof briefing!=='undefined'&&briefing&&briefing.n===1&&briefing.page===0&&state==='play'&&!paused;
+  const active=()=>typeof briefing!=='undefined'&&briefing&&sources[briefing.n]&&briefing.page===0&&state==='play'&&!paused;
   const stop=()=>{if(video&&!video.paused)video.pause()};
   const originalArt=drawMissionIllustration;
   drawMissionIllustration=function(n,r){
     const fallback=originalArt(n,r);
-    if(n!==1||!active()||reduced||failed)return fallback;
-    if(!video){
+    if(!sources[n]||!active()||reduced||failed.has(n))return fallback;
+    if(!video||loadedStage!==n){
+      stop();loadedStage=n;
       video=document.createElement('video');
       video.muted=true;video.defaultMuted=true;video.playsInline=true;video.loop=true;
       video.setAttribute('playsinline','');video.preload='auto';
-      video.addEventListener('error',()=>{failed=true;stop()});
-      video.src='assets/gorlice-briefing-motion-v1.mp4';
+      const current=video;
+      video.addEventListener('error',()=>{failed.add(n);current.pause()});
+      video.src=sources[n];
     }
     if(session!==briefing){
       session=briefing;video.currentTime=0;

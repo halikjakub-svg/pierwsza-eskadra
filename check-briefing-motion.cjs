@@ -1,7 +1,7 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
 let plays=0,stops=0,draws=0,loads=0;
 const video={paused:true,ended:false,readyState:2,videoWidth:1280,videoHeight:720,setAttribute(){},addEventListener(){},play(){plays++;this.paused=false;return Promise.resolve()},pause(){stops++;this.paused=true}};
-const s={briefing:{n:2,page:0},state:'play',paused:false,document:{hidden:false,createElement(){loads++;return video},addEventListener(){}},drawMissionIllustration(){return true},update(){},ctx:{drawImage(){draws++}}};
+const s={STAGE_BRZESKO:39,briefing:{n:2,page:0},state:'play',paused:false,document:{hidden:false,createElement(){loads++;return video},addEventListener(){}},drawMissionIllustration(){return true},update(){},ctx:{drawImage(){draws++}}};
 vm.createContext(s);vm.runInContext(fs.readFileSync(__dirname+'/briefing-motion.js','utf8'),s);
 const r={x:0,y:0,w:572,h:400};
 s.drawMissionIllustration(2,r);assert.equal(loads,0);
@@ -12,4 +12,6 @@ s.paused=false;s.drawMissionIllustration(1,r);assert.equal(plays,2);
 s.briefing=null;s.update(0);assert.equal(stops,2);
 s.briefing={n:1,page:0};s.drawMissionIllustration(1,r);assert.equal(plays,3);assert.equal(video.currentTime,0);
 video.readyState=0;assert.equal(s.drawMissionIllustration(1,r),true);
+s.briefing={n:39,page:0};s.drawMissionIllustration(39,r);assert.equal(video.src,'assets/brzesko-briefing-motion-v1.mp4');assert.equal(video.loop,true);assert.equal(video.muted,true);assert.equal(loads,2);
+s.briefing=null;s.update(0);assert.equal(video.paused,true);
 console.log('PASS: lazy load, silent playback, pause/resume, exit, restart, image fallback');

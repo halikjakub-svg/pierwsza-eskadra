@@ -1,0 +1,11 @@
+{
+  "asset": "D:\\2026\\jhalik\\gunbus-1915\\assets\\brzesko-briefing-motion-v1.mp4",
+  "source": "C:/Users/halik/Downloads/Hailuo_Video_Animate this exact illustratio_588470412733272073.mp4",
+  "edit": "0.6-second tail-to-head crossfade; starts at original t=0.6 to make wrap continuous. No source audio.",
+  "frames": 143,
+  "fps": 24,
+  "duration_seconds": 5.958333333333333,
+  "seam_mean_pixel_difference": 5.158335744598765,
+  "normal_first_step_difference": 1.7788749035493827,
+  "publication": "local only"
+}
