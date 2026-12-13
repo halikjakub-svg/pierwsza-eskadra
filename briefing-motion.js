@@ -2,7 +2,7 @@
 // Load silent animations only when their mission order card is actually shown.
 // Existing briefing narration and the start button remain in control.
 (()=>{
-  const sources={1:'assets/gorlice-briefing-motion-v1.mp4',3:'assets/brody-briefing-motion-v1.mp4',[STAGE_BRZESKO]:'assets/brzesko-briefing-motion-v1.mp4'};
+  const sources={1:'assets/gorlice-briefing-motion-v1.mp4',[STAGE_PRZEMYSL]:'assets/przemysl-briefing-motion-v1.mp4',3:'assets/brody-briefing-motion-v1.mp4',[STAGE_KOMAROW]:'assets/komarow-briefing-motion-v1.mp4',[STAGE_BRZESKO]:'assets/brzesko-briefing-motion-v1.mp4'};
   let video=null,session=null,loadedStage=null;
   const failed=new Set();
   const reduced=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -15,7 +15,7 @@
     if(!video||loadedStage!==n){
       stop();loadedStage=n;
       video=document.createElement('video');
-      video.muted=true;video.defaultMuted=true;video.playsInline=true;video.loop=true;
+      video.muted=true;video.defaultMuted=true;video.playsInline=true;video.loop=n!==STAGE_KOMAROW;
       video.setAttribute('playsinline','');video.preload='auto';
       const current=video;
       video.addEventListener('error',()=>{failed.add(n);current.pause()});
