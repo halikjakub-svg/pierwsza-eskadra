@@ -1,7 +1,7 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
 let plays=0,stops=0,draws=0,loads=0;
 const video={paused:true,ended:false,readyState:2,videoWidth:1280,videoHeight:720,setAttribute(){},addEventListener(){},play(){plays++;this.paused=false;return Promise.resolve()},pause(){stops++;this.paused=true}};
-const s={STAGE_BRZESKO:39,STAGE_KOMAROW:6,STAGE_PRZEMYSL:1.5,STAGE_KRAKOW:8.5,STAGE_LAWICA:2.5,STAGE_LWOW:4,STAGE_WKRA:5,briefing:{n:2,page:0},state:'play',paused:false,document:{hidden:false,createElement(){loads++;return video},addEventListener(){}},drawMissionIllustration(){return true},update(){},ctx:{drawImage(){draws++}}};
+const s={STAGE_BRZESKO:39,STAGE_KOMAROW:6,STAGE_PRZEMYSL:1.5,STAGE_KRAKOW:8.5,STAGE_LAWICA:2.5,STAGE_LWOW:4,STAGE_WKRA:5,STAGE_NIEMEN:7,briefing:{n:2,page:0},state:'play',paused:false,document:{hidden:false,createElement(){loads++;return video},addEventListener(){}},drawMissionIllustration(){return true},update(){},ctx:{drawImage(){draws++}}};
 vm.createContext(s);vm.runInContext(fs.readFileSync(__dirname+'/briefing-motion.js','utf8'),s);
 const r={x:0,y:0,w:572,h:400};
 s.drawMissionIllustration(99,r);assert.equal(loads,0);
@@ -45,3 +45,5 @@ console.log('PASS: Lawica loops silently and stops on briefing exit');
 video.ended=false;s.briefing={n:4,page:0};s.drawMissionIllustration(4,r);assert.equal(video.loop,true);assert.equal(video.src,"assets/lwow-briefing-motion-v1.mp4");s.briefing=null;s.update(0);assert.equal(video.paused,true);
 
 video.ended=false;s.briefing={n:5,page:0};s.drawMissionIllustration(5,r);assert.equal(video.loop,true);assert.equal(video.muted,true);assert.equal(video.src,"assets/wkra-briefing-motion-v1.mp4");s.briefing=null;s.update(0);assert.equal(video.paused,true);
+
+video.ended=false;s.briefing={n:7,page:0};s.drawMissionIllustration(7,r);assert.equal(video.loop,true);assert.equal(video.muted,true);assert.equal(video.src,"assets/niemen-briefing-motion-v1.mp4");s.briefing=null;s.update(0);assert.equal(video.paused,true);
