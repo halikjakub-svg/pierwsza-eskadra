@@ -57,8 +57,10 @@ canvas.onpointerdown=e=>{
   if(e.pointerType==='touch')touchUsed=true;
   if(canvas.getBoundingClientRect){
     const r=canvas.getBoundingClientRect(),x=(e.clientX-r.left)*W/r.width,y=(e.clientY-r.top)*H/r.height,inside=b=>x>=b.x&&x<=b.x+b.w&&y>=b.y&&y<=b.y+b.h;
+    // A paused flight resumes on any tap or click, even where the phone was not recognised as a touch screen.
+    const deskDialog=(typeof deskAsk!=='undefined'&&deskAsk)||(typeof deskSettings!=='undefined'&&deskSettings);
+    if(paused&&state==='play'&&!deskDialog&&!(typeof briefing!=='undefined'&&briefing)){paused=false;return}
     if(state==='play'&&touchUsed&&!(typeof briefing!=='undefined'&&briefing)){
-      if(paused){paused=false;return}
       if(Math.hypot(x-PAUSE_BTN.x,y-PAUSE_BTN.y)<PAUSE_BTN.r+14){paused=true;pointer=false;return}}
     if(homeFooter()){
       if(inside(GO_BTN)){launchMission(nextMission(campaignPick));return}
