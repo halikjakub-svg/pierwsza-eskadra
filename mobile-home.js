@@ -119,7 +119,7 @@ if(typeof document!=='undefined'&&document.body&&document.body.appendChild&&type
     }else{
       const list=recordLists[i]||[];
       page=`<h3 class="cond">REKORDY</h3><div class="seg cond">${CAMPAIGNS.map((cc,j)=>`<button data-rec="${j}" class="${j===i?'on':''}">${esc(cc.name)}</button>`).join('')}</div>`+
-        (list.length?`<ol class="cond">${list.map((r,j)=>`<li><span>${j+1}. ${esc(r.name)}</span><em>${String(r.score).padStart(7,'0')}</em></li>`).join('')}</ol>`:`<p class="empty">Jeszcze nikt tu nie zapisał wyniku. Twój może być pierwszy.</p>`);
+        (list.length?`<ol class="cond">${list.map((r,j)=>`<li><span>${j+1}. ${esc(r.name)}</span><em>${String(r.score).padStart(7,'0')}</em></li>`).join('')}</ol>`:`<p class="empty">Jeszcze nikt tu nie zapisał wyniku. Twój może być pierwszy.</p>`)+missionRecordsHtml(i);
     }
     const sheet=homeSettings?`<div class="sheet" data-act="closeset"><div class="cond" data-stop="1">
       <div class="row">Dźwięk<button class="tog ${muted?'':'on'}" data-act="sound">${muted?'WYŁĄCZONY':'WŁĄCZONY'}</button></div>
