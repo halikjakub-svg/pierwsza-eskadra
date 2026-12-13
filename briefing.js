@@ -267,6 +267,8 @@ function tickBriefSound(dt){
       if(bed.paused&&!bed.ended)bed.play().catch(()=>{})
     }else if(s.bed){s.bed.pause();s.bedLevel=0}
     const src=voiceUrl(BRIEF_VOICES[briefing.n]);
+    // back from a pause: the voice goes on where it stopped
+    if(briefing.page===0&&s.voiceFor===briefing&&s.voice&&s.voice.paused&&!s.voice.ended&&s.voice.currentTime>0)s.voice.play().catch(()=>{});
     if(briefing.page===0&&src&&s.voiceFor!==briefing&&briefing.age>=VOICE_DELAY){
       s.voiceFor=briefing;s.voice??=new Audio();s.voice.pause();s.voice.src=src;s.voice.volume=1;s.voice.play().catch(()=>{})}
     if(briefing.page!==0)stopVoice();
@@ -278,7 +280,11 @@ function tickBriefSound(dt){
 // The flight music waits until the briefing is over.
 const briefArcadeTick=arcadeTick;
 // Under a briefing the engine, wind and guns-in-the-distance loops drop to a murmur.
-arcadeTick=function(dt){briefArcadeTick(dt);if(!briefing)return;
+// update() (and so tickBriefSound) stops while paused and after leaving a flight, so this tick,
+// which runs every frame, silences the briefing voice and bed whenever no briefing is being shown.
+arcadeTick=function(dt){briefArcadeTick(dt);
+  if(!(briefing&&state==='play'&&!paused)){stopVoice();const s=briefSound;if(s.bed&&!s.bed.paused){s.bed.pause();s.bedLevel=0}if(state!=='play'){s.bed=null;s.voiceFor=null}}
+  if(!briefing)return;
   if(typeof warTrack!=='undefined'&&warTrack&&!warTrack.paused)warTrack.pause();
   if(typeof sampleAudio!=='undefined')for(const id of ['engine','wind','artillery']){const m=sampleAudio.tracks[id];if(m)m.volume=Math.min(m.volume,id==='engine'?.08:.02)}
   if(typeof battleAudio!=='undefined'&&battleAudio.ready&&typeof audioParam==='function')audioParam(battleAudio.engineBus.gain,.08,.2)};
