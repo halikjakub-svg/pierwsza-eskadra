@@ -1,0 +1,11 @@
+{
+  "asset": "D:\\2026\\jhalik\\gunbus-1915\\assets\\przemysl-briefing-v2.webp",
+  "source": "C:\\Users\\halik\\.codex\\generated_images\\01a25921-ac93-78b3-9032-91ee01cd5e9d\\exec-109c6f20-beb8-4bbd-b720-14dad04cb46e.png",
+  "tool": "built-in image_gen",
+  "references": [
+    "assets/przemysl-briefing-v1.jpg",
+    "assets/gorlice-briefing-v1.jpg"
+  ],
+  "prompt": "Landscape 3:2 cinematic historical painting for Przemysl mission, May 1915. Albatros B.I two-seat wood and canvas biplane in front three-quarter side view, black crosses, no Polish checkerboards. Fort XI brick and grassy earthworks with artillery and ammunition wagons below, Galician hills, restrained smoke. Match warm painterly realism of Gorlice reference; aircraft foreground, recognizable fort background. No text or UI.",
+  "status": "local preview, not published"
+}
