@@ -2,7 +2,7 @@
 // Load silent animations only when their mission order card is actually shown.
 // Existing briefing narration and the start button remain in control.
 (()=>{
-  const sources={1:'assets/gorlice-briefing-motion-v1.mp4',[STAGE_BRZESKO]:'assets/brzesko-briefing-motion-v1.mp4'};
+  const sources={1:'assets/gorlice-briefing-motion-v1.mp4',3:'assets/brody-briefing-motion-v1.mp4',[STAGE_BRZESKO]:'assets/brzesko-briefing-motion-v1.mp4'};
   let video=null,session=null,loadedStage=null;
   const failed=new Set();
   const reduced=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches;

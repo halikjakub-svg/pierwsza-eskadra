@@ -1,0 +1,7 @@
+{
+  "asset": "assets/brody-briefing-motion-v1.mp4",
+  "source": "C:/Users/halik/Downloads/brody.mp4",
+  "edit": "0.75-second tail-to-head dissolve, frame-aligned at 24 fps. Silent H264, original 1152x768 dimensions, faststart.",
+  "playback": "Loop on Brody order card (stage 3), existing narration unchanged; stops on exit or start of flight.",
+  "publication": "local only"
+}

@@ -14,4 +14,6 @@ s.briefing={n:1,page:0};s.drawMissionIllustration(1,r);assert.equal(plays,3);ass
 video.readyState=0;assert.equal(s.drawMissionIllustration(1,r),true);
 s.briefing={n:39,page:0};s.drawMissionIllustration(39,r);assert.equal(video.src,'assets/brzesko-briefing-motion-v1.mp4');assert.equal(video.loop,true);assert.equal(video.muted,true);assert.equal(loads,2);
 s.briefing=null;s.update(0);assert.equal(video.paused,true);
+s.briefing={n:3,page:0};s.drawMissionIllustration(3,r);assert.equal(video.src,'assets/brody-briefing-motion-v1.mp4');assert.equal(video.loop,true);assert.equal(video.muted,true);assert.equal(loads,3);
+s.briefing={n:3,page:1};s.update(0);assert.equal(video.paused,true);
 console.log('PASS: lazy load, silent playback, pause/resume, exit, restart, image fallback');
