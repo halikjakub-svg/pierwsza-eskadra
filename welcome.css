@@ -25,3 +25,5 @@
 @media(max-width:1050px){#dhome .box.welcome{background-image:linear-gradient(90deg,#0c1917f5,#0c1917b0 60%,#0c191740),var(--welcome-art)}#dhome .welcome-caption{display:none}}
 
 #dnav div.tabs button{padding-left:16px;padding-right:16px} #dnav div.logo{white-space:nowrap;min-width:280px;font-size:22px} #dnav div.tabs{gap:6px}
+#dhome .game-contact,#mhome .game-contact{padding:18px 12px;text-align:center;color:#bdc5b5;font:15px/1.6 Arial,sans-serif}
+#dhome .game-contact a,#mhome .game-contact a{color:#e7cc8b;text-decoration:underline;text-underline-offset:4px;display:inline-block;padding:6px 2px}

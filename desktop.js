@@ -306,7 +306,7 @@ body.dfly #lpanel{grid-column:1;justify-self:end;align-items:center;text-align:c
     }else{
       body=`<div class="box"><div class="grid3">${CAMPAIGNS.map((cc,j)=>{const l=recordLists[j]||[];return `<div class="rec"><h5>${esc(cc.name)}</h5>${l.length?`<ol>${l.map((r,q)=>`<li><span>${q+1}. ${esc(r.name)}</span><em>${String(r.score).padStart(7,'0')}</em></li>`).join('')}</ol>`:'<p>Jeszcze brak wyników.</p>'}</div>`}).join('')}</div><div style="padding:0 20px 20px;max-width:420px">${pilotBox()}</div></div>`;
     }
-    home.innerHTML=`<div class="frame">${body}</div>`;
+    home.innerHTML=`<div class="frame">${body}<footer class="game-contact">Kontakt i uwagi do gry: <a href="mailto:halik.jakub@gmail.com">halik.jakub@gmail.com</a></footer></div>`;
   }
   home.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
     try{if(typeof unlockSamples==='function')unlockSamples()}catch{}try{if(typeof musicGesture==='function')musicGesture()}catch{}
