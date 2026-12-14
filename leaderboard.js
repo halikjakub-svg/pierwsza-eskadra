@@ -6,6 +6,10 @@ const WORLD_URL='https://vyszvexhoahjuxumeawq.supabase.co/rest/v1',WORLD_KEY='sb
 // null: not asked yet, false: no connection, []: nobody has posted yet
 const worldLists=CAMPAIGNS.map(()=>null);
 let worldStamp=0;
+// The pilot's nick: the last one saved with a record. It fills the letters of the next entry
+// and signs the mission bests sent by stage-board.js.
+const PILOT_NICK='gunbus1915.pilotNick';
+function pilotNick(){try{const n=localStorage.getItem(PILOT_NICK);return validNick(n)&&n.length===NICK_LEN?n:''}catch{return ''}}
 (()=>{
   const PENDING='gunbus1915.world.pending',headers={apikey:WORLD_KEY};
   const fetched=CAMPAIGNS.map(()=>0);
@@ -37,9 +41,15 @@ let worldStamp=0;
   saveRecord=function(){
     const already=recordSaved,c=campaignOfStage(stage),s=score,n=initials;
     localSave();
-    if(already||!(s>0)||!validNick(n))return;
+    if(already||!validNick(n))return;
+    try{localStorage.setItem(PILOT_NICK,n)}catch{}
+    if(typeof stageFlush==='function')stageFlush();
+    if(!(s>0))return;
     keep([...pending(),{c,n,s:Math.round(s)}]);flush().then(()=>load(c));
   };
+  // A new entry starts from the pilot's own nick, so a regular only presses ENTER.
+  const localEnter=enterRecord;
+  enterRecord=function(){localEnter();const n=pilotNick();if(state==='scoreentry'&&n)initials=n};
   if(typeof addEventListener==='function')addEventListener('online',flush);
   flush();
 })();

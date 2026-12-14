@@ -164,7 +164,7 @@ if(typeof document!=='undefined'&&document.body&&document.body.appendChild&&type
     const show=phoneMode()&&onMenu()&&!mapOpen;
     root.classList.toggle('on',show);
     const scoring=phoneMode()&&state==='scoreentry';
-    if(scoring&&!entry.classList.contains('on')){homeLetters=Array(NICK_LEN).fill(0);renderEntry()}
+    if(scoring&&!entry.classList.contains('on')){homeLetters=[...(typeof pilotNick==='function'&&pilotNick()||'A'.repeat(NICK_LEN))].map(c=>Math.max(0,NICK_ABC.indexOf(c)));renderEntry()}
     entry.classList.toggle('on',scoring);
     if(!show)return;
     const sign=[homeTab,campaignPick,state,score,homeSettings,muted,musicMuted,CAMPAIGNS.map((c,j)=>c.open()+':'+clearedCount(j)+':'+campaignDone(j)).join(','),(recordLists[campaignPick]||[]).length,homeTab==='recs'?worldSign():''].join('|');
