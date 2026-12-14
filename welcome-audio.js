@@ -65,7 +65,7 @@ if(typeof MutationObserver!=='undefined'&&document.body){
     }
     const bar=document.createElement('div');
     bar.className='film-bar';
-    bar.innerHTML='<button class="watch"><span aria-hidden="true">▶</span> Zwiastun <small>0:33</small></button><button class="motion" aria-label="Wstrzymaj tło">Ⅱ</button>';
+    bar.innerHTML='<button class="watch"><span aria-hidden="true">▶</span> Zwiastun <small>1:34</small></button><button class="motion" aria-label="Wstrzymaj tło">Ⅱ</button>';
     host.append(bar);
     const toggle=bar.querySelector('.motion');
     function label(){
@@ -79,7 +79,7 @@ if(typeof MutationObserver!=='undefined'&&document.body){
       e.stopPropagation();bg.pause();welcomeAudio.track?.pause();
       film.querySelector('p').hidden=true;
       film.showModal();
-      playerVideo.src='assets/cinema-waw-1440.mp4';
+      playerVideo.src='assets/zwiadowcy-trailer-v1.mp4';
       playerVideo.muted=muted;
       playerVideo.play().catch(()=>{});
     };
