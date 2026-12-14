@@ -117,13 +117,68 @@ function drawProjectiles(){
 
 // ---------- aircraft
 const rasterPlane=plane;
+// Cockpit and wing positions measured from the top of each source image.
+const scoutProfiles={
+  albatros:{seat:.49,wing:.233,radius:9,hub:1.2,cut:1.9,pilot:1},
+  lvg:{seat:.28,wing:.175,radius:10.4,hub:1.1,cut:2,pilot:1.16},
+  balilla:{seat:.335,wing:.185,radius:10.2,hub:1.45,cut:2.35,pilot:1.38}
+};
+function scoutProfile(src){
+  if(!src)return null;
+  if(src===aircraftSprite)return scoutProfiles.albatros;
+  if(typeof lvgArt!=='undefined'&&src===lvgArt.sprite)return scoutProfiles.lvg;
+  if(typeof balillaArt!=='undefined'&&src===balillaArt)return scoutProfiles.balilla;
+  return null;
+}
+// Leave the original cached canvas untouched for wingmen and other campaigns.
+let scoutModel;
+function scoutAircraft(base,profile){
+  if(scoutModel?.base===base)return scoutModel;
+  const c=sheet(base.c.width,base.c.height),g=c.getContext('2d');
+  g.filter='contrast(115%) saturate(108%)';
+  g.drawImage(base.c,0,0);g.filter='none';
+  g.scale(c.width/base.w,c.height/base.h);g.translate(base.w/2,0);
+  // Remove the static blade on either side of the hub.
+  for(const x of [-11,1])g.clearRect(x,0,10,profile.cut);
+  const oval=(x,y,w,h,color)=>{
+    g.fillStyle=color;g.beginPath();g.ellipse(x,y,w,h,0,0,Math.PI*2);g.fill();
+  };
+  g.translate(0,base.h*profile.seat);g.scale(profile.pilot,profile.pilot);
+  const seat=0;
+  oval(0,seat+.55,1.65,1.1,'#362317');
+  oval(0,seat,1.13,1.21,'#191414');
+  oval(-.18,seat-.18,.83,.88,'#975634');
+  oval(-.42,seat-.55,.42,.27,'#f9d898');
+  scoutModel={...base,base,c,profile,w:base.w*1.1,h:base.h*1.1,pad:base.pad*1.1};
+  return scoutModel;
+}
+function scoutDetails(b,x,y,angle,width,sy,scale){
+  ctx.save();ctx.translate(x,y);ctx.rotate(angle);ctx.scale(width*scale,sy*scale);
+  const {hub,radius,wing}=b.profile,nose=hub-b.h/2;
+  ctx.fillStyle='#ffedbf38';ctx.beginPath();ctx.ellipse(0,nose,radius,1.35,0,0,Math.PI*2);ctx.fill();
+  const blade=(radius-.1)*Math.sin(t*74);
+  ctx.strokeStyle='#ffdfa686';ctx.lineWidth=.85;ctx.beginPath();
+  ctx.moveTo(-blade,nose-.62);ctx.lineTo(blade,nose+.62);ctx.stroke();
+  // Sweep a soft highlight along the fabric, leaving the central fuselage clear.
+  const glint=bank*19+3*Math.sin(t*1.5);
+  for(const side of [-1,1]){
+    const center=side*18+glint*.65;
+    const light=ctx.createLinearGradient(center-7,0,center+7,0);
+    light.addColorStop(0,'#fff5cd00');light.addColorStop(.5,'#fff5cd66');light.addColorStop(1,'#fff5cd00');
+    ctx.fillStyle=light;ctx.globalAlpha=.25+.65*Math.abs(bank);
+    ctx.fillRect(side<0?-32:4,b.h*(wing-.5),28,b.h*.063);
+  }
+  ctx.restore();
+}
 plane=function(x,y,enemy=false){
-  const b=enemy?null:bakedFor('player');if(!b){rasterPlane(x,y,enemy);return}
+  let b=enemy?null:bakedFor('player');if(!b){rasterPlane(x,y,enemy);return}
+  const detailed=typeof scoutFlight==='function'&&scoutFlight()&&!scoutStill&&scoutProfile(b.src);
+  if(detailed)b=scoutAircraft(b,detailed);
   let scale=1,sy=1,shadow=[12,17];
   if(evade>0){const k=1-evade/LOOP_TIME,lift=Math.sin(Math.PI*k);scale=1+.4*lift;sy=Math.cos(2*Math.PI*k);if(Math.abs(sy)<.12)sy=.12;shadow=[12+28*lift,17+38*lift]}
   if(evade<=0&&typeof scoutFlight==='function'&&scoutFlight()&&!scoutStill){
     const angle=bank*.145,width=1-bank*bank*.19;
-    drawBaked(b,x,y,angle,{squash:width,shadow:[21+bank*3,29],prop:11});
+    drawBaked(b,x,y,angle,{squash:width,shadow:[21+bank*3,29],prop:detailed?0:11});
     // Clip the existing silhouette masks to opposite wings as the plane rolls.
     if(Math.abs(bank)>.02){
       ctx.save();ctx.translate(x,y);ctx.rotate(angle);ctx.scale(width,1);
@@ -136,9 +191,12 @@ plane=function(x,y,enemy=false){
       }
       ctx.restore();
     }
+    if(detailed)scoutDetails(b,x,y,angle,width,1,1);
     return;
   }
-  drawBaked(b,x,y,bank*.1,{squash:1-Math.abs(bank)*.15,scale,sy,shadow,prop:11});
+  const width=1-Math.abs(bank)*.15;
+  drawBaked(b,x,y,bank*.1,{squash:width,scale,sy,shadow,prop:detailed?0:11});
+  if(detailed)scoutDetails(b,x,y,bank*.1,width,sy,scale);
 };
 function drawBalloon(e){
   const gx=e.x+34,gy=e.y+48;ellipseDetail(gx,gy,14,23,'#10180f3d');
@@ -281,7 +339,14 @@ update=function(dt){
   for(const w of wrecks){w.age+=dt;w.x+=w.vx*dt;w.y+=w.vy*dt;w.rot+=w.spin*dt*(1+w.age);w.smoke-=dt;if(w.smoke<=0){w.smoke=.05;smokePuff(w.x,w.y,5,1.3,.45)}
     if(w.age>=w.life){explode(w.x,w.y,13,'ground');craters.push({x:w.x,y:w.y,r:9})}}
   wrecks=wrecks.filter(w=>w.age<w.life&&w.y<860);
-  trailClock-=dt;if(hull<=20&&trailClock<=0){trailClock=.07;smokePuff(player.x+rand(-3,3),player.y+14,5,1.1,.4)}
+  trailClock-=dt;
+  if(hull<=20&&trailClock<=0){trailClock=.07;smokePuff(player.x+rand(-3,3),player.y+14,5,1.1,.4)}
+  else if(typeof scoutFlight==='function'&&scoutFlight()&&!scoutStill&&
+          hull>20&&hull<=60&&trailClock<=0&&dt>0&&dt<.25){
+    const damage=(60-hull)/40;
+    trailClock=.22-.12*damage;
+    smokePuff(player.x,player.y+15,3+damage,.55+.3*damage,.14+.14*damage);
+  }
   if(finale)tickFinale(dt);
 };
 
