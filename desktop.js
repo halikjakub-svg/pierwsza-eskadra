@@ -186,6 +186,7 @@ body.dmenu #dhome{display:block}
 #dhome .foot .dots i+i{margin-left:9px;position:relative}#dhome .foot .dots i+i:before{content:'';position:absolute;right:100%;top:7px;width:9px;height:2px;background:#b69a5a}
 #dhome .foot .dots i.d{background:#e1bd6d;border-color:#e1bd6d}#dhome .foot .dots i.n{border-color:#ffe09a;box-shadow:0 0 8px #ffe09a}
 #dhome .foot .sep{width:1px;height:30px;background:#b69a5a66;margin-left:auto}#dhome .foot .best{display:flex;gap:10px;align-items:center}#dhome .foot .best span{width:24px;height:24px;color:#e1bd6d}#dhome .foot .best b{font-size:28px;color:#ffe09a;letter-spacing:.02em}
+#dhome .wl-h{margin:0;padding:20px 20px 0;font-size:15px;letter-spacing:.12em;color:#b6c4a6}#dhome .grid3.wl .rec{border-color:#e1bd6d88}#dhome .rec li.me span{color:#ffe09a}#dhome .wl-note{margin:0;color:#8e9b84;font-size:15px}
 #dhome .grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px;padding:20px}
 #dhome .big{position:relative;height:clamp(300px,58vh,520px);border-radius:10px;border:1px solid #b69a5a66;background:#1b2a21 center/cover;overflow:hidden;cursor:pointer;text-align:left;font:inherit;color:inherit;padding:0}
 #dhome .big:after{content:'';position:absolute;inset:0;background:linear-gradient(#0c171300 35%,#0c1713f2)}#dhome .big.on{border:2px solid #f0cf7f}#dhome .big.lock{filter:saturate(.35) brightness(.7)}
@@ -305,7 +306,7 @@ body.dfly #lpanel{grid-column:1;justify-self:end;align-items:center;text-align:c
     }else if(deskTab==='hangar'){body=hangarHtml()}else if(deskTab==='ctl'){
       body=`<div class="box">${controlsPage(false)}</div>`;
     }else{
-      body=`<div class="box"><div class="grid3">${CAMPAIGNS.map((cc,j)=>{const l=recordLists[j]||[];return `<div class="rec"><h5>${esc(cc.name)}</h5>${l.length?`<ol>${l.map((r,q)=>`<li><span>${q+1}. ${esc(r.name)}</span><em>${String(r.score).padStart(7,'0')}</em></li>`).join('')}</ol>`:'<p>Jeszcze brak wyników.</p>'}</div>`}).join('')}</div><div style="padding:0 20px 20px;max-width:420px">${pilotBox()}</div>${CAMPAIGNS.map((_,j)=>missionRecordsHtml(j)).join('')}</div>`;
+      body=`<div class="box"><h4 class="wl-h">NAJLEPSI PILOCI · WSZYSCY GRACZE</h4><div class="grid3 wl">${CAMPAIGNS.map((cc,j)=>`<div class="rec"><h5>${esc(cc.name)}</h5>${worldListHtml(j,'Jeszcze nikt nie zapisał wyniku. Twój może być pierwszy.')}</div>`).join('')}</div><h4 class="wl-h">TWOJE WYNIKI · TA PRZEGLĄDARKA</h4><div class="grid3">${CAMPAIGNS.map((cc,j)=>{const l=recordLists[j]||[];return `<div class="rec"><h5>${esc(cc.name)}</h5>${l.length?`<ol>${l.map((r,q)=>`<li><span>${q+1}. ${esc(r.name)}</span><em>${String(r.score).padStart(7,'0')}</em></li>`).join('')}</ol>`:'<p>Jeszcze brak wyników.</p>'}</div>`}).join('')}</div><div style="padding:0 20px 20px;max-width:420px">${pilotBox()}</div>${CAMPAIGNS.map((_,j)=>missionRecordsHtml(j)).join('')}</div>`;
     }
     home.innerHTML=`<div class="frame">${body}<footer class="game-contact">Kontakt i uwagi do gry: <a href="mailto:halik.jakub@gmail.com">halik.jakub@gmail.com</a></footer></div>`;
   }
@@ -380,7 +381,7 @@ body.dfly #lpanel{grid-column:1;justify-self:end;align-items:center;text-align:c
     const desk=deskMode(),menu=desk&&onMenu()&&!mapOpen,fly=desk&&!menu;
     document.body.classList.toggle('dmenu',menu);document.body.classList.toggle('dfly',fly);
     const navSign=[menu,fly,deskTab,muted].join('|');if(navSign!==tick.nav){tick.nav=navSign;renderNav()}
-    if(menu){const i=viewPick(),k=deskPick[i]!==undefined?deskPick[i]:nextMission(i),sprite=currentLifeSprite(CAMPAIGNS[i].stages[k]);if(sprite!==tick.menuSprite){tick.menuSprite=sprite;deskSign=''}const sign=[deskTab,campaignPick,deskPeek,JSON.stringify(deskPick),state,score,deskSettings,muted,musicMuted,serviceTotal,CAMPAIGNS.map((c,j)=>c.open()+':'+clearedCount(j)+':'+campaignDone(j)).join(','),recordLists.map(l=>l.length+':'+(l[0]?l[0].score:0)).join(',')].join('|');
+    if(menu){const i=viewPick(),k=deskPick[i]!==undefined?deskPick[i]:nextMission(i),sprite=currentLifeSprite(CAMPAIGNS[i].stages[k]);if(sprite!==tick.menuSprite){tick.menuSprite=sprite;deskSign=''}const sign=[deskTab,campaignPick,deskPeek,JSON.stringify(deskPick),state,score,deskSettings,muted,musicMuted,serviceTotal,CAMPAIGNS.map((c,j)=>c.open()+':'+clearedCount(j)+':'+campaignDone(j)).join(','),recordLists.map(l=>l.length+':'+(l[0]?l[0].score:0)).join(','),deskTab==='recs'?worldSign():''].join('|');
       if(sign!==deskSign){deskSign=sign;renderHome()}}
     if(!menu&&!fly)deskSettings=false;
     const setSign=[deskSettings,muted,musicMuted,!!document.fullscreenElement].join('|');if(setSign!==tick.set){tick.set=setSign;sheet.innerHTML=settingsBox();sheet.classList.toggle('on',deskSettings)}

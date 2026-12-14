@@ -86,6 +86,7 @@ if(typeof document!=='undefined'&&document.body&&document.body.appendChild&&type
 #mhome .close{width:100%;margin-top:14px;padding:12px;border-radius:12px;border:1px solid #b69a5a;background:none;color:#e7cc8b;font-size:17px}
 #mentry{position:fixed;left:0;right:0;bottom:0;z-index:31;display:none;background:linear-gradient(#13211af2,#0c1713);border-top:1px solid #b69a5a;border-radius:18px 18px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));color:#e8dfc7;font-family:Georgia,serif;text-align:center}
 #mentry.on{display:block}#mentry .t{font-size:24px;color:#e1bd6d}#mentry .s{font-size:18px;margin:2px 0 10px}
+#mhome .wl-h{margin:14px 16px 4px;font-size:13px;letter-spacing:.12em;color:#b6c4a6}#mhome .wl ol{margin:0 12px;padding:0;list-style:none}#mhome .wl li{display:flex;justify-content:space-between;padding:8px 4px;border-bottom:1px solid #b69a5a22}#mhome .wl li.me span{color:#ffe09a}#mhome .wl em{font-style:normal;font-family:monospace}#mhome .wl-note{margin:0 16px;color:#8e9b84;font-size:14px}
 #mentry .letters{display:flex;justify-content:center;gap:10px}#mentry .letters div{display:flex;flex-direction:column;align-items:center}
 #mentry .letters button{width:62px;height:44px;border-radius:10px;border:1px solid #b69a5a;background:#13211a;color:#e7cc8b;font-size:20px}
 #mentry .letters b{font:700 46px monospace;color:#ffe09a;margin:4px 0}
@@ -119,6 +120,7 @@ if(typeof document!=='undefined'&&document.body&&document.body.appendChild&&type
     }else{
       const list=recordLists[i]||[];
       page=`<h3 class="cond">REKORDY</h3><div class="seg cond">${CAMPAIGNS.map((cc,j)=>`<button data-rec="${j}" class="${j===i?'on':''}">${esc(cc.name)}</button>`).join('')}</div>`+
+        `<h4 class="wl-h cond">NAJLEPSI PILOCI · WSZYSCY</h4><div class="wl cond">${worldListHtml(i,'Jeszcze nikt nie zapisał wyniku. Twój może być pierwszy.')}</div><h4 class="wl-h cond">TWOJE WYNIKI</h4>`+
         (list.length?`<ol class="cond">${list.map((r,j)=>`<li><span>${j+1}. ${esc(r.name)}</span><em>${String(r.score).padStart(7,'0')}</em></li>`).join('')}</ol>`:`<p class="empty">Jeszcze nikt tu nie zapisał wyniku. Twój może być pierwszy.</p>`)+missionRecordsHtml(i);
     }
     const sheet=homeSettings?`<div class="sheet" data-act="closeset"><div class="cond" data-stop="1">
@@ -165,7 +167,7 @@ if(typeof document!=='undefined'&&document.body&&document.body.appendChild&&type
     if(scoring&&!entry.classList.contains('on')){homeLetters=Array(NICK_LEN).fill(0);renderEntry()}
     entry.classList.toggle('on',scoring);
     if(!show)return;
-    const sign=[homeTab,campaignPick,state,score,homeSettings,muted,musicMuted,CAMPAIGNS.map((c,j)=>c.open()+':'+clearedCount(j)+':'+campaignDone(j)).join(','),(recordLists[campaignPick]||[]).length].join('|');
+    const sign=[homeTab,campaignPick,state,score,homeSettings,muted,musicMuted,CAMPAIGNS.map((c,j)=>c.open()+':'+clearedCount(j)+':'+campaignDone(j)).join(','),(recordLists[campaignPick]||[]).length,homeTab==='recs'?worldSign():''].join('|');
     if(sign!==homeSign){homeSign=sign;render()}
   }
   setInterval(tick,150);tick();
