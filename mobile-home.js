@@ -128,7 +128,7 @@ if(typeof document!=='undefined'&&document.body&&document.body.appendChild&&type
       <div class="row">Muzyka<button class="tog ${musicMuted?'':'on'}" data-act="music">${musicMuted?'WYŁĄCZONA':'WŁĄCZONA'}</button></div>
       ${document.documentElement.requestFullscreen?`<div class="row">Pełny ekran<button class="tog ${document.fullscreenElement?'on':''}" data-act="full">${document.fullscreenElement?'TAK':'NIE'}</button></div>`:''}
       <button class="close" data-act="closeset">ZAMKNIJ</button></div></div>`:'';
-    root.innerHTML=`<div class="page">${page}<footer class="game-contact">Kontakt i uwagi do gry: <a href="mailto:halik.jakub@gmail.com">halik.jakub@gmail.com</a></footer></div>${nav}${sheet}`;
+    root.innerHTML=`<div class="page">${page}<footer class="game-contact">Kontakt i uwagi do gry: <a href="mailto:halik.jakub@gmail.com">halik.jakub@gmail.com</a> · <a href="https://www.youtube.com/@PierwszaEskadra" target="_blank" rel="noopener">▶ YouTube</a></footer></div>${nav}${sheet}`;
   }
   root.addEventListener('click',e=>{
     const el=e.target.closest('button,[data-act]');if(!el||!root.contains(el))return;
