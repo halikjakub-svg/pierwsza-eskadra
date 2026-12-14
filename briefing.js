@@ -221,7 +221,10 @@ function drawOrderDesk(){
   // ROZPOCZNIJ LOT
   ctx.globalAlpha=fade(.5);const o=ORDER_GO,hot=briefHover,glow=.5+.5*Math.sin(a*4);
   const bg=ctx.createLinearGradient?ctx.createLinearGradient(0,o.y,0,o.y+o.h):null;if(bg){bg.addColorStop(0,hot?'#ffe7a6':'#f0d185');bg.addColorStop(1,hot?'#d9ad52':'#c39a45');ctx.fillStyle=bg}else ctx.fillStyle='#e1bd6d';
-  ctx.shadowColor='rgba(255,224,154,'+(.25+.25*glow)+')';ctx.shadowBlur=14;roundRect(o.x,o.y,o.w,o.h,6);ctx.fill();ctx.shadowBlur=0;ctx.strokeStyle='#ffe09a';ctx.lineWidth=1;ctx.stroke();
+  // after a briefing film has ended the button calls a little louder
+  const call=briefing.filmEnd==null?0:clamp((a-briefing.filmEnd-.4)/.8,0,1);
+  ctx.shadowColor='rgba(255,224,154,'+(.25+.25*glow+.4*call*glow)+')';ctx.shadowBlur=14+20*call*glow;roundRect(o.x,o.y,o.w,o.h,6);ctx.fill();ctx.shadowBlur=0;ctx.strokeStyle='#ffe09a';ctx.lineWidth=1;ctx.stroke();
+  if(call){const s=6*glow;ctx.save();ctx.globalAlpha*=call*(1-glow)*.7;ctx.strokeStyle='#ffe09a';ctx.lineWidth=1.5;roundRect(o.x-s,o.y-s,o.w+2*s,o.h+2*s,6+s);ctx.stroke();ctx.restore()}
   ctx.font='bold 26px Georgia';const lw=ctx.measureText?ctx.measureText('ROZPOCZNIJ LOT').width:220,lx=o.x+(o.w-106-(lw+38))/2;
   ctx.fillStyle='#1a1d12';ctx.beginPath();ctx.moveTo(lx,o.y+16);ctx.lineTo(lx+20,o.y+27);ctx.lineTo(lx,o.y+38);ctx.closePath();ctx.fill();
   ctx.textAlign='left';ctx.fillText('ROZPOCZNIJ LOT',lx+38,o.y+36);
