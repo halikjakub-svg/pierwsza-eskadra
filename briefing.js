@@ -134,7 +134,7 @@ function drawBrief(){
 const deskBrief=()=>typeof document!=='undefined'&&!!document.body&&!!document.body.classList&&document.body.classList.contains('dfly');
 const ORDER_ART={x:14,y:14,w:572,h:400},ORDER_MAP={x:438,y:28,w:134,h:100},ORDER_GO={x:36,y:706,w:528,h:54};
 // Dedicated briefing paintings; the terrain in flight keeps its original artwork.
-const missionIllustrationFiles={1:'assets/gorlice-briefing-v1.jpg',[STAGE_PRZEMYSL]:'assets/przemysl-briefing-v2.webp',2:'assets/san-briefing-v2.jpg',[STAGE_LAWICA]:'assets/lawica-briefing-v1.jpg',3:'assets/brody-briefing-v1.jpg',[STAGE_LWOW]:'assets/lwow-briefing-v1.jpg',[STAGE_WKRA]:'assets/wkra-briefing-v1.jpg',[STAGE_KOMAROW]:'assets/komarow-briefing-v1.jpg',[STAGE_NIEMEN]:'assets/niemen-briefing-v1.jpg'};
+const missionIllustrationFiles={1:'assets/gorlice-briefing-v1.jpg',[STAGE_PRZEMYSL]:'assets/przemysl-briefing-v2.webp',2:'assets/san-briefing-v2.jpg',[STAGE_LAWICA]:'assets/lawica-briefing-v2.jpg',3:'assets/brody-briefing-v1.jpg',[STAGE_LWOW]:'assets/lwow-briefing-v1.jpg',[STAGE_WKRA]:'assets/wkra-briefing-v1.jpg',[STAGE_KOMAROW]:'assets/komarow-briefing-v1.jpg',[STAGE_NIEMEN]:'assets/niemen-briefing-v1.jpg'};
 missionIllustrationFiles[STAGE_WARSZAWA]='assets/warszawa-briefing-v1.webp';
 missionIllustrationFiles[STAGE_KRAKOW]='assets/krakow-briefing-v1.webp';
 missionIllustrationFiles[STAGE_BRZESKO]='assets/brzesko-briefing-v1.webp';
@@ -248,7 +248,7 @@ start=function(){const before=credits;briefStart();if(credits<before&&briefsOn&&
 // when the flight starts. SPACE cuts the voice. Both follow the master mute (M).
 // Briefings re-recorded in Jakub's own voice keep their file names; the revision makes browsers
 // (GitHub Pages lets them keep a file 10 minutes) fetch the new take. Bump it on every new take.
-const VOICE_REV={'gorlice.mp3':4,'przemysl.mp3':3,'san.mp3':4,'lawica.mp3':2,'brody.mp3':2,'lwow.mp3':2,'wkra.mp3':2,'komarow.mp3':2,'niemen.mp3':2,'radio-mission.mp3':2,'radio-campaign.mp3':2,'krakow.mp3':2,'westerplatte.mp3':2,'warszawa.mp3':2,'radomsko.mp3':2,'hel.mp3':2,'brzesko.mp3':3,'wizna.mp3':3,'bzura.mp3':2,'kresy.mp3':3,'dyw303-pierwsze.mp3':2};
+const VOICE_REV={'gorlice.mp3':4,'przemysl.mp3':3,'san.mp3':4,'lawica.mp3':3,'brody.mp3':2,'lwow.mp3':2,'wkra.mp3':2,'komarow.mp3':2,'niemen.mp3':2,'radio-mission.mp3':2,'radio-campaign.mp3':2,'krakow.mp3':2,'westerplatte.mp3':2,'warszawa.mp3':2,'radomsko.mp3':2,'hel.mp3':2,'brzesko.mp3':3,'wizna.mp3':3,'bzura.mp3':2,'kresy.mp3':3,'dyw303-pierwsze.mp3':2};
 const voiceUrl=src=>{if(!src)return src;const v=VOICE_REV[src.split('/').pop()];return v?src+'?v='+v:src};
 const VO='assets/audio/voice/',BRIEF_VOICES={1:VO+'gorlice.mp3',[STAGE_PRZEMYSL]:VO+'przemysl.mp3',2:VO+'san.mp3',[STAGE_LAWICA]:VO+'lawica.mp3',3:VO+'brody.mp3',[STAGE_LWOW]:VO+'lwow.mp3',[STAGE_WKRA]:VO+'wkra.mp3',[STAGE_KOMAROW]:VO+'komarow.mp3',[STAGE_NIEMEN]:VO+'niemen.mp3',[STAGE_KRAKOW]:VO+'krakow.mp3',[STAGE_WARSZAWA]:VO+'warszawa.mp3',[STAGE_RADOMSKO]:VO+'radomsko.mp3',[STAGE_BZURA]:VO+'bzura.mp3'},
   briefBedFor=n=>n>8?'assets/audio/brief-bed-1939.mp3':'assets/audio/brief-bed.mp3',BED_VOLUME=.3,VOICE_DELAY=.6;

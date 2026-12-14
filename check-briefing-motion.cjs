@@ -41,10 +41,10 @@ video.ended=false;s.briefing={n:2,page:0,age:0};s.drawMissionIllustration(2,r);
 assert.equal(video.loop,false);assert.equal(video.src,'assets/san-briefing-motion-v2.mp4');
 s.briefing=null;s.update(0);assert.equal(video.paused,true);
 console.log('PASS: San plays its narrated film once and stops on briefing exit');
-video.ended=false;s.briefing={n:2.5,page:0};s.drawMissionIllustration(2.5,r);
-assert.equal(video.loop,true);assert.equal(video.muted,true);assert.equal(video.src,'assets/lawica-briefing-motion-v1.mp4');
+video.ended=false;s.briefing={n:2.5,page:0,age:0};s.drawMissionIllustration(2.5,r);
+assert.equal(video.loop,false);assert.equal(video.src,'assets/lawica-briefing-motion-v2.mp4');
 s.briefing=null;s.update(0);assert.equal(video.paused,true);
-console.log('PASS: Lawica loops silently and stops on briefing exit');
+console.log('PASS: Lawica plays its narrated film once and stops on briefing exit');
 video.ended=false;s.briefing={n:4,page:0};s.drawMissionIllustration(4,r);assert.equal(video.loop,true);assert.equal(video.src,"assets/lwow-briefing-motion-v1.mp4");s.briefing=null;s.update(0);assert.equal(video.paused,true);
 
 video.ended=false;s.briefing={n:5,page:0};s.drawMissionIllustration(5,r);assert.equal(video.loop,true);assert.equal(video.muted,true);assert.equal(video.src,"assets/wkra-briefing-motion-v1.mp4");s.briefing=null;s.update(0);assert.equal(video.paused,true);
