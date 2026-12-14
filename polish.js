@@ -121,6 +121,23 @@ plane=function(x,y,enemy=false){
   const b=enemy?null:bakedFor('player');if(!b){rasterPlane(x,y,enemy);return}
   let scale=1,sy=1,shadow=[12,17];
   if(evade>0){const k=1-evade/LOOP_TIME,lift=Math.sin(Math.PI*k);scale=1+.4*lift;sy=Math.cos(2*Math.PI*k);if(Math.abs(sy)<.12)sy=.12;shadow=[12+28*lift,17+38*lift]}
+  if(evade<=0&&typeof scoutFlight==='function'&&scoutFlight()&&!scoutStill){
+    const angle=bank*.145,width=1-bank*bank*.19;
+    drawBaked(b,x,y,angle,{squash:width,shadow:[21+bank*3,29],prop:11});
+    // Clip the existing silhouette masks to opposite wings as the plane rolls.
+    if(Math.abs(bank)>.02){
+      ctx.save();ctx.translate(x,y);ctx.rotate(angle);ctx.scale(width,1);
+      const half=b.w/2,top=-b.h/2;
+      for(const side of [-1,1]){
+        const lit=side*bank<0;
+        ctx.save();ctx.beginPath();ctx.rect(side<0?-half:3,top,half-3,b.h);ctx.clip();
+        ctx.globalAlpha=Math.abs(bank)*(lit?.23:.20);
+        ctx.drawImage(lit?b.wh:b.bk,-half,top,b.w,b.h);ctx.restore();
+      }
+      ctx.restore();
+    }
+    return;
+  }
   drawBaked(b,x,y,bank*.1,{squash:1-Math.abs(bank)*.15,scale,sy,shadow,prop:11});
 };
 function drawBalloon(e){

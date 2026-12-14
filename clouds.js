@@ -44,7 +44,47 @@ function tickClouds(dt){
 function cloudSprite(c,img,x,y,alpha){
   const w=img.w*c.scale,h=img.h*c.scale;ctx.save();ctx.globalAlpha=alpha;ctx.translate(x,y);if(c.flip)ctx.scale(-1,1);ctx.drawImage(img.c,-w/2,-h/2,w,h);ctx.restore();
 }
+const scoutStill=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+function scoutFlight(){
+  return state==='play'&&typeof CAMPAIGNS!=='undefined'&&CAMPAIGNS[0].stages.includes(stage);
+}
+function scoutSky(shadows){
+  ctx.save();ctx.beginPath();ctx.rect(0,86,600,674);ctx.clip();
+  if(shadows){
+    const sun=ctx.createRadialGradient(35,100,0,35,100,610);
+    const winter=stage===STAGE_LAWICA;
+    sun.addColorStop(0,winter?'#fff5de':'#ffde94');
+    sun.addColorStop(.52,winter?'#dceaff66':'#ffc47166');
+    sun.addColorStop(1,winter?'#dceaff00':'#ffbc6200');
+    ctx.globalAlpha=scoutStill ? .14 : .16+.035*Math.sin(t*.65);
+    ctx.fillStyle=sun;ctx.fillRect(0,86,600,674);
+  }
+  // Two independent passes along opposite edges. Mission time freezes on pause.
+  if(!scoutStill&&cloudArt.length){
+    for(let i=0;i<2;i++){
+      const speed=i?155:98,scale=i?.82:1.16;
+      const y=(t*speed+(i?150:530))%(i?1790:1440)-250;
+      if(y>990)continue;
+      const x=(i?566:12)+32*Math.sin(t*.39+i);
+      const art=cloudArt[i%cloudArt.length],c={scale,flip:!!i};
+      const fade=boss?.35:1;
+      if(shadows)cloudSprite(c,art.shade,x+68*scale,y+91*scale,.31*fade);
+      else{
+        let visibility=1;
+        const thin=p=>{
+          const d=Math.hypot(p.x-x,(p.y-y)*1.4)/scale;
+          visibility=Math.min(visibility,clamp((d-108)/104,0,1));
+        };
+        if(player)thin(player);
+        foes.forEach(thin);shots.forEach(thin);
+        cloudSprite(c,art.lit,x,y,(.09+.22*visibility)*fade);
+      }
+    }
+  }
+  ctx.restore();
+}
 function drawCloudLayer(shadows){
+  if(scoutFlight()){scoutSky(shadows);return}
   if(!clouds.length||(state!=='play'&&state!=='departure'))return;
   ctx.save();ctx.beginPath();ctx.rect(0,86,600,674);ctx.clip();
   for(const c of clouds){
