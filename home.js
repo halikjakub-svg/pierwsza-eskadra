@@ -24,7 +24,7 @@ const campaignOfStage=n=>Math.max(0,CAMPAIGNS.findIndex(c=>c.stages.includes(n))
 const recordKey=i=>i===0?'gunbus1915.records':'gunbus1915.records.'+CAMPAIGNS[i].id;
 const recordLists=CAMPAIGNS.map((c,i)=>{
   if(i===0)return records;let list=[];
-  try{const saved=JSON.parse(localStorage.getItem(recordKey(i))||'[]');if(Array.isArray(saved))list=saved.filter(r=>r&&/^[A-Z]{3}$/.test(r.name)&&Number.isFinite(r.score)&&r.score>=0).slice(0,5)}catch{}
+  try{const saved=JSON.parse(localStorage.getItem(recordKey(i))||'[]');if(Array.isArray(saved))list=saved.filter(r=>r&&validNick(r.name)&&Number.isFinite(r.score)&&r.score>=0).slice(0,5)}catch{}
   return list});
 // What is remembered is the last stage that was cleared, so a campaign that later grows a stage is open again.
 const finished=CAMPAIGNS.map((c,i)=>{try{const v=localStorage.getItem('gunbus1915.done.'+c.id);if(v!==null)return +v}catch{}return i===0&&unlocked39?c.last:0});

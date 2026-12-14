@@ -2,8 +2,10 @@
 // One playable stage, simulated coin slot and local arcade high scores.
 // Pilot nick for the record list: four letters, Polish ones included (STAŚ).
 const NICK_LEN=4,NICK_ABC='AĄBCĆDEĘFGHIJKLŁMNŃOÓPQRSŚTUVWXYZŹŻ';
+// Saved records keep old three-letter nicks as well as the new four-letter ones.
+const validNick=n=>typeof n==='string'&&n.length>=3&&n.length<=NICK_LEN&&[...n].every(c=>NICK_ABC.includes(c));
 let credits=0,continueTime=0,initials='AAAA',letterIndex=0,records=[],recordSaved=false;
-try{const saved=JSON.parse(localStorage.getItem('gunbus1915.records')||'[]');if(Array.isArray(saved))records=saved.filter(r=>r&&/^[A-Z]{3}$/.test(r.name)&&Number.isFinite(r.score)&&r.score>=0).slice(0,5)}catch{}
+try{const saved=JSON.parse(localStorage.getItem('gunbus1915.records')||'[]');if(Array.isArray(saved))records=saved.filter(r=>r&&validNick(r.name)&&Number.isFinite(r.score)&&r.score>=0).slice(0,5)}catch{}
 const patrolStart=start,patrolDraw=draw;
 start=function(){if(credits<1)return;credits--;patrolStart();hp=3;shield=0;recordSaved=false;document.querySelector('#start').textContent='MONETA +1 · 5';};
 function coin(){credits++;sound(1100,.15,'sine',.06);if(state==='continue')arcadeAction();else if(state==='title'||state==='gameover')arcadeAction()}
