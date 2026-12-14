@@ -2,14 +2,14 @@
 // Load animations only when their mission order card is actually shown.
 // Narrated films carry their own mix with the briefing voice; the others are silent loops.
 (()=>{
-  const sources={1:'assets/gorlice-briefing-motion-v4.mp4',[STAGE_PRZEMYSL]:'assets/przemysl-briefing-motion-v2.mp4',2:'assets/san-briefing-motion-v2.mp4',[STAGE_LAWICA]:'assets/lawica-briefing-motion-v2.mp4',3:'assets/brody-briefing-motion-v2.mp4',[STAGE_LWOW]:'assets/lwow-briefing-motion-v2.mp4',[STAGE_WKRA]:'assets/wkra-briefing-motion-v2.mp4',[STAGE_NIEMEN]:'assets/niemen-briefing-motion-v1.mp4',[STAGE_KOMAROW]:'assets/komarow-briefing-motion-v1.mp4',[STAGE_BRZESKO]:'assets/brzesko-briefing-motion-v1.mp4',[STAGE_KRAKOW]:'assets/krakow-briefing-motion-v1.mp4'};
+  const sources={1:'assets/gorlice-briefing-motion-v4.mp4',[STAGE_PRZEMYSL]:'assets/przemysl-briefing-motion-v2.mp4',2:'assets/san-briefing-motion-v2.mp4',[STAGE_LAWICA]:'assets/lawica-briefing-motion-v2.mp4',3:'assets/brody-briefing-motion-v2.mp4',[STAGE_LWOW]:'assets/lwow-briefing-motion-v2.mp4',[STAGE_WKRA]:'assets/wkra-briefing-motion-v2.mp4',[STAGE_NIEMEN]:'assets/niemen-briefing-motion-v1.mp4',[STAGE_KOMAROW]:'assets/komarow-briefing-motion-v2.mp4',[STAGE_BRZESKO]:'assets/brzesko-briefing-motion-v1.mp4',[STAGE_KRAKOW]:'assets/krakow-briefing-motion-v1.mp4'};
   let video=null,session=null,loadedStage=null;
   const failed=new Set();
   const reduced=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches;
   const active=()=>typeof briefing!=='undefined'&&briefing&&sources[briefing.n]&&briefing.page===0&&state==='play'&&!paused;
   const stop=()=>{if(video&&!video.paused)video.pause()};
   // Narrated films: the second at which the voice starts inside the film's own mix.
-  const narrated={1:2,[STAGE_PRZEMYSL]:2,2:2,[STAGE_LAWICA]:2,3:2,[STAGE_LWOW]:2,[STAGE_WKRA]:2};
+  const narrated={1:2,[STAGE_PRZEMYSL]:2,2:2,[STAGE_LAWICA]:2,3:2,[STAGE_LWOW]:2,[STAGE_WKRA]:2,[STAGE_KOMAROW]:2};
   const voiced=n=>n!=null&&n in narrated;
   const cinematic=()=>!reduced&&briefing&&voiced(briefing.n)&&!failed.has(briefing.n)&&briefing.page===0;
   const audible=()=>typeof muted!=='undefined'&&!muted&&!musicMuted;

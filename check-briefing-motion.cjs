@@ -19,15 +19,15 @@ s.briefing={n:3,page:1};s.update(0);assert.equal(video.paused,true);
 console.log('PASS: lazy load, silent playback, pause/resume, exit, restart, image fallback');
 
 video.readyState=2;video.ended=false;s.briefing={n:6,page:0};s.drawMissionIllustration(6,r);
-assert.equal(video.loop,false);assert.equal(video.src,'assets/komarow-briefing-motion-v1.mp4');
+assert.equal(video.loop,false);assert.equal(video.src,'assets/komarow-briefing-motion-v2.mp4');
 video.ended=true;video.paused=true;const beforeEnd=plays,beforeDraw=draws;
 s.drawMissionIllustration(6,r);assert.equal(plays,beforeEnd);assert.equal(draws,beforeDraw+1);
 console.log('PASS: Komarow plays once and holds final frame');
 video.ended=false;s.briefing={n:1.5,page:0,age:0};s.drawMissionIllustration(1.5,r);
 assert.equal(video.loop,false);assert.equal(video.muted,true);assert.equal(video.src,'assets/przemysl-briefing-motion-v2.mp4');
-assert.equal(dims,0);
+const dims0=dims;
 video.ended=true;video.paused=true;const przPlays=plays;s.briefing.age=22;s.drawMissionIllustration(1.5,r);
-assert.equal(plays,przPlays);assert.equal(s.briefing.filmEnd,22);assert.equal(dims,1);
+assert.equal(plays,przPlays);assert.equal(s.briefing.filmEnd,22);assert.equal(dims,dims0+1);
 s.briefing=null;s.update(0);assert.equal(video.paused,true);
 console.log('PASS: Przemysl plays its narrated film once, then dims and stops on briefing exit');
 video.ended=false;s.briefing={n:8.5,page:0};s.drawMissionIllustration(8.5,r);
