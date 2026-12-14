@@ -28,7 +28,7 @@ const ICON={
   play:'<svg viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5z" fill="currentColor"/></svg>',
   map:'<svg viewBox="0 0 24 24"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14m6-12v14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>'};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
-let homeTab='base',homeSign='',homeSettings=false,homeLetters=[0,0,0];
+let homeTab='base',homeSign='',homeSettings=false,homeLetters=Array(NICK_LEN).fill(0);
 
 if(typeof document!=='undefined'&&document.body&&document.body.appendChild&&typeof setInterval==='function'){
   const css=document.createElement('style');css.textContent=`
@@ -86,7 +86,7 @@ if(typeof document!=='undefined'&&document.body&&document.body.appendChild&&type
 #mhome .close{width:100%;margin-top:14px;padding:12px;border-radius:12px;border:1px solid #b69a5a;background:none;color:#e7cc8b;font-size:17px}
 #mentry{position:fixed;left:0;right:0;bottom:0;z-index:31;display:none;background:linear-gradient(#13211af2,#0c1713);border-top:1px solid #b69a5a;border-radius:18px 18px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));color:#e8dfc7;font-family:Georgia,serif;text-align:center}
 #mentry.on{display:block}#mentry .t{font-size:24px;color:#e1bd6d}#mentry .s{font-size:18px;margin:2px 0 10px}
-#mentry .letters{display:flex;justify-content:center;gap:16px}#mentry .letters div{display:flex;flex-direction:column;align-items:center}
+#mentry .letters{display:flex;justify-content:center;gap:10px}#mentry .letters div{display:flex;flex-direction:column;align-items:center}
 #mentry .letters button{width:62px;height:44px;border-radius:10px;border:1px solid #b69a5a;background:#13211a;color:#e7cc8b;font-size:20px}
 #mentry .letters b{font:700 46px monospace;color:#ffe09a;margin:4px 0}
 #mentry .save{margin-top:14px;width:100%;padding:13px;border:0;border-radius:12px;background:linear-gradient(#f3d487,#c39a45);color:#1a1d12;font-size:22px;font-weight:700}`;
@@ -148,13 +148,13 @@ if(typeof document!=='undefined'&&document.body&&document.body.appendChild&&type
   function hide(){root.classList.remove('on')}
 
   // score entry: three letters
-  const A='ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+  const A=NICK_ABC;
   function renderEntry(){
     entry.innerHTML=`<div class="t">ZAPISZ WYNIK</div><div class="s">${score.toLocaleString('pl-PL')} PKT</div><div class="letters">${homeLetters.map((l,j)=>`<div><button data-up="${j}">▲</button><b>${A[l]}</b><button data-down="${j}">▼</button></div>`).join('')}</div><button class="save" data-save="1">ZAPISZ</button>`;
   }
   entry.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
-    if(b.dataset.up)homeLetters[+b.dataset.up]=(homeLetters[+b.dataset.up]+1)%26;
-    else if(b.dataset.down)homeLetters[+b.dataset.down]=(homeLetters[+b.dataset.down]+25)%26;
+    if(b.dataset.up)homeLetters[+b.dataset.up]=(homeLetters[+b.dataset.up]+1)%A.length;
+    else if(b.dataset.down)homeLetters[+b.dataset.down]=(homeLetters[+b.dataset.down]+A.length-1)%A.length;
     else if(b.dataset.save){initials=homeLetters.map(l=>A[l]).join('');saveRecord();entry.classList.remove('on');homeTab='recs';homeSign='';return}
     renderEntry()});
 
@@ -162,7 +162,7 @@ if(typeof document!=='undefined'&&document.body&&document.body.appendChild&&type
     const show=phoneMode()&&onMenu()&&!mapOpen;
     root.classList.toggle('on',show);
     const scoring=phoneMode()&&state==='scoreentry';
-    if(scoring&&!entry.classList.contains('on')){homeLetters=[0,0,0];renderEntry()}
+    if(scoring&&!entry.classList.contains('on')){homeLetters=Array(NICK_LEN).fill(0);renderEntry()}
     entry.classList.toggle('on',scoring);
     if(!show)return;
     const sign=[homeTab,campaignPick,state,score,homeSettings,muted,musicMuted,CAMPAIGNS.map((c,j)=>c.open()+':'+clearedCount(j)+':'+campaignDone(j)).join(','),(recordLists[campaignPick]||[]).length].join('|');
