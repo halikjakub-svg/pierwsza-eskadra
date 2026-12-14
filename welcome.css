@@ -34,3 +34,26 @@
 .mission-records th,.mission-records td{padding:12px 8px;border-bottom:1px solid #b69a5a33;text-align:right;font-variant-numeric:tabular-nums}
 .mission-records th:first-child{text-align:left}.mission-records thead th{font-size:13px;color:#aebaa7}.mission-records small{display:block;font:11px Arial,sans-serif;letter-spacing:.08em;color:#aebaa7;margin-bottom:4px}
 #mhome .mission-records{margin:16px 10px;padding:14px}#mhome .mission-records table{font-size:14px}#mhome .mission-records th,#mhome .mission-records td{padding:12px 4px}#mhome .mission-records h5{font-size:17px}
+
+#dhome .box.welcome,#mhome .hero{overflow:hidden;isolation:isolate}
+.flight-reel{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;opacity:0;transition:opacity .55s}
+.flight-reel.ready{opacity:1}
+#dhome .welcome:before{content:'';position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(90deg,#061915fa 0%,#071915db 27%,#07191538 65%,transparent),linear-gradient(0deg,#07181280,transparent 33%)}
+#dhome .welcome-kicker{display:flex;align-items:center;gap:14px;font-weight:bold}
+#dhome .welcome-kicker svg{width:88px;height:44px}
+#dhome .welcome h1{font-size:clamp(38px,3.8vw,56px);margin:14px 0}
+#dhome .welcome p{color:#e2e5d8;margin-bottom:18px}
+#dhome .welcome .welcome-audio{width:auto;margin:6px 0;background:none;border:0;padding:4px 0;box-shadow:none}
+#dhome .film-bar,#mhome .film-bar{position:absolute;z-index:3;right:26px;bottom:26px;display:flex;gap:8px}
+:is(#dhome,#mhome) .film-bar button{display:inline-flex;align-items:center;justify-content:center;gap:12px;width:auto;height:46px;padding:0 18px;border:1px solid #eac67999;border-radius:24px;color:#ffefcd;background:#081c18e8;font:bold 16px 'Arial Narrow',Arial,sans-serif;cursor:pointer;box-shadow:0 3px 14px #0004}
+:is(#dhome,#mhome) .film-bar .motion{width:46px;padding:0}
+:is(#dhome,#mhome) .film-bar [hidden]{display:none}
+.film-bar small,.film-bar span{color:#ebc673}
+:is(#dhome,#mhome) .film-bar button:hover{border-color:#ffe098;background:#214031}
+#mhome .film-bar{bottom:76px;right:16px}
+#eskadra-film{width:min(94vw,1400px,151vh);padding:0;background:#081a16;border:1px solid #b89a56;border-radius:14px;overflow:hidden;color:#f7eaca}
+#eskadra-film::backdrop{background:#020a09ea}
+#eskadra-film button{display:block;width:auto;margin:4px 8px 4px auto;padding:10px 14px;border:none;background:none;color:#f7dfaa;font:bold 16px Arial;cursor:pointer}
+#eskadra-film video{display:block;width:100%;aspect-ratio:16/9;max-height:76vh;background:#000}
+#eskadra-film p{text-align:center}
+@media(max-width:1120px){#dhome .welcome:before{background:linear-gradient(90deg,#071915fa,#071915af 54%,#07191524)}#dhome .film-bar{right:14px;bottom:14px}}
