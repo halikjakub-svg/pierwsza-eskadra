@@ -382,15 +382,41 @@ draw=function(){
   if(finale&&finale.phase==='tally'){const f=finale,n=f.rows.length,step=n>7?.24:.34;
     const cols=n<=3?n:n<=4?4:n<=6?3:4,tw=Math.floor(392/cols),th=94,gr=Math.ceil(n/cols),ph=118+gr*th+96,py=Math.round(clamp(420-ph/2,96,760-ph));
     ctx.globalAlpha=clamp(f.age/.4,0,1);ctx.fillStyle='#101d18ee';ctx.fillRect(80,py,440,ph);ctx.strokeStyle='#b69a5a88';ctx.lineWidth=1;ctx.strokeRect(80.5,py+.5,439,ph-1);
-    tallyCrest(300,py+44,f.age);const info=typeof STAGE_INFO!=='undefined'&&STAGE_INFO[stage];centerText(info?info.title:'',py+98,16,'#e1bd6d');let total=0;
-    f.rows.forEach(([name,points],i)=>{if(f.age<.5+i*step)return;total+=points;const r=Math.floor(i/cols),c=i%cols,inRow=Math.min(cols,n-r*cols),x0=300-inRow*tw/2+c*tw,y0=py+118+r*th,cx=x0+tw/2;
+    const earned=typeof stageStats!=='undefined'&&typeof medalImg==='function'&&stageStats?.flightMedals||[];
+    const info=typeof STAGE_INFO!=='undefined'&&STAGE_INFO[stage];
+    ctx.save();ctx.textAlign='left';ctx.fillStyle='#e1bd6d';ctx.font='bold 13px Arial';
+    ctx.fillText('RAPORT PO LOCIE',106,py+31);
+    ctx.font='bold 23px Georgia';ctx.fillStyle='#fff0cc';
+    ctx.fillText(info?.title||'MISJA WYKONANA',106,py+62,earned.length>2?208:262);
+    if(!earned.length)tallyCrest(458,py+48,f.age);
+    earned.forEach((id,i)=>{
+      const im=medalImg(id),x=490-(earned.length-i)*42;
+      const k=clamp((f.age-i*.12)/.35,0,1);
+      ctx.save();ctx.globalAlpha*=k;
+      if(im?.complete&&im.naturalWidth)ctx.drawImage(im,x,py+15-10*(1-k),42,51);
+      else tallyIcon('star',x+21,py+42,22,'#edcb79');
+      ctx.restore();
+    });
+    ctx.font='bold 14px Arial';ctx.fillStyle='#d5dfce';
+    const names=earned.map(id=>medalById(id).name.split(' · ')[0]);
+    ctx.fillText(names.length?names.join('  ·  '):'PODSUMOWANIE MISJI',106,py+93,388);
+    ctx.restore();
+    let total=0;
+    f.rows.forEach(([name,points],i)=>{if(f.age<.5+i*step)return;const progress=clamp((f.age-.5-i*step)/step,0,1);total+=Math.round(points*(1-(1-progress)**3));const r=Math.floor(i/cols),c=i%cols,inRow=Math.min(cols,n-r*cols),x0=300-inRow*tw/2+c*tw,y0=py+118+r*th,cx=x0+tw/2;
       const pop=clamp((f.age-.5-i*step)/.18,0,1),val=tallyValue(name,points),bad=val==='✗'||(/LONDYN TRAFIONY|PRZEŁAMANI|PRZEJECHAŁO|W RĘKACH|DOTARŁO/.test(name)&&!/^×?0$/.test(val));
       ctx.fillStyle='#ffffff0d';ctx.fillRect(x0+5,y0+3,tw-10,th-8);ctx.globalAlpha=clamp(f.age/.4,0,1)*pop;
       tallyIcon(tallyKind(name),cx,y0+28,30*(.7+.3*pop),bad?'#e08a70':'#e1ddc9');
       ctx.font='bold 17px monospace';ctx.textAlign='center';ctx.fillStyle=bad?'#f0a27d':'#f4ecd6';ctx.fillText(val,cx,y0+64);
       ctx.font='12px monospace';ctx.fillStyle=points?'#ffe09a':'#6f7d6c';ctx.fillText(points?'+'+points.toLocaleString('pl-PL'):'·',cx,y0+81);ctx.globalAlpha=clamp(f.age/.4,0,1)});
-    if(f.age>.5+n*step){const ly=py+118+gr*th+6;ctx.fillStyle='#b69a5a88';ctx.fillRect(112,ly,376,1);tallyIcon('star',272,ly+30,24,'#ffe09a');ctx.font='bold 22px monospace';ctx.fillStyle='#ffe09a';ctx.textAlign='left';ctx.fillText('+'+total.toLocaleString('pl-PL'),292,ly+38);
-      ctx.fillStyle='#e7cc8b';ctx.strokeStyle='#8e9b84';ctx.lineWidth=1;ctx.strokeRect(177.5,ly+56.5,245,18);ctx.font='11px monospace';ctx.textAlign='center';ctx.fillText(paused?'PAUZA · SPACJA / KLIK — DALEJ':'SPACJA / ENTER / KLIK — DALEJ',300,ly+70)}
+    const ly=py+118+gr*th+6;
+    ctx.fillStyle='#b69a5a88';ctx.fillRect(106,ly,388,1);
+    ctx.textAlign='left';ctx.font='bold 15px Arial';ctx.fillStyle='#e7cc8b';ctx.fillText('PREMIA ZA LOT',106,ly+33);
+    ctx.textAlign='right';ctx.font='bold 25px monospace';ctx.fillStyle='#ffe09a';
+    ctx.fillText((total>=0?'+':'')+total.toLocaleString('pl-PL'),494,ly+35);
+    if(f.age>=1.6){
+      ctx.fillStyle='#e7cc8b';ctx.font='bold 13px Arial';ctx.textAlign='center';
+      ctx.fillText(paused?'PAUZA · SPACJA / KLIK — DALEJ':'SPACJA / ENTER / KLIK — DALEJ',300,ly+68);
+    }
     ctx.globalAlpha=1}
 };
 

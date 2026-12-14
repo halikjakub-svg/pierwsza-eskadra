@@ -97,7 +97,7 @@ if(typeof document!=='undefined'&&document.body&&document.body.appendChild&&type
 
   function render(){
     const i=campaignPick,c=CAMPAIGNS[i],open=c.open(),n=c.stages.length,done=campaignDone(i)?n:clearedCount(i),k=nextMission(i),s=c.stages[k],info=STAGE_INFO[s]||{};
-    const nav=`<nav class="cond">${[['base','base','Baza'],['camps','flag','Kampanie'],['recs','cup','Rekordy'],['ctl','pad','Sterowanie']].map(([id,ic,t])=>`<button data-tab="${id}" class="${homeTab===id?'on':''}"><span>${ICON[ic]||PAD_ICON}</span>${t}</button>`).join('')}</nav>`;
+    const nav=`<nav class="cond">${[['base','base','Baza'],['camps','flag','Kampanie'],['hangar','plane','Hangar'],['recs','cup','Rekordy'],['ctl','pad','Sterowanie']].map(([id,ic,t])=>`<button data-tab="${id}" class="${homeTab===id?'on':''}"><span>${ICON[ic]||PAD_ICON}</span>${t}</button>`).join('')}</nav>`;
     let page='';
     if(homeTab==='base'){
       const over=state==='gameover'?`<div class="over cond">${typeof practiceResult!=='undefined'&&practiceResult?'TRENING · WYNIK ':'KONIEC LOTU · WYNIK '}${String(score).padStart(7,'0')}</div>`:'';
@@ -114,7 +114,7 @@ if(typeof document!=='undefined'&&document.body&&document.body.appendChild&&type
       page=`<h3 class="cond">KAMPANIE</h3><p class="sub">Wybierz kampanię. Zamknięte otwierają się po ukończeniu poprzedniej.</p>`+CAMPAIGNS.map((cc,j)=>{const o=cc.open(),nn=cc.stages.length,dd=campaignDone(j)?nn:clearedCount(j);
         return `<button class="cc ${j===i?'on':''} ${o?'':'lock'}" data-camp="${j}" style="background-image:url(${HERO[cc.id]||cc.bg})"><div class="ct"><b class="cond">${esc(cc.name)}</b><i class="cond">${esc(cc.years)} · ${nn} ${stageWord(nn).toLowerCase()}</i></div>
           <div class="st cond">${o?`<div class="segs">${Array.from({length:nn},(_,q)=>`<i class="${q<dd?'d':''}"></i>`).join('')}</div>${campaignDone(j)?'UKOŃCZONA ✓':dd+' / '+nn}`:`<span>${ICON.lock}</span>${esc(cc.key)}`}</div></button>`}).join('');
-    }else if(homeTab==='ctl'){
+    }else if(homeTab==='hangar'){page=hangarHtml()}else if(homeTab==='ctl'){
       page=`<h3 class="cond">STEROWANIE</h3><div style="padding:0 12px">${controlsPage(true)}</div>`;
     }else{
       const list=recordLists[i]||[];
@@ -132,7 +132,8 @@ if(typeof document!=='undefined'&&document.body&&document.body.appendChild&&type
     const el=e.target.closest('button,[data-act]');if(!el||!root.contains(el))return;
     if(el.classList.contains('sheet')&&e.target.closest('[data-stop]'))return;
     const act=el.dataset.act;audioGesture();
-    if(el.dataset.tab){homeTab=el.dataset.tab;homeSign=''}
+    if(el.dataset.airframe){hangarPick=el.dataset.airframe;homeSign=''}
+    else if(el.dataset.tab){homeTab=el.dataset.tab;homeSign=''}
     else if(el.dataset.camp){const j=+el.dataset.camp;if(CAMPAIGNS[j].open()){pickCampaign(j,true);homeTab='base'}else sound(140,.12,'square',.03);homeSign=''}
     else if(el.dataset.rec){pickCampaign(+el.dataset.rec,true);homeSign=''}
     else if(act==='go'){if(state==='gameover')state='title';hide();launchMission(nextMission(campaignPick))}

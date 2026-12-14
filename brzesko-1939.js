@@ -120,7 +120,8 @@ drawFoe=function(e){
 // ---------- the train at the platform
 function drawTrain(){
   if(stage!==STAGE_BRZESKO)return;const top=brzTop(); // the train scrolls in with the station and stands still from t=45
-  const dy=Math.min(0,top-(H-scenes1920[STAGE_BRZESKO].height+45*scenes1920[STAGE_BRZESKO].speed)),y0=BRZ_TRAIN_TOP+dy;if(y0+BRZ_TRAIN_LEN<86)return;
+  const approach=typeof scoutStill!=='undefined'&&!scoutStill&&!raidOn()?44*clamp((45-t)/10,0,1)**2:0;
+  const dy=Math.min(0,top-(H-scenes1920[STAGE_BRZESKO].height+45*scenes1920[STAGE_BRZESKO].speed)),y0=BRZ_TRAIN_TOP+dy+approach;if(y0+BRZ_TRAIN_LEN<86)return;
   const s=evacTrainArt.sprite,b=raidOn()?boss:null,cars=b?b.cars:null,seg=BRZ_TRAIN_LEN/BRZ_CARS;
   if(b)for(const sc of b.scars){ellipseDetail(sc.x,sc.y+dy,12,8,'#14110cbb')}
   if(s){const w=BRZ_TRAIN_LEN*s.w/s.h;ctx.globalAlpha=.35;ctx.fillStyle='#000';ctx.fillRect(BRZ_TRACK-w/2+6,y0+8,w,BRZ_TRAIN_LEN);ctx.globalAlpha=1;ctx.drawImage(s.image,BRZ_TRACK-w/2,y0,w,BRZ_TRAIN_LEN)}
@@ -157,7 +158,15 @@ update=function(dt){
 };
 const brzBackground=background;
 background=function(){brzBackground();if(state!=='play'||stage!==STAGE_BRZESKO)return;
-  ctx.save();ctx.beginPath();ctx.rect(0,86,W,674);ctx.clip();drawTrain();ctx.restore()};
+  ctx.save();ctx.beginPath();ctx.rect(0,86,W,674);ctx.clip();
+  if(scenes1920[stage].ready&&typeof scoutStill!=='undefined'&&!scoutStill){
+    const y=brzTop()+954;
+    if(y>70&&y<890)for(let i=0;i<16;i++){
+      const k=(i/16+t*.31)%1;
+      drawBlob(BLOB.smoke,452+54*k+5*k*Math.sin(t*2+k*8),y-84*k,6+24*k,.31*(1-k));
+    }
+  }
+  drawTrain();ctx.restore()};
 const brzDraw=draw;
 draw=function(){
   brzDraw();

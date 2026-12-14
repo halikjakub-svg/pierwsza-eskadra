@@ -22,7 +22,9 @@ function medalsStore(){try{localStorage.setItem(MEDALS_KEY,JSON.stringify(medals
 const medalCount=id=>medals[id]||0;
 function award(id){
   const m=medalById(id);if(!m||medalCount(id)>=m.max)return false;
-  medals[id]=medalCount(id)+1;medalsStore();medalQueue.push({id,n:medals[id]});return true;
+  medals[id]=medalCount(id)+1;medalsStore();medalQueue.push({id,n:medals[id]});
+  if(stageStats)(stageStats.flightMedals??=[]).push(id);
+  return true;
 }
 const inPractice=()=>typeof practice!=='undefined'&&practice!==null;
 
@@ -115,7 +117,7 @@ update=function(dt){
 const MEDAL_SHOW=2.8;
 const medalsDraw=draw;
 draw=function(){medalsDraw();
-  if(!medalShow)return;const m=medalById(medalShow.id),a=clamp(Math.min((MEDAL_SHOW-medalShow.t)/.25,medalShow.t/.3),0,1);
+  if(!medalShow||finale?.phase==='tally')return;const m=medalById(medalShow.id),a=clamp(Math.min((MEDAL_SHOW-medalShow.t)/.25,medalShow.t/.3),0,1);
   const w=196,h=54,x=W-8-w+(1-a)*(w+12),y=166;
   ctx.save();ctx.globalAlpha=.25+a*.75;ctx.fillStyle='#0d1a14dd';ctx.fillRect(x,y,w,h);ctx.strokeStyle='#e1bd6d';ctx.lineWidth=1;ctx.strokeRect(x+.5,y+.5,w-1,h-1);
   const im=medalImg(m.id);if(im&&im.complete&&im.naturalWidth)ctx.drawImage(im,x+5,y+4,40,46);

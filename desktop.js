@@ -251,7 +251,7 @@ body.dfly #lpanel{grid-column:1;justify-self:end;align-items:center;text-align:c
   // ---------- the bar on top
   function renderNav(){
     const tab=document.body.classList.contains('dfly')?'play':deskTab;
-    nav.innerHTML=`<div class="logo"><span>${EMBLEM}</span>PIERWSZA ESKADRA</div><div class="tabs">${[['welcome','ODPRAWA'],['play','GRAJ'],['camps','KAMPANIE'],['recs','REKORDY'],['ctl','STEROWANIE']].map(([id,t])=>`<button data-tab="${id}" class="${tab===id?'on':''}">${t}</button>`).join('')}</div>
+    nav.innerHTML=`<div class="logo"><span>${EMBLEM}</span>PIERWSZA ESKADRA</div><div class="tabs">${[['welcome','ODPRAWA'],['play','GRAJ'],['camps','KAMPANIE'],['hangar','HANGAR'],['recs','REKORDY'],['ctl','STEROWANIE']].map(([id,t])=>`<button data-tab="${id}" class="${tab===id?'on':''}">${t}</button>`).join('')}</div>
       <div class="tools"><button data-act="sound" aria-label="Dźwięk" aria-pressed="${!muted}" title="${muted?'Włącz dźwięk':'Wycisz dźwięk'}">${muted?D_ICON.mute:D_ICON.snd}</button><i></i><button data-act="settings" title="Ustawienia">${D_ICON.gear}</button></div>`;
   }
   nav.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
@@ -302,7 +302,7 @@ body.dfly #lpanel{grid-column:1;justify-self:end;align-items:center;text-align:c
     }else if(deskTab==='camps'){
       body=`<div class="box"><div class="grid3">${CAMPAIGNS.map((cc,j)=>{const o=cc.open(),nn=cc.stages.length,dd=campaignDone(j)?nn:clearedCount(j);
         return `<button class="big ${j===i?'on':''} ${o?'':'lock'}" data-camp="${j}" data-then="play" style="background-image:url(${HERO[cc.id]||cc.bg})"><div><b>${esc(cc.name)}</b><i>${esc(cc.years)} · ${nn} ${stageWord(nn).toLowerCase()}</i><p>${o?(campaignDone(j)?'UKOŃCZONA ✓':dd+' / '+nn+' misji ukończonych'):'🔒 '+esc(cc.key)}</p></div></button>`}).join('')}</div></div>`;
-    }else if(deskTab==='ctl'){
+    }else if(deskTab==='hangar'){body=hangarHtml()}else if(deskTab==='ctl'){
       body=`<div class="box">${controlsPage(false)}</div>`;
     }else{
       body=`<div class="box"><div class="grid3">${CAMPAIGNS.map((cc,j)=>{const l=recordLists[j]||[];return `<div class="rec"><h5>${esc(cc.name)}</h5>${l.length?`<ol>${l.map((r,q)=>`<li><span>${q+1}. ${esc(r.name)}</span><em>${String(r.score).padStart(7,'0')}</em></li>`).join('')}</ol>`:'<p>Jeszcze brak wyników.</p>'}</div>`}).join('')}</div><div style="padding:0 20px 20px;max-width:420px">${pilotBox()}</div>${CAMPAIGNS.map((_,j)=>missionRecordsHtml(j)).join('')}</div>`;
@@ -312,6 +312,7 @@ body.dfly #lpanel{grid-column:1;justify-self:end;align-items:center;text-align:c
   home.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
     try{if(typeof unlockSamples==='function')unlockSamples()}catch{}try{if(typeof musicGesture==='function')musicGesture()}catch{}
     const i=viewPick();
+    if(b.dataset.airframe){hangarPick=b.dataset.airframe;deskSign='';tick();return}
     if(b.dataset.welcome){
       if(b.dataset.welcome==='browse'){deskTab='play'}else{
         pickCampaign(+b.dataset.campaign,true);if(state==='gameover')state='title';

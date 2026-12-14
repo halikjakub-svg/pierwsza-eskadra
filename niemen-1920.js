@@ -160,5 +160,17 @@ update=function(dt){
 };
 const niemenBackground=background;
 background=function(){niemenBackground();if(state!=='play'||stage!==STAGE_NIEMEN)return;
-  ctx.save();ctx.beginPath();ctx.rect(0,86,W,674);ctx.clip();for(const b of barges)drawBarge(b);drawFort();ctx.restore()};
+  ctx.save();ctx.beginPath();ctx.rect(0,86,W,674);ctx.clip();
+  const waterY=stripTop()+835;
+  if(scenes1920[stage].ready&&waterY<760&&waterY>5&&typeof scoutStill!=='undefined'&&!scoutStill){
+    ctx.save();ctx.fillStyle='#ffedbe';
+    for(let i=0;i<85;i++){
+      const x=55+(i*137+t*(5+i%5))%560,y=waterY+i*31%78;
+      const wave=(1+Math.sin(t*2.7+i*19))*.5;
+      ctx.globalAlpha=.35*wave*wave;
+      ctx.fillRect(x,y+Math.sin(i+t)*1.5,2+9*wave,1.2);
+    }
+    ctx.restore();
+  }
+  for(const b of barges)drawBarge(b);drawFort();ctx.restore()};
 statusEl.textContent='Kampanie: 1915 Gorlice · San — 1920 Brody · Lwów · Wkra · Komarów · Niemen';

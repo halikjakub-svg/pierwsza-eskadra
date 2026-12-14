@@ -57,3 +57,35 @@
 #eskadra-film video{display:block;width:100%;aspect-ratio:16/9;max-height:76vh;background:#000}
 #eskadra-film p{text-align:center}
 @media(max-width:1120px){#dhome .welcome:before{background:linear-gradient(90deg,#071915fa,#071915af 54%,#07191524)}#dhome .film-bar{right:14px;bottom:14px}}
+#dnav div.tabs button{padding-inline:clamp(7px,1vw,18px);font-size:clamp(14px,1.25vw,19px)}
+#dnav div.tools{min-width:100px}
+.hangar{color:#f5e9c9;text-align:left;background:#0d1b16;border:1px solid #aa915966;border-radius:16px;overflow:hidden}
+.hangar header,.hangar-data{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.hangar header{padding:18px 24px;font:bold 24px 'Arial Narrow',Arial,sans-serif;border-bottom:1px solid #d5ac5944}
+.hangar header span,.hangar small,.hangar-display span{color:#efc979;font:bold 13px 'Arial Narrow',Arial,sans-serif;letter-spacing:.1em;text-transform:uppercase}
+.hangar-view{display:grid;grid-template-columns:55% 45%}
+.hangar-display{display:grid;place-items:center;position:relative;background:linear-gradient(90deg,transparent 97%,#cee4c509 97%),linear-gradient(transparent 97%,#cee4c509 97%),radial-gradient(ellipse,#47614d,#152d25 75%);background-size:38px 38px,38px 38px,cover;min-height:360px;padding:24px 14px 54px}
+.hangar-display img{width:88%;height:clamp(265px,33vh,410px);object-fit:contain;filter:drop-shadow(9px 18px 10px #0008)}
+.hangar-display span{position:absolute;bottom:20px;text-align:center}
+.hangar-log{padding:clamp(20px,3vw,48px);align-self:center}
+.hangar-log h2{color:#fff1cd;font:bold clamp(28px,3vw,48px) Georgia,serif;margin:9px 0}
+.hangar p,.hangar-awards{font:16px/1.5 Arial,sans-serif;color:#c5d2c8;letter-spacing:normal}
+.hangar-data{justify-content:flex-start;gap:12%;border-block:1px solid #e8c77240;padding:16px 0;margin:20px 0}
+.hangar-data b{display:block;font:bold 27px Arial;margin-top:5px}
+.hangar-awards,.hangar-awards span{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:6px}
+:is(#dhome,#mhome) .hangar-awards svg{width:38px;height:46px}
+.hangar-list{display:grid;grid-template-columns:repeat(6,1fr);padding:16px;gap:10px}
+:is(#dhome,#mhome) .hangar-list button{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:5px;padding:12px 4px;min-width:0;background:#142a21;border:1px solid #64736670;border-radius:10px;color:#f5e9c9;font:bold 16px 'Arial Narrow',Arial,sans-serif;box-shadow:none;cursor:pointer}
+.hangar-list img{width:90%;height:62px;object-fit:contain}
+.hangar .sealed img{filter:brightness(.16) grayscale(1);opacity:.8}
+.hangar-list small{font-size:10px;color:#abb7ab}
+:is(#dhome,#mhome) .hangar-list button:is(:hover,[aria-pressed=true]){border-color:#f1ce7b;background:#303e2a;box-shadow:inset 0 0 0 1px #e6b959}
+.hangar>p{margin:0 20px 16px;font-size:13px}
+#mhome .hangar{margin:12px 8px}
+#mhome nav button{min-width:0;font-size:clamp(10px,2.95vw,14px);padding-inline:1px}
+@media(max-width:950px){
+.hangar-view{display:block}.hangar header{font-size:18px;padding:14px}.hangar header span{font-size:11px}
+.hangar-display{min-height:190px;padding:12px 10px 38px}.hangar-display img{height:170px}.hangar-display span{bottom:12px}
+.hangar-log{padding:14px}.hangar p,.hangar-awards{font-size:14px}.hangar-data{margin:12px 0;padding:10px 0}
+.hangar-list{grid-template-columns:repeat(3,1fr);gap:6px;padding:8px}.hangar-list img{height:42px}
+}
