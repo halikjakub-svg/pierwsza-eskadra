@@ -5,6 +5,8 @@
 // The drawings follow each decoration and its ribbon: raised rims, polished metal, enamel, eagle, monograms.
 const MEDALS_KEY='gunbus1915.medals',CAREER_KEY='gunbus1915.careerKills',KW_KILLS=20,DFC_KILLS=10,ML_KILLS=500,KW_MAX=4;
 const MEDALS=[
+  {id:'angel',name:'Anioł przestworzy',why:'uratuj wszystkich trzech rozbitków w jednym locie nad Helem',max:1,
+   ribbon:['#146451','#fff1ca',.18],shape:'rescue',metal:['#ffe099','#97662a']},
   {id:'kw',name:'Krzyż Walecznych',why:KW_KILLS+' zestrzeleń w jednym etapie',max:KW_MAX,
    ribbon:['#b3202f','#f4f0e6',.14],shape:'pattee',metal:['#b98a4e','#6e4e26']},
   {id:'vm',name:'Virtuti Militari · Krzyż Srebrny',why:'cała kampania bez utraty życia',max:1,
@@ -71,6 +73,7 @@ function bodySvg(m,p){
     const rays=[45,135,225,315].map(a=>`<g transform="rotate(${a} 32 52)">${[-4,-2,0,2,4].map(o=>`<path d="M32 52 L${32+o*.9} ${52-19+Math.abs(o)*.6}" stroke="${M}" stroke-width="1.5" stroke-linecap="round"/>`).join('')}</g>`).join('');
     return defs+`<g opacity=".95">${rays}</g>`+shadow(d)+`<path d="${d}" fill="${M}" stroke="${lo}" stroke-width=".7"/><path d="${d}" ${shrink(.78)} fill="url(#${p}red)"/>`
       +medallion(6.4,`<text x="32" y="54.1" text-anchor="middle" font-family="Georgia,serif" font-size="6" font-weight="700" fill="#a01526">RP</text>`)}
+  if(m.shape==='rescue')return defs+medallion(17,`<circle cx="32" cy="52" r="13" fill="#115343"/><path d="M29 50L14 47l5 6 9 2M35 50l15-3-5 6-9 2" fill="${M}"/><circle cx="32" cy="52" r="6" fill="#104e40" stroke="#fff4d9" stroke-width="4"/><circle cx="32" cy="52" r="6" fill="none" stroke="#cd5232" stroke-width="4" stroke-dasharray="4.71 4.71"/>`);
   // round: the Air Force Medal, a raised rim, an eagle in flight and a laurel spray
   return defs+`<circle cx="33" cy="53.4" r="17.5" fill="#000" opacity=".4"/><circle cx="32" cy="52" r="17.5" fill="${B}" stroke="${lo}" stroke-width=".7"/><circle cx="32" cy="52" r="15.2" fill="${M}"/><circle cx="32" cy="52" r="15.2" fill="none" stroke="${lo}" stroke-width=".5" stroke-dasharray=".6 .9"/>`
     +flyingEagle(lo)+wreath(12,lo)+`<path d="M32 65 l1 -2 l1 2z" fill="${lo}"/>`;

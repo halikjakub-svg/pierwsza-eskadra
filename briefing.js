@@ -328,7 +328,7 @@ SITS[STAGE_WESTERPLATTE]=['2 września 1939 roku, po południu. Nad Westerplatte
 BRIEF_VOICES[STAGE_WESTERPLATTE]=VO+'westerplatte.mp3';
 
 BRIEFS[STAGE_HEL]={map:'1939',at:[18.80,54.60],foe:[[[18.3,54.85],[18.75,54.62]]],lines:['Półwyspu broni Rejon Umocniony Hel; flotą dowodzi kontradm. Józef Unrug.','3 września niszczyciel ORP Wicher i stawiacz min ORP Gryf odpierają atak','niemieckich niszczycieli, a po południu giną w porcie od bomb Luftwaffe.','Hel broni się najdłużej na wybrzeżu: kapituluje dopiero 2 października.'],game:'W grze: polski myśliwiec nad portem to fikcja, a okręty możesz ocalić.'};
-GOALS[STAGE_HEL]=['OBROŃ OKRĘTY','Heinkle przelatują nad nabrzeżem: zestrzel je przed zrzutem','Stukasy nurkują na Wichra i Gryfa — okręty strzelają razem z tobą','Każdy okręt na wodzie to premia'];
+GOALS[STAGE_HEL]=['OBROŃ OKRĘTY','Heinkle przelatują nad nabrzeżem: zestrzel je przed zrzutem','Stukasy nurkują na Wichra i Gryfa — okręty strzelają razem z tobą','Rozbitkowie · pozostań w zielonym kręgu 2,25 s (+500 pkt)'];
 SITS[STAGE_HEL]=['3 września 1939 roku. W porcie wojennym na Helu stoją niszczyciel Wicher','i stawiacz min Gryf. Nad Zatokę Pucką nadlatują niemieckie bombowce.'];
 BRIEF_VOICES[STAGE_HEL]=VO+'hel.mp3';
 

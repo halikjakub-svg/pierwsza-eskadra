@@ -5,7 +5,7 @@ const s={STAGE_BRZESKO:39,STAGE_KOMAROW:6,STAGE_PRZEMYSL:1.5,STAGE_KRAKOW:8.5,ST
 vm.createContext(s);vm.runInContext(fs.readFileSync(__dirname+'/briefing-motion.js','utf8'),s);
 const r={x:0,y:0,w:572,h:400};
 s.drawMissionIllustration(99,r);assert.equal(loads,0);
-s.briefing={n:1,page:0};s.drawMissionIllustration(1,r);assert.equal(plays,1);assert.equal(draws,1);assert.equal(video.muted,true);assert.equal(video.loop,true);
+s.briefing={n:1,page:0};s.drawMissionIllustration(1,r);assert.equal(plays,1);assert.equal(draws,1);assert.equal(video.muted,true);assert.equal(video.loop,false);
 s.drawMissionIllustration(1,r);assert.equal(plays,1);
 s.paused=true;s.update(0);assert.equal(stops,1);
 s.paused=false;s.drawMissionIllustration(1,r);assert.equal(plays,2);

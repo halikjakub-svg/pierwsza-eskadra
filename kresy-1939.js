@@ -77,7 +77,7 @@ function sbMove(e,dt){
   if(!e.dropped&&e.y>KR_STATION[0]-200){e.dropped=true;for(let j=0;j<2;j++)krBombs.push({x:e.x+rand(-12,12),y:e.y+200+j*60,clock:1+j*.2});bombWhistle(e.x,1.1,.035)}
   e.gun-=dt;if(e.gun<=0&&e.y>40&&e.y<760){e.gun=rand(1,1.5);const a=Math.atan2(player.y-e.y,player.x-e.x)+rand(-.06,.06);shots.push({x:e.x,y:e.y+20,vx:Math.cos(a)*170,vy:Math.sin(a)*170})}
   // Past the bottom: round again for another run.
-  if(e.y>790){e.y=-150+e.slot[1];e.dropped=false;e.wait=2.6;if(b)b.runs++}
+  if(e.y>790){e.y=-150+e.slot[1];e.dropped=false;e.wait=2.2;if(b)b.runs++}
 }
 function spawnSbFlight(){
   boss={x:-500,y:0,hp:100,max:100,fire:1,aircraft:false,kind:'sbflight',name:'TRZY BOMBOWCE SB',reward:12000,age:0,runs:0,hits:0,escort:7};
@@ -87,7 +87,7 @@ function spawnSbFlight(){
 }
 function tickSbFlight(b,dt){
   b.age+=dt;const sbs=foes.filter(e=>e.role==='sb'&&e.hp>0);b.hp=100*sbs.reduce((s,e)=>s+e.hp,0)/(3*KR_SB_HP);
-  b.escort-=dt;if(b.escort<=0&&typeof spawnEscorts==='function'){b.escort=11;spawnEscorts()}
+  b.escort-=dt;if(b.escort<=0&&typeof spawnEscorts==='function'){b.escortTurn=(b.escortTurn||0)+1;b.escort=b.escortTurn%3===0?14:8.5;if(foes.filter(e=>e.hp>0).length<10)spawnEscorts()}
   if(!sbs.length){const kept=Math.max(0,KR_STATION_MAX-b.hits),bonus=kept*KR_STATION_BONUS;score+=b.reward+bonus;boss=null;hazards=[];shots=[];
     finale={phase:'tally',age:0,rows:tallyRows()};label(300,200,'BOMBOWCE ZESTRZELONE +'+b.reward);label(300,230,bonus?'STACJA OCALAŁA +'+bonus:'STACJA ZNISZCZONA','#a7e0b0')}
 }

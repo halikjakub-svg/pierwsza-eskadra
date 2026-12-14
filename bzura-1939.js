@@ -105,9 +105,9 @@ function tickCrossing(b,dt){
   if(b.hp<=0){const saved=b.bridge*SPAN_BONUS+bzBonus;score+=b.reward+saved;boss=null;hazards=[];shots=[];for(const e of foes)if(e.role==='bomber'&&e.phase==='dive'){e.phase='out';e.side=e.x<BZ_X?-1:1}
     finale={phase:'tally',age:0,rows:tallyRows()};label(300,200,'KOLUMNA PRZESZŁA +'+b.reward);label(300,230,saved>0?'MOST I PRZEPRAWA +'+saved:'MOST ROZBITY','#a7e0b0');return}
   // The dives come faster as the column nears the far bank.
-  b.diveClock-=dt;if(b.diveClock<=0){b.diveClock=2.3+1.0*b.hp/100;spawnBridgeDiver()}
-  b.strafe-=dt;if(b.strafe<=0){b.strafe=8;spawnStrafer()}
-  b.escort-=dt;if(b.escort<=0&&typeof spawnEscorts==='function'){b.escort=13;spawnEscorts()}
+  b.diveClock-=dt;if(b.diveClock<=0){b.diveClock=b.age%18<4?4.6:1.9+1.0*b.hp/100;spawnBridgeDiver()}
+  b.strafe-=dt;if(b.strafe<=0){b.strafe=b.age%18<4?10:6.5;spawnStrafer()}
+  b.escort-=dt;if(b.escort<=0&&typeof spawnEscorts==='function'){b.escort=foes.filter(e=>e.hp>0).length<10?11:3;if(foes.filter(e=>e.hp>0).length<10)spawnEscorts()}
 }
 function drawCrossing(){
   if(stage!==STAGE_BZURA)return;const by=BZ_BRIDGE_Y+bzTop(),b=boss&&boss.kind==='crossing'?boss:null;if(by<0)return;

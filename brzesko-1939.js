@@ -11,7 +11,7 @@
 // 1939 and the bombing of an evacuation train full of civilians on 5 September, with some
 // 200–300 dead, are real. No Polish fighter defended the station: the defence, the bonus and
 // every placement are arcade inventions; the ground is an invented layout in the spirit of the place.
-const STAGE_BRZESKO=11.25,BRZ_TRACK=338,BRZ_TRAIN_TOP=150,BRZ_TRAIN_LEN=430,BRZ_CARS=6,BRZ_RAID=12,BRZ_CAR_BONUS=900,BRZ_HE_HP=8,BRZ_STUKA_HP=5,BRZ_WARN=1.3;
+const STAGE_BRZESKO=11.25,BRZ_TRACK=338,BRZ_TRAIN_TOP=150,BRZ_TRAIN_LEN=430,BRZ_CARS=6,BRZ_RAID=14,BRZ_CAR_BONUS=900,BRZ_HE_HP=8,BRZ_STUKA_HP=5,BRZ_WARN=1.3;
 let brzBombs=[],brzSent=0;
 battles[STAGE_BRZESKO-1]={id:'brzesko-1939',date:'1939-09-05',player:'pzl-p11c',boss:'raid',finale:'Stacja Słotwina-Brzesko',bossEntrySeconds:45,
   balance:{bossHealth:100,bombDamage:0,weakpointDamage:0,targetBossSeconds:[35,60]}};
@@ -64,7 +64,7 @@ function levelMove(e,dt){
   if(e.dir>0?e.x>680:e.x<-80){e.hp=0;e.y=-999;raidResolved()}
 }
 function spawnLevel(){if(raidOn())boss.sent++;
-  const id='brzhe'+(++brzSent),dir=Math.random()<.5?1:-1,k=Math.floor(rand(0,BRZ_CARS)),y=carY(k);groups[id]={remaining:1,missed:true};planesSent++;
+  const id='brzhe'+(++brzSent),dir=brzSent%2?1:-1,k=Math.floor(rand(0,BRZ_CARS)),y=carY(k);groups[id]={remaining:1,missed:true};planesSent++;
   foes.push({role:'level',x:dir>0?-70:670,base:0,y,row:y,hp:BRZ_HE_HP,age:0,fire:Infinity,group:id,speed:0,dir,phase:'warn',clock:BRZ_WARN,gun:1,dropped:false,move:levelMove});
   noiseVoice({duration:BRZ_WARN,volume:.04,frequency:300,kind:'lowpass',pan:-dir*.8,rate:.9});
 }
@@ -92,7 +92,7 @@ function spawnRaid(){
 }
 function tickRaid(b,dt){
   b.age+=dt;b.clock-=dt;
-  if(b.sent<BRZ_RAID&&b.clock<=0){const k=b.sent+1;(k%3===1?spawnDive:spawnLevel)();b.clock=k%3===0?3.4:2.2}
+  if(b.sent<BRZ_RAID&&b.clock<=0){const k=b.sent+1;(k%4===1||k%4===0?spawnDive:spawnLevel)();b.clock=k%4===0?4.4:k%4===2?1.6:2.0}
   raidResolved();
   if(b.done>=BRZ_RAID){const whole=b.cars.filter(c=>c.hp===2).length,bonus=whole*BRZ_CAR_BONUS;score+=b.reward+bonus;boss=null;hazards=[];shots=[];
     finale={phase:'tally',age:0,rows:tallyRows()};label(300,200,'NALOT ODPARTY +'+b.reward);label(300,230,whole?'CAŁE WAGONY: '+whole+' · +'+bonus:'POCIĄG ROZBITY','#a7e0b0')}

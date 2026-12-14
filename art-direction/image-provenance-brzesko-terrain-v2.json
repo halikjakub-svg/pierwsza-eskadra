@@ -1,0 +1,15 @@
+{
+  "generated": "2026-12-11",
+  "tool": "OpenAI image_gen (built-in)",
+  "file": "assets/brzesko-slotwina-v2.webp",
+  "source": "exec-9a3b60c2-0ea5-4449-8409-1e1c6c7e717e.png",
+  "edit_target": "assets/brzesko-slotwina-v1.jpg",
+  "user_references": [
+    "D:/2024/ebrzesko/1.jpg",
+    "D:/2024/ebrzesko/2.jpg",
+    "D:/2024/ebrzesko/3.jpg",
+    "D:/2024/ebrzesko/14.jpg"
+  ],
+  "prompt_summary": "Update the lower town section of the continuous 1:3 painterly aerial terrain using user-supplied historical Brzesko photographs. Saint Florian statue with banner on tall tiered plinth and stepped base, market frontage inspired by actual townhouse facade sequences, curving gable and corner buildings. Preserve general railway, brewery, river and church continuity. No game objects or text.",
+  "note": "Local version. Artistic adaptation from undated supplied photographs, not a surveyed reconstruction. Market geography and exact architectural dimensions remain approximate. Original terrain retained. No gameplay or audio changes."
+}

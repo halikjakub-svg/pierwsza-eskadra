@@ -399,7 +399,9 @@ draw=function(){
     });
     ctx.font='bold 14px Arial';ctx.fillStyle='#d5dfce';
     const names=earned.map(id=>medalById(id).name.split(' · ')[0]);
-    ctx.fillText(names.length?names.join('  ·  '):'PODSUMOWANIE MISJI',106,py+93,388);
+    const rescue=typeof helSaved==='number'&&stage===STAGE_HEL;
+    if(rescue)ctx.fillText('URATOWANI  '+helSaved+'/3  ·  '+(helSaved*500)+' pkt',106,py+93,184);
+    if(!rescue||names.length)ctx.fillText(names.length?names.join('  ·  '):'PODSUMOWANIE MISJI',rescue?302:106,py+93,rescue?192:388);
     ctx.restore();
     let total=0;
     f.rows.forEach(([name,points],i)=>{if(f.age<.5+i*step)return;const progress=clamp((f.age-.5-i*step)/step,0,1);total+=Math.round(points*(1-(1-progress)**3));const r=Math.floor(i/cols),c=i%cols,inRow=Math.min(cols,n-r*cols),x0=300-inRow*tw/2+c*tw,y0=py+118+r*th,cx=x0+tw/2;

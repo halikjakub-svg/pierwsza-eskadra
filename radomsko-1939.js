@@ -153,10 +153,10 @@ function tickSpearhead(b,dt){
     return}
   // Hull machine guns: short aimed bursts from one tank at a time.
   const tanks=convoy.filter(v=>v.head&&v.kind==='tank'&&!v.dead);
-  b.mgClock-=dt;if(b.mgClock<=0&&tanks.length){b.mgClock=3.2;b.burst=2;b.tick=0;b.from=tanks[Math.floor(rand(0,tanks.length))]}
+  b.mgClock-=dt;if(b.mgClock<=0&&tanks.length){b.mgClock=b.age%16<4?4.4:2.8;b.burst=2;b.tick=0;b.from=tanks[Math.floor(rand(0,tanks.length))]}
   if(b.burst>0){b.tick-=dt;if(b.tick<=0){b.tick=.12;b.burst--;const v=b.from;
     if(v&&!v.dead&&shots.filter(s=>s.battery).length<12){const y=rdY(v),a=Math.atan2(player.y-y,player.x-v.x)+rand(-.07,.07);shots.push({x:v.x,y,vx:Math.cos(a)*165,vy:Math.sin(a)*165,battery:true});v.muzzle=.07}}}
-  b.chase-=dt;if(b.chase<=0&&!foes.some(e=>e.role==='chaser')){b.chase=11;spawnChaser()}
+  b.chase-=dt;if(b.chase<=0&&!foes.some(e=>e.role==='chaser')){b.chase=9;spawnChaser()}
 }
 function drawConvoy(){
   const top=rdTop();
@@ -182,7 +182,7 @@ update=function(dt){
   // The rack reloads in the air: this aircraft lives by its bombs.
   if(ammo<BOMB_STOCK){bombClock-=dt;if(bombClock<=0){ammo++;bombClock=BOMB_RELOAD}}else bombClock=BOMB_RELOAD;
   tickConvoy(dt);tickGunner(dt);
-  if(!boss&&!finale&&t>9&&t<40){chaseClock-=dt;if(chaseClock<=0){chaseClock=rand(8,10);spawnChaser()}}
+  if(!boss&&!finale&&t>9&&t<40){chaseClock-=dt;if(chaseClock<=0){chaseClock=rand(6.5,8);if(!foes.some(e=>e.role==='chaser'&&e.hp>0))spawnChaser()}}
   // Nothing is dug in on the highway itself.
   for(const g of ground){if(g.placedR)continue;g.placedR=true;if(Math.abs(g.x-ROAD_X)<52)g.x+=g.x<ROAD_X?-70:70}
 };

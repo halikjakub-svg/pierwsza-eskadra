@@ -45,7 +45,7 @@ draw=function(){
   const alone=typeof practice!=='undefined'&&practice!==null; // a practice flight ends after its one stage
   const here=info?info[stage]:null,next=campaignEnd||alone?null:info?info[typeof nextStageId==='function'?nextStageId(stage):stage+1]:null;
   ctx.save();ctx.globalAlpha=clamp(f.age/.5,0,1)*clamp((5.5-f.age)/.6,0,1);
-  ctx.fillStyle='#0c1713c4';ctx.fillRect(0,296,W,128);ctx.fillStyle='#b69a5a';ctx.fillRect(170,310,260,1);ctx.fillRect(170,410,260,1);
+  ctx.fillStyle='#0c1713c4';ctx.fillRect(0,296,W,144);ctx.fillStyle='#b69a5a';ctx.fillRect(170,310,260,1);ctx.fillRect(170,428,260,1);
   ctx.textAlign='center';ctx.fillStyle='#c9b680';ctx.font='12px Georgia';ctx.fillText(here?'ETAP '+here.roman+' · '+here.title:'',300,330);
   ctx.fillStyle='#f0deaa';ctx.font='bold 34px Georgia';ctx.fillText(next||alone?'MISJA WYKONANA':'KAMPANIA UKOŃCZONA',300,368);
   ctx.fillStyle='#ffe09a';ctx.font='italic 16px Georgia';ctx.fillText('— dobra robota! —',300,391);

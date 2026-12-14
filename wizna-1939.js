@@ -11,8 +11,8 @@
 // 10 September and Raginis died in his last bunker. No Polish fighter flew over Wizna: the fighter,
 // the bonuses and every placement are arcade inventions; the ground is in the spirit of the place.
 const STAGE_WIZNA=11.375;
-const WZ_BUNKERS=[[96,497],[307,601],[483,638],[532,496],[200,690]],WZ_BUNKER_HP=3,WZ_BUNKER_BONUS=900,WZ_RAID=10,
-  WZ_RIVER=[200,295],WZ_CROSS=[150,455],WZ_BUILD=9,WZ_REBUILD=7,WZ_HALT=392,WZ_TANK_GAP=4.5,WZ_TANK_SPEED=26,WZ_GUN=4.5,WZ_ART=6.5,WZ_BREAK=3,
+const WZ_BUNKERS=[[96,497],[307,601],[483,638],[532,496],[200,690]],WZ_BUNKER_HP=3,WZ_BUNKER_BONUS=900,WZ_RAID=12,
+  WZ_RIVER=[200,295],WZ_CROSS=[150,455],WZ_BUILD=9,WZ_REBUILD=7,WZ_HALT=392,WZ_TANK_GAP=4.0,WZ_TANK_SPEED=26,WZ_GUN=4.5,WZ_ART=5.5,WZ_BREAK=3,
   WZ_TANK_ROT=Math.PI; // the sprite's gun points up; these drive south
 let wzCross=[],wzTanks=[],wzBroken=0,wzArt=0,wzFloat=[];
 COAST_STAGES.add(STAGE_WIZNA);
@@ -53,7 +53,7 @@ const wzTickRaid=tickCoastRaid;
 tickCoastRaid=function(b,dt){
   if(stage!==STAGE_WIZNA)return wzTickRaid(b,dt);
   b.age+=dt;b.clock-=dt;
-  if(b.sent<b.total&&b.clock<=0){const k=b.sent+1;(k%4===0?coastLevel:coastDive)();b.clock=k%3===0?3.6:2.4}
+  if(b.sent<b.total&&b.clock<=0){const k=b.sent+1;(k%4===0?coastLevel:coastDive)();b.clock=k%4===0?4.4:k%3===0?1.7:2.1}
   coastResolved();tickCrossings(dt);tickTanks(b,dt);
   wzArt-=dt;if(wzArt<=0){wzArt=WZ_ART;artillerySalvo(b)}
   // out of bombs with bridges still to break: a supply drop
