@@ -132,7 +132,7 @@ finished[0]=CAMPAIGNS[0].last;state='title';openCampaignMap(8);draw();pickCampai
     const canvasSprite={image:{},x:12,y:18,w:200,h:100};
     spriteSources.player=()=>[canvasSprite,66];
     assert.ok(lifeIcon().includes('data:image/png;'),'canvas needs no image.src');
-    assert.deepEqual(drawn,[canvasSprite.image,12,18,200,100,0,0,76,38],'crop and aspect ratio match the flight sprite');
+    assert.deepEqual(drawn,[canvasSprite.image,12,18,200,100,0,0,128,64],'crop and aspect ratio match the flight sprite');
     spriteSources.player=()=>[null,66];assert.equal(lifeIcon(),D_ICON.life,'fallback while loading');
     spriteSources.player=()=>[canvasSprite,66];assert.ok(lifeIcon().includes('data:image/png;'),'loaded sprite replaces fallback');
   }finally{stage=savedStage;document.createElement=create;spriteSources.player=source}

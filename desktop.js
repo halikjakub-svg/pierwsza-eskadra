@@ -67,9 +67,9 @@ function lifeIcon(n=stage){
   try{
     let src=lifeSprites.get(s);
     if(!src){
-      const c=document.createElement('canvas'),scale=76/Math.max(s.w,s.h);
+      const c=document.createElement('canvas'),scale=128/Math.max(s.w,s.h);
       c.width=Math.max(1,Math.round(s.w*scale));c.height=Math.max(1,Math.round(s.h*scale));
-      c.getContext('2d').drawImage(s.image,s.x,s.y,s.w,s.h,0,0,c.width,c.height);
+      const g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(s.image,s.x,s.y,s.w,s.h,0,0,c.width,c.height);
       src=c.toDataURL();lifeSprites.set(s,src);
     }
     return `<img src="${src}" alt="">`;
@@ -210,7 +210,7 @@ body.dfly #lpanel{grid-column:1;justify-self:end;align-items:center;text-align:c
 #lpanel .steps .d i{background:#e1bd6d;border-color:#e1bd6d}#lpanel .steps .n i{border-color:#ffe09a;box-shadow:0 0 10px #ffe09a}#lpanel .steps .n{color:#ffe09a}
 #lpanel .bar{width:80%;height:6px;border-radius:3px;background:#2c3a30;overflow:hidden}#lpanel .bar i{display:block;height:100%;background:linear-gradient(90deg,#c9a24f,#ffe09a)}
 #lpanel .goal{font-size:15px;color:#e8dfc7;max-width:280px;line-height:1.3}
-#lpanel .hearts{display:flex;gap:6px;justify-content:center}#lpanel .hearts span{width:30px;height:30px;color:#e1bd6d;filter:drop-shadow(0 1px 2px #000)}#lpanel .hearts span.x{color:#3a443b}#lpanel .hearts img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 2px 2px #000)}#lpanel .hearts span.x img{opacity:.18;filter:grayscale(1)}#lpanel .hearts{width:100%;gap:8px}#lpanel .hearts span{flex:0 1 52px;min-width:0;max-width:52px;height:52px}#lpanel .aircraft-note{margin:-8px 0 0;max-width:260px;font-size:13px;line-height:1.55;color:#a9b5a0;text-align:center}#lpanel .aircraft-name{margin-top:-8px;font-size:14px;line-height:1.4;color:#c7cfbd;letter-spacing:.03em}
+#lpanel .hearts{display:flex;gap:6px;justify-content:center}#lpanel .hearts span{width:30px;height:30px;color:#e1bd6d;filter:drop-shadow(0 1px 2px #000)}#lpanel .hearts span.x{color:#3a443b}#lpanel .hearts img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 2px 2px #000)}#lpanel .hearts span.x img{opacity:.18;filter:grayscale(1)}#lpanel .hearts{width:100%;gap:8px}#lpanel .hearts span{flex:0 1 52px;min-width:0;max-width:52px;height:52px}#lpanel .hearts{gap:12px;margin:4px 0 2px}#lpanel .hearts span{flex:0 1 58px;max-width:58px;height:58px;box-sizing:border-box;padding:5px;border-radius:50%;background:radial-gradient(circle at 50% 42%,#2b3529 0%,#161d16 72%);border:1px solid #e1bd6d59;box-shadow:inset 0 1px 0 #ffffff14,0 2px 6px #0008;filter:none}#lpanel .hearts span.x{border-color:#e1bd6d1f;background:#121812}#lpanel .hearts img{filter:drop-shadow(0 2px 2px #000a)}#lpanel .hearts span.x img{opacity:.22;filter:grayscale(1) brightness(.8)}#lpanel .aircraft-note{margin:-8px 0 0;max-width:260px;font-size:13px;line-height:1.55;color:#a9b5a0;text-align:center}#lpanel .aircraft-name{margin-top:-8px;font-size:14px;line-height:1.4;color:#c7cfbd;letter-spacing:.03em}
 #lpanel .rk{display:flex;align-items:center;gap:10px;justify-content:center}#lpanel .rk span{width:34px;height:50px;filter:drop-shadow(0 3px 3px #0006)}#lpanel .rk span svg{width:100%;height:100%}#lpanel .rk small{display:block;font-size:11px;color:#a9b5a0;letter-spacing:.08em;text-align:left}#lpanel .rk b{font-size:17px;color:#f1e3bd;letter-spacing:.05em}
 #lpanel .kn{color:#ffe09a;font-size:19px}#lpanel .types{list-style:none;margin:-8px 0 0;padding:0;width:80%;font-size:13px;color:#e8dfc7}#lpanel .types li{display:flex;justify-content:space-between;padding:1px 0}#lpanel .types em{font-style:normal;color:#ffe09a}#lpanel .types .none{justify-content:center;color:#7d8a78}#lpanel .gr{font-size:13px;color:#a9b5a0;margin-top:-8px}
 #lpanel .camp{font-size:14px;color:#a9b5a0;letter-spacing:.05em}
