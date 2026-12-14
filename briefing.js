@@ -49,7 +49,7 @@ const GOALS={
   [STAGE_LAWICA]:['SPAL TRZY HANGARY WE FRANKFURCIE','Zimowy lot odwetowy za Odrę','Samoloty na płycie płoną parami','Nie daj maszynom uciec z pasa'],
   3:['ZATRZYMAJ POCIĄG PANCERNY POD BRODAMI','Szturmuj kolumny Armii Konnej','Uważaj na patrole i balon obserwacyjny','Pociąg rozbijaj wagon po wagonie'],
   [STAGE_LWOW]:['OBROŃ PRZEDMIEŚCIA LWOWA','Ucisz baterie pod miastem','Kolumny jazdy idą na rogatki','Nad miasto ciągnie czerwony Ilja Muromiec'],
-  [STAGE_WKRA]:['OCZYŚĆ NIEBO NAD WKRĄ','Bombarduj przeprawy na rzece','W finale: trzech asów na SPAD-ach'],
+  [STAGE_WKRA]:['OCZYŚĆ NIEBO PODCZAS ATAKU','Bombarduj przeprawy na rzece','W finale: trzech asów na SPAD-ach'],
   [STAGE_KOMAROW]:['ROZBIJ KOLUMNĘ PANCERNĄ POD KOMAROWEM','Szarżujące ławy jazdy to tutaj cel','Niebo prawie puste, patrz w dół','Przy wzgórzu 255: trzy samochody pancerne'],
   [STAGE_NIEMEN]:['ZDOBĄDŹ FORT POD GRODNEM','Bombarduj barki na Niemnie','Najpierw działa na barkach fortu','Dopiero potem otworzy się kazamata'],
   [STAGE_KRAKOW]:['OBROŃ KRAKÓW PRZED NALOTEM','Stukasy nurkują ze świstem: zejdź im z celu','Przerwij nalot klucza Dornierów','Każda seria bomb na miasto zabiera premię'],
