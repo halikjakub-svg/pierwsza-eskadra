@@ -5,18 +5,22 @@ assert.equal(nextStageId(STAGE_WARSZAWA),STAGE_WESTERPLATTE);assert.equal(nextSt
 assert.equal(CAMPAIGNS[1].stages.length,9);
 for(const s of [STAGE_WESTERPLATTE,STAGE_HEL])assert.ok(BRIEFS[s]&&GOALS[s]&&SITS[s]&&BRIEF_VOICES[s]&&STAGE_INFO[s]&&FACTS[s]&&ZONES_1920[s]&&scenes1920[s],'briefing for '+s);
 assert.equal(STAGE_INFO[STAGE_WESTERPLATTE].roman,'III');assert.equal(STAGE_INFO[STAGE_HEL].roman,'IV');
-// Westerplatte: five guardhouses, two turrets
+// Westerplatte: five guardhouses, three waves, the battleship as the extra
 go(STAGE_WESTERPLATTE);assert.equal(currentBattle.id,'westerplatte-1939');assert.equal(currentBattle.player,'pzl-p11c');assert.ok(ammo>=8);
-spawnBoss();assert.equal(boss.kind,'coastraid');assert.equal(boss.targets.length,5);assert.equal(boss.turrets.length,2);draw();
+spawnBoss();assert.equal(boss.kind,'coastraid');assert.equal(boss.targets.length,5);assert.equal(boss.guns.hp,WP_SHIP_HP);assert.equal(boss.total,WP_RAID);assert.ok(WP_RAID>=22);draw();
 // a bomb that falls on a guardhouse damages it
 const g=boss.targets[0];coastBombs.push({x:g.x,y:g.y,clock:0});calm();update(1/60);assert.equal(g.hp,WP_POST_HP-1,'a bomb hits the guardhouse');
 // the battleship's salvo is marked before it lands
 boss.salvo=0;calm();update(1/60);assert.ok(coastShells.length>=3,'a salvo of three');assert.ok(coastShells.every(s=>s.clock>1),'with a warning first');draw();
-// bombs of yours silence the turrets
-const s0=score;for(const q of boss.turrets)for(let k=0;k<WP_TURRET_HP;k++)detonate(q.x,q.y,100,true,'bomb');
-assert.equal(boss.turrets.filter(q=>q.hp>0).length,0,'both turrets silenced');assert.ok(score>=s0+2*1500);
-// the raid ends once every plane is spent
-coastShells=[];coastBombs=[];boss.sent=boss.total;foes=[];calm();update(1/60);assert.equal(boss,null);assert.ok(finale,'tally after the raid');
+// a bomb beside the hull does nothing, a rocket does a little, three bombs on it silence the ship
+detonate(WP_SHIP.x+90,WP_SHIP.y,100,true,'bomb');assert.equal(boss.guns.hp,WP_SHIP_HP);rocketGround(WP_SHIP.x,WP_SHIP.y);assert.equal(boss.guns.hp,WP_SHIP_HP-1);boss.guns.hp=WP_SHIP_HP;
+const s0=score;for(let k=0;k<3;k++)detonate(WP_SHIP.x,WP_SHIP.y-100+k*100,100,true,'bomb');
+assert.equal(boss.guns.hp,0,'silenced');assert.ok(score>=s0+WP_SHIP_BONUS);draw();boss.salvo=0;coastShells=[];calm();update(1/60);assert.equal(coastShells.length,0,'no more salvos');
+// the whole raid, with the battleship left alone: every wave comes, the tally follows without a single bomb
+go(STAGE_WESTERPLATTE);t=46;bossSpawned=true;spawnBoss();let most=0,waves=new Set(),sec=0;
+while(boss&&sec<120){calm();hull=100;waves.add(boss.wave);const up=foes.filter(e=>e.role==='cd'||e.role==='cl');most=Math.max(most,up.length);
+  for(const e of up){e.born??=sec;if(sec-e.born>2.2&&e.hp>0){e.hp=0;downFoe(e);e.y=-999}}foes=foes.filter(e=>e.y>-900);update(1/60);sec+=1/60;if(Math.floor(sec*60)%30===0)draw()}
+assert.equal(boss,null,'the raid ends by itself');assert.ok(finale,'tally after the raid');assert.equal(waves.size,3);assert.ok(most>=3,'more in the air at once: '+most);assert.ok(sec>25&&sec<75,'raid length '+sec);
 // Hel: two ships in the harbour, their AA fires with you
 go(STAGE_HEL);assert.equal(currentBattle.id,'hel-1939');spawnBoss();assert.equal(boss.targets.length,2);assert.ok(boss.targets.every(x=>x.ship));draw();
 const ship=boss.targets[0];coastBombs.push({x:ship.x,y:ship.y,clock:0});calm();update(1/60);assert.equal(ship.hp,HEL_SHIP_HP-1,'a bomb hits the ship');

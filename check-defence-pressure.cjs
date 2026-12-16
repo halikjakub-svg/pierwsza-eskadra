@@ -28,6 +28,6 @@ for(const n of defenceStages)for(const quick of [false,true]){
 startStage(STAGE_HEL);spawnCoastRaid();let b=boss;b.clock=0;tickCoastRaid(b,.01);let first=foes.find(e=>e.role==='cl');assert.ok(first);const dir=first.dir;foes=[];coastLevel();assert.equal(foes[0].dir,-dir,'Hel changes approach side');
 assert.equal(COAST_WARN,1.3,'keep readable incoming warning');assert.equal(WP_WARN,1.7,'keep shell warning');
 `;
-runner=runner.replace("const body=fs.readFileSync(__dirname+'/check-wybrzeze.body.js','utf8');",'const body='+JSON.stringify(body)+';').replace("'home.js'","'difficulty-1939.js','home.js'").replace("PASS: Westerplatte and Hel 1939 — order, guardhouses, battleship turrets, ships in port, raid end","PASS: defence pressure, patrol cap, progression across nine stages, coastal gaps and alternating Hel raids");
+runner=runner.replace("const body=fs.readFileSync(__dirname+'/check-wybrzeze.body.js','utf8');",'const body='+JSON.stringify(body)+';').replace("'home.js'","'difficulty-1939.js','home.js'").replace("PASS: Westerplatte and Hel 1939 — order, guardhouses, three waves, battleship, ships in port, raid end","PASS: defence pressure, patrol cap, progression across nine stages, coastal gaps and alternating Hel raids");
 new Function('require','__dirname',runner)(require,__dirname);
 

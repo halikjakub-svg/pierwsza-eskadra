@@ -326,7 +326,7 @@ SITS[STAGE_KRESY]=['17 września 1939, rano. Od wschodu wkracza Armia Czerwona; 
 BRIEF_VOICES[STAGE_KRESY]=VO+'kresy.mp3';
 
 BRIEFS[STAGE_WESTERPLATTE]={map:'1939',at:[18.67,54.41],foe:[[[18.2,54.15],[18.6,54.38]]],lines:['1 września o 4:45 pancernik Schleswig-Holstein otwiera ogień na Westerplatte.','Wojskowej Składnicy Tranzytowej broni około 200 żołnierzy mjr. Henryka Sucharskiego.','2 września dwa naloty Stukasów niszczą wartownię nr 5 i koszary.','Załoga broni się siedem dni, do 7 września. Miała wytrwać dwanaście godzin.'],game:'W grze: polski myśliwiec nad Westerplatte to fikcja — nad półwyspem nie walczył żaden.'};
-GOALS[STAGE_WESTERPLATTE]=['OBROŃ WARTOWNIE I UCISZ WIEŻE PANCERNIKA','Stukasy nurkują na wartownie: zestrzel je przed zrzutem','Pancernik w kanale: omijaj salwy, bombami (B) ucisz obie wieże','Każda cała wartownia to premia'];
+GOALS[STAGE_WESTERPLATTE]=['OBROŃ WARTOWNIE PRZED TRZEMA FALAMI NALOTU','Stukasy nurkują na wartownie: zestrzel je przed zrzutem','Pancernik w kanale strzela salwami: 3 bomby (B) i milknie — to premia','Każda cała wartownia i fala bez strat to punkty'];
 SITS[STAGE_WESTERPLATTE]=['2 września 1939 roku, po południu. Nad Westerplatte nadlatują Stukasy,','w kanale portowym stoi pancernik Schleswig-Holstein.'];
 BRIEF_VOICES[STAGE_WESTERPLATTE]=VO+'westerplatte.mp3';
 
