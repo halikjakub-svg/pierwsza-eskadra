@@ -6,6 +6,23 @@ const INTRO_ART={[STAGE_303A]:introImg('assets/hertford-1940-v1.jpg'),[STAGE_303
 const INTRO_TEXT={[STAGE_303A]:['DYWIZJON 303','NORTHOLT · 30 SIERPNIA 1940'],[STAGE_303B]:['DYWIZJON 303','NAD KENTEM · 6 WRZEŚNIA 1940'],[STAGE_LONDYN]:['DYWIZJON 303','NAD LONDYNEM · 15 WRZEŚNIA 1940']};
 let intro=null;
 const introOn=()=>!!(intro&&state==='play'&&!paused);
+// A title scene can be a short film instead (3:3.44 crop, its own sound). The drawn scene stays as the fallback
+// while the film loads for too long, cannot play, or the player asked for less motion.
+const INTRO_FILM={[STAGE_303A]:'assets/303-northolt-intro-v1.mp4'},INTRO_FILM_WAIT=4;
+let introVideo=null;
+function introFilm(){
+  if(!intro||intro.noFilm||!INTRO_FILM[intro.n]||typeof document==='undefined'||!document.createElement)return null;
+  if(typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches){intro.noFilm=true;return null}
+  if(intro.video)return intro.video;
+  const v=document.createElement('video'),me=intro;if(!v||!v.play){intro.noFilm=true;return null}
+  v.playsInline=true;v.preload='auto';v.muted=muted||musicMuted;v.addEventListener('error',()=>{me.noFilm=true});v.src=INTRO_FILM[intro.n];
+  introVideo=intro.video=v;return v;
+}
+// Runs every frame: the film plays only while its title scene is on screen.
+function introFilmSync(){
+  if(introVideo&&(!intro||intro.video!==introVideo||intro.noFilm)){introVideo.pause();introVideo=null}
+  if(introVideo&&!introOn()&&!introVideo.paused)introVideo.pause();
+}
 const ease=x=>x<0?0:x>1?1:x*x*(3-2*x);
 
 // The terrain, filling the screen, scrolled (and in London slowly zoomed) by the camera.
@@ -48,9 +65,13 @@ const INTRO_SCENE={[STAGE_303A]:introNortholt,[STAGE_303B]:introKent,[STAGE_LOND
 
 function drawIntro(){
   const a=Math.min(1,intro.age/INTRO_LEN),n=intro.n;ctx.save();ctx.textAlign='center';
-  INTRO_SCENE[n](a);
+  const film=introFilm(),shown=film&&film.readyState>=2&&film.videoWidth;
+  if(shown){const vh=H-112,k=Math.max(W/film.videoWidth,vh/film.videoHeight),sw=W/k,sh=vh/k;ctx.drawImage(film,(film.videoWidth-sw)/2,(film.videoHeight-sh)/2,sw,sh,0,56,W,vh);
+    const g=ctx.createLinearGradient(0,H-260,0,H-56);if(g&&g.addColorStop){g.addColorStop(0,'rgba(8,12,10,0)');g.addColorStop(1,'rgba(8,12,10,.72)');ctx.fillStyle=g;ctx.fillRect(0,H-260,W,204)}}
+  else if(film){ctx.fillStyle='#050605';ctx.fillRect(0,0,W,H)}
+  else INTRO_SCENE[n](a);
   // a warm film grade, cinema bars and the title
-  ctx.fillStyle='rgba(60,40,10,.12)';ctx.fillRect(0,0,W,H);
+  if(!film){ctx.fillStyle='rgba(60,40,10,.12)';ctx.fillRect(0,0,W,H)}
   const bar=56;ctx.fillStyle='#050605';ctx.fillRect(0,0,W,bar);ctx.fillRect(0,H-bar,W,bar);
   const ta=clamp(Math.min((intro.age-.7)/.6,(INTRO_LEN-.4-intro.age)/.6),0,1),[t1,t2]=INTRO_TEXT[n];
   if(ta>0){ctx.globalAlpha=ta;ctx.fillStyle='#e8d29c';ctx.font='bold 34px Georgia';ctx.fillText(t1,W/2,H-bar-58);ctx.fillStyle='#d9d4c4';ctx.font='13px monospace';ctx.fillText(t2,W/2,H-bar-32);ctx.globalAlpha=1}
@@ -58,7 +79,7 @@ function drawIntro(){
   const f=clamp(Math.max(1-intro.age/INTRO_FADE,(intro.age-(INTRO_LEN-INTRO_FADE))/INTRO_FADE),0,1);if(f>0){ctx.fillStyle=`rgba(0,0,0,${f})`;ctx.fillRect(0,0,W,H)}
   ctx.restore();
 }
-function endIntro(){if(!intro)return false;intro=null;keys[' ']=false;return true}
+function endIntro(){if(!intro)return false;intro=null;keys[' ']=false;introFilmSync();return true}
 
 // The intro comes before the briefing of these three missions, when it is played on the computer.
 const introStartStage=startStage;
@@ -66,9 +87,18 @@ startStage=function(n){introStartStage(n);intro=INTRO_SCENE[n]&&briefing&&deskMo
 const introStart=start;
 start=function(){introStart();if(!intro&&briefing&&INTRO_SCENE[stage]&&deskMode()&&briefing.age===0)intro={n:stage,age:0}};
 const introUpdate=update;
-update=function(dt){if(introOn()){const image=INTRO_ART[intro.n];if(image&&image.load)image.load();if(image&&image.complete===false)return;intro.age+=dt;if(intro.age>=INTRO_LEN)intro=null;return}if(state!=='play')intro=null;introUpdate(dt)};
+update=function(dt){
+  if(introOn()){const film=introFilm();if(film){
+    film.muted=muted||musicMuted;
+    if(film.paused&&!film.ended&&film.readyState>=2){const me=intro;const p=film.play();if(p&&p.catch)p.catch(err=>{if(err.name!=='AbortError')me.noFilm=true})}
+    if(film.currentTime>0)intro.age=film.ended?INTRO_LEN:Math.min(film.currentTime,INTRO_LEN);
+    else{intro.wait=(intro.wait||0)+dt;if(intro.wait>INTRO_FILM_WAIT)intro.noFilm=true}
+    if(intro.age>=INTRO_LEN)intro=null;introFilmSync();return;
+  }}
+  introFilmSync();
+  if(introOn()){const image=INTRO_ART[intro.n];if(image&&image.load)image.load();if(image&&image.complete===false)return;intro.age+=dt;if(intro.age>=INTRO_LEN)intro=null;return}if(state!=='play')intro=null;introUpdate(dt)};
 const introDraw=draw;
-draw=function(){introDraw();if(introOn())drawIntro()};
+draw=function(){introFilmSync();introDraw();if(introOn())drawIntro()};
 const introPointer=canvas.onpointerdown;
 canvas.onpointerdown=e=>{if(introOn()){endIntro();return}introPointer&&introPointer(e)};
 if(typeof addEventListener!=='undefined')addEventListener('keydown',e=>{if(introOn()&&!e.repeat&&(e.key===' '||e.key==='Enter'||e.key==='Escape')){e.stopImmediatePropagation();endIntro()}},true);
