@@ -175,7 +175,7 @@ update=function(dt){
     balloonsSent=2;
     // The Balilla's extra turn of speed, as in stage III.
     const dx=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),dy=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0),len=Math.hypot(dx,dy)||1;
-    if(!finale){player.x=clamp(player.x+dx/len*45*dt,25,575);player.y=clamp(player.y+dy/len*45*dt,90,760)}
+    if(!finale){player.x=clamp(player.x+dx/len*45*dt,25,575);player.y=clamp(player.y+dy/len*45*dt,flyTop(),flyBottom())}
     if(boss&&boss.kind==='aces')acesHits(boss);
   }
   update1920(dt);

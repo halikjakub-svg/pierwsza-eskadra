@@ -195,7 +195,7 @@ update=function(dt){
 };
 const rdBackground=background;
 background=function(){rdBackground();if(state!=='play'||stage!==STAGE_RADOMSKO)return;
-  ctx.save();ctx.beginPath();ctx.rect(0,86,W,674);ctx.clip();drawConvoy();ctx.restore()};
+  ctx.save();ctx.beginPath();ctx.rect(0,fieldTop(),W,800-fieldTop());ctx.clip();drawConvoy();ctx.restore()};
 const rdDraw=draw;
 draw=function(){
   rdDraw();
@@ -203,7 +203,7 @@ draw=function(){
     ctx.save();
     if(gunnerLine){ctx.strokeStyle='#fff4c8';ctx.globalAlpha=.85;ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(player.x,player.y+14);ctx.lineTo(gunnerLine.x,gunnerLine.y);ctx.stroke();ctx.globalAlpha=1}
     // A fighter astern and below the edge of the screen is marked where it sits.
-    for(const e of foes){if(e.role!=='chaser'||e.hp<=0||e.y<752||e.phase==='out')continue;
+    for(const e of foes){if(e.role!=='chaser'||e.hp<=0||e.y<(openField()?806:752)||e.phase==='out')continue;
       ctx.fillStyle='#ff5a3c';ctx.globalAlpha=.6+.4*Math.sin(t*14);ctx.beginPath();ctx.moveTo(e.x-9,756);ctx.lineTo(e.x+9,756);ctx.lineTo(e.x,744);ctx.closePath();ctx.fill()}
     ctx.globalAlpha=1;ctx.textAlign='right';ctx.font='10px monospace';ctx.fillStyle='#a7e0b0';ctx.fillText('KOLUMNA: '+convoyKilled+'/'+convoyTotal,584,138);
     ctx.restore();return}

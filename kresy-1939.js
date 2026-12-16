@@ -130,12 +130,12 @@ update=function(dt){
   for(const g of ground){if(g.placedKr)continue;g.placedKr=true;if(Math.abs(g.x-KR_TRACK)<110)g.x+=g.x<KR_TRACK?-130:130}
 };
 const krBackground=background;
-background=function(){krBackground();if(state!=='play'||stage!==STAGE_KRESY)return;ctx.save();ctx.beginPath();ctx.rect(0,86,W,674);ctx.clip();drawStationScars();ctx.restore()};
+background=function(){krBackground();if(state!=='play'||stage!==STAGE_KRESY)return;ctx.save();ctx.beginPath();ctx.rect(0,fieldTop(),W,800-fieldTop());ctx.clip();drawStationScars();ctx.restore()};
 const krDraw=draw;
 draw=function(){
   krDraw();
   if(state==='play'&&!paused&&player&&stage===STAGE_KRESY){
-    ctx.save();ctx.beginPath();ctx.rect(0,86,W,674);ctx.clip();drawKrMarks();ctx.restore();
+    ctx.save();ctx.beginPath();ctx.rect(0,fieldTop(),W,800-fieldTop());ctx.clip();drawKrMarks();ctx.restore();
     if(sbFlight()){ctx.save();ctx.textAlign='right';ctx.font='10px monospace';const left=Math.max(0,KR_STATION_MAX-boss.hits);ctx.fillStyle=left===KR_STATION_MAX?'#a7e0b0':'#f0a27d';ctx.fillText('STACJA: '+'■'.repeat(left)+'□'.repeat(KR_STATION_MAX-left),584,152);ctx.restore()}
     return}
   if(paused)return;

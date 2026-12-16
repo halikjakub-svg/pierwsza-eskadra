@@ -40,7 +40,7 @@ tickBoss=function(b,dt){if(b.kind!=='lwow-position'){preLwowBossTick(b,dt);retur
 drawBattery=function(b){if(b.kind==='lwow-position')groundBatteryRenderer(b);else preLwowBattery(b)};
 bossDown=function(){if(stage!==3){preLwowDown();return}burst(boss.x,boss.y,75);score+=7000;boss=null;shots=[];hazards=[];finale={phase:'tally',age:0,rows:tallyRows()};label(300,330,'PRZEPRAWA OCALONA')};
 const preLwowUpdate=update;
-update=function(dt){if(stage===3){hazardClock=Infinity;balloonsSent=2;const dx=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),dy=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0),len=Math.hypot(dx,dy)||1;if(!finale){player.x=clamp(player.x+dx/len*45*dt,25,575);player.y=clamp(player.y+dy/len*45*dt,90,760)}}preLwowUpdate(dt)};
+update=function(dt){if(stage===3){hazardClock=Infinity;balloonsSent=2;const dx=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),dy=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0),len=Math.hypot(dx,dy)||1;if(!finale){player.x=clamp(player.x+dx/len*45*dt,25,575);player.y=clamp(player.y+dy/len*45*dt,flyTop(),flyBottom())}}preLwowUpdate(dt)};
 const preLwowTarget=drawGroundTarget;
 drawGroundTarget=function(g){
   if(stage!==3||g.kind!=='depot'||g.dead){preLwowTarget(g);return}

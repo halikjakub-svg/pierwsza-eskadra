@@ -231,7 +231,7 @@ function drawSteam(){for(const p of fx){if(p.type!=='steam'||p.age<0)continue;co
 const luxDraw=draw;
 draw=function(){
   luxDraw();if(state!=='play'||paused||stage!==LWOW)return;
-  ctx.save();ctx.beginPath();ctx.rect(0,86,W,674);ctx.clip();drawSteam();ctx.restore();
+  ctx.save();ctx.beginPath();ctx.rect(0,fieldTop(),W,800-fieldTop());ctx.clip();drawSteam();ctx.restore();
 };
 statusEl.textContent='Kampania: Gorlice → San → Lwów 1920';
 

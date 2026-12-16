@@ -49,7 +49,7 @@ function scoutFlight(){
   return state==='play'&&typeof CAMPAIGNS!=='undefined'&&CAMPAIGNS[0].stages.includes(stage);
 }
 function scoutSky(shadows){
-  ctx.save();ctx.beginPath();ctx.rect(0,86,600,674);ctx.clip();
+  ctx.save();ctx.beginPath();ctx.rect(0,fieldTop(),600,800-fieldTop());ctx.clip();
   if(shadows){
     const sun=ctx.createRadialGradient(35,100,0,35,100,610);
     const winter=stage===STAGE_LAWICA;
@@ -57,7 +57,7 @@ function scoutSky(shadows){
     sun.addColorStop(.52,winter?'#dceaff66':'#ffc47166');
     sun.addColorStop(1,winter?'#dceaff00':'#ffbc6200');
     ctx.globalAlpha=scoutStill ? .14 : .16+.035*Math.sin(t*.65);
-    ctx.fillStyle=sun;ctx.fillRect(0,86,600,674);
+    ctx.fillStyle=sun;ctx.fillRect(0,fieldTop(),600,800-fieldTop());
   }
   // Two independent passes along opposite edges. Mission time freezes on pause.
   if(!scoutStill&&cloudArt.length){
@@ -86,7 +86,7 @@ function scoutSky(shadows){
 function drawCloudLayer(shadows){
   if(scoutFlight()){scoutSky(shadows);return}
   if(!clouds.length||(state!=='play'&&state!=='departure'))return;
-  ctx.save();ctx.beginPath();ctx.rect(0,86,600,674);ctx.clip();
+  ctx.save();ctx.beginPath();ctx.rect(0,fieldTop(),600,800-fieldTop());ctx.clip();
   for(const c of clouds){
     if(shadows){cloudSprite(c,c.art.shade,c.x+80*c.scale,c.y+120*c.scale,CLOUD_SHADOW*2.6);continue}
     let a=CLOUD_ALPHA*(boss?.6:1);

@@ -178,5 +178,5 @@ update=function(dt){
 };
 const przBackground=background;
 background=function(){przBackground();if(state!=='play'||stage!==STAGE_PRZEMYSL)return;
-  ctx.save();ctx.beginPath();ctx.rect(0,86,W,674);ctx.clip();drawPrzFort();ctx.restore()};
+  ctx.save();ctx.beginPath();ctx.rect(0,fieldTop(),W,800-fieldTop());ctx.clip();drawPrzFort();ctx.restore()};
 statusEl.textContent='Kampanie: 1915 Gorlice · Przemyśl · San — 1920 Brody · Lwów · Wkra · Komarów · Niemen';

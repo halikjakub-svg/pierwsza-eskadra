@@ -160,7 +160,7 @@ update=function(dt){
 };
 const niemenBackground=background;
 background=function(){niemenBackground();if(state!=='play'||stage!==STAGE_NIEMEN)return;
-  ctx.save();ctx.beginPath();ctx.rect(0,86,W,674);ctx.clip();
+  ctx.save();ctx.beginPath();ctx.rect(0,fieldTop(),W,800-fieldTop());ctx.clip();
   const waterY=stripTop()+835;
   if(scenes1920[stage].ready&&waterY<760&&waterY>5&&typeof scoutStill!=='undefined'&&!scoutStill){
     ctx.save();ctx.fillStyle='#ffedbe';

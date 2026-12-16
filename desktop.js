@@ -393,16 +393,11 @@ body.dfly #lpanel{grid-column:1;justify-self:end;align-items:center;text-align:c
   addEventListener('keydown',e=>{if(e.key==='Escape'&&state==='play'&&!(typeof briefing!=='undefined'&&briefing)&&deskMode()){paused=!paused}});
 }
 
-// ---------- under the game, the stage of the flight in place of the keyboard strip
+// ---------- the canvas rests under the DOM menu (the side panel shows the stage of the flight)
 const deskDraw=draw;
 draw=function(){
   // The DOM menu already paints this screen; avoid drawing (and loading) hidden canvas tiles.
   if(onMenu()&&!mapOpen&&typeof document!=='undefined'&&document.body&&((typeof deskMode==='function'&&deskMode())||(typeof document.getElementById==='function'&&document.getElementById('mhome')?.classList.contains('on'))))return;
   deskDraw();
-  if(typeof document==='undefined'||!document.body||!document.body.classList||!document.body.classList.contains('dfly'))return;
-  if(state!=='play'||(typeof briefing!=='undefined'&&briefing))return;
-  const ph=flightPhase();ctx.save();ctx.fillStyle='#0c1713';ctx.fillRect(0,760,600,40);
-  const label='ETAP LOTU '+ph+' / 3  ·  '+PHASES[ph-1];ctx.font='bold 15px Georgia';const w=ctx.measureText?ctx.measureText(label).width+48:240;
-  ctx.fillStyle='#101d18';ctx.strokeStyle='#b69a5a';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(300-w/2,767);ctx.lineTo(300+w/2,767);ctx.lineTo(300+w/2+10,780);ctx.lineTo(300+w/2,793);ctx.lineTo(300-w/2,793);ctx.lineTo(300-w/2-10,780);ctx.closePath();ctx.fill();ctx.stroke();
-  ctx.textAlign='center';ctx.fillStyle='#f1e3bd';ctx.fillText(label,300,786);ctx.restore();
+  if(clearHud())drawHud();
 };

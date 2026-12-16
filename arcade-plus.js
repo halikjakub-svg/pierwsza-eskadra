@@ -150,13 +150,13 @@ update=function(dt){
 const plusDraw=draw;
 draw=function(){
   plusDraw();if(state!=='play'||paused||!player)return;
-  ctx.save();ctx.beginPath();ctx.rect(0,86,W,674);ctx.clip();
+  ctx.save();ctx.beginPath();ctx.rect(0,fieldTop(),W,800-fieldTop());ctx.clip();
   for(const e of foes)if(e.burn>0)drawBlob(BLOB.fire,e.x,e.y,9+Math.sin(t*40+e.x)*2,.9,true);
   drawFlak();
   // the bomb sight glows while a precision release is on
   if(sinceLoop<PRECISION_WINDOW&&ammo>0&&!finale){const sx=player.x,sy=player.y-93,k=1-sinceLoop/PRECISION_WINDOW;ctx.strokeStyle='#ffd36b';ctx.globalAlpha=.5+.5*k;ctx.lineWidth=2.2;ctx.beginPath();ctx.arc(sx,sy,14+4*Math.sin(t*18),0,7);ctx.stroke();
     ctx.fillStyle='#ffe9a8';ctx.font='bold 10px monospace';ctx.textAlign='center';ctx.fillText('LOT KOSZĄCY',sx,sy-24);ctx.globalAlpha=1}
-  if(precisionFlash>0){ctx.globalAlpha=precisionFlash*.35;ctx.fillStyle='#ffe9a8';ctx.fillRect(0,86,W,674);ctx.globalAlpha=1}
+  if(precisionFlash>0){ctx.globalAlpha=precisionFlash*.35;ctx.fillStyle='#ffe9a8';ctx.fillRect(0,fieldTop(),W,800-fieldTop());ctx.globalAlpha=1}
   // streak and weapon read-outs, tucked under the boss bar
   let y=152;ctx.textAlign='left';
   if(streak.mult>1){ctx.fillStyle='#0f1a14c8';ctx.beginPath();ctx.roundRect(10,y-16,96,30,4);ctx.fill();ctx.fillStyle='#ffe09a';ctx.font='bold 15px Georgia';ctx.fillText('SERIA ×'+streak.mult,18,y+1);

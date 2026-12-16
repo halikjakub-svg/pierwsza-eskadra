@@ -65,7 +65,7 @@ draw=function(){statsDraw();
 // ---------- incoming from above: the top bar covers the first 86 px of the play, so every enemy still
 // behind it (or just above the edge) gets a red arrow on the bar's lower edge where it will come out.
 const HUD_EDGE=86;
-const incomingFoes=()=>foes.filter(e=>e.hp>0&&e.y<=HUD_EDGE+4&&e.y>=-170&&e.x>=-20&&e.x<=W+20&&!e.friend&&e.role!=='friend');
+const incomingFoes=()=>foes.filter(e=>e.hp>0&&e.y<=(clearHud()?-14:HUD_EDGE+4)&&e.y>=-170&&e.x>=-20&&e.x<=W+20&&!e.friend&&e.role!=='friend');
 const incomingDraw=draw;
 draw=function(){incomingDraw();
   if(state!=='play'||typeof foes==='undefined'||(typeof briefing!=='undefined'&&briefing)||(typeof intro!=='undefined'&&intro))return;

@@ -360,7 +360,7 @@ function drawCoastMarks(){
       if(warn){const x=e.dir>0?6:594;ctx.beginPath();ctx.moveTo(x,e.y-10);ctx.lineTo(x,e.y+10);ctx.lineTo(x+e.dir*14,e.y);ctx.closePath();ctx.fill()}ctx.restore()}
     if(e.role==='cd'&&e.hp>0&&e.phase==='dive'){ctx.save();ctx.strokeStyle='#ff5a3c';ctx.globalAlpha=.45;ctx.lineWidth=1.2;ctx.setLineDash?.([7,7]);ctx.beginPath();ctx.moveTo(e.x,e.y+22);ctx.lineTo(e.tx,e.ty);ctx.stroke();ctx.setLineDash?.([]);
       ctx.globalAlpha=.45+.4*Math.abs(Math.sin(t*9));ctx.lineWidth=2;ctx.beginPath();ctx.arc(e.tx,e.ty,30,0,7);ctx.stroke();
-      if(e.y<90){ctx.fillStyle='#ff5a3c';ctx.beginPath();ctx.moveTo(e.x,96);ctx.lineTo(e.x-9,110);ctx.lineTo(e.x+9,110);ctx.closePath();ctx.fill()}ctx.restore()}}
+      if(e.y<(clearHud()?-10:90)){ctx.fillStyle='#ff5a3c';ctx.beginPath();ctx.moveTo(e.x,96);ctx.lineTo(e.x-9,110);ctx.lineTo(e.x+9,110);ctx.closePath();ctx.fill()}ctx.restore()}}
   for(const bm of coastBombs){ctx.strokeStyle='#ff5a3c';ctx.globalAlpha=.9;ctx.lineWidth=2;ctx.beginPath();ctx.arc(bm.x,bm.y,40*(.45+.55*clamp(1-bm.clock,0,1)),0,7);ctx.stroke();ctx.globalAlpha=1;ellipseDetail(bm.x,bm.y-bm.clock*150,2+2*bm.clock,4+4*bm.clock,'#1b1d17')}
   for(const s of coastShells){const k=clamp(1-s.clock/s.life,0,1);ctx.save();ctx.strokeStyle='#ffa05a';ctx.globalAlpha=.25+.35*k;ctx.lineWidth=1;ctx.setLineDash?.([3,7]);ctx.beginPath();ctx.moveTo(s.fx,s.fy);ctx.lineTo(s.x,s.y);ctx.stroke();ctx.setLineDash?.([]);
     ctx.globalAlpha=.5+.45*k;ctx.lineWidth=1.5+1.5*k;ctx.beginPath();ctx.arc(s.x,s.y,44*(1.5-.5*k),0,7);ctx.stroke();ctx.fillStyle='rgba(255,160,90,'+(.3+.5*k)+')';ctx.beginPath();ctx.arc(s.x,s.y,3,0,7);ctx.fill();ctx.restore()}
@@ -379,12 +379,12 @@ update=function(dt){
 };
 const coastBackground=background;
 background=function(){coastBackground();if(state!=='play'||!isCoast())return;
-  ctx.save();ctx.beginPath();ctx.rect(0,86,W,674);ctx.clip();drawCoastGround();drawHelRescue();ctx.restore()};
+  ctx.save();ctx.beginPath();ctx.rect(0,fieldTop(),W,800-fieldTop());ctx.clip();drawCoastGround();drawHelRescue();ctx.restore()};
 const coastDraw=draw;
 draw=function(){
   coastDraw();
   if(state==='play'&&!paused&&player&&isCoast()){
-    ctx.save();ctx.beginPath();ctx.rect(0,86,W,674);ctx.clip();drawCoastMarks();ctx.restore();
+    ctx.save();ctx.beginPath();ctx.rect(0,fieldTop(),W,800-fieldTop());ctx.clip();drawCoastMarks();ctx.restore();
     if(coastRaidOn()){const b=boss;ctx.save();ctx.textAlign='right';ctx.font=stage===STAGE_WESTERPLATTE?'bold 14px Arial':'10px monospace';
       const whole=b.targets.every(g=>g.hp===g.max);ctx.fillStyle=whole?'#a7e0b0':'#f0a27d';
       const text=stage===STAGE_WESTERPLATTE?'WARTOWNIE: '+b.targets.map(g=>g.hp===g.max?'■':g.hp>0?'▣':'□').join(' ')+'   ·   ZOSTAŁO SAMOLOTÓW: '+(b.total-b.done):

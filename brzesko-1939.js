@@ -139,7 +139,7 @@ function drawBrzMarks(){
     if(e.role==='diver'&&e.hp>0&&e.phase==='dive'){ctx.save();ctx.strokeStyle='#ff5a3c';ctx.globalAlpha=.45;ctx.lineWidth=1.2;ctx.setLineDash?.([7,7]);ctx.beginPath();ctx.moveTo(e.x,e.y+22);ctx.lineTo(e.tx,e.ty);ctx.stroke();ctx.setLineDash?.([]);
       // the carriage it is diving on: a pulsing ring from the moment the dive begins, even before the Stuka is in sight
       ctx.globalAlpha=.45+.4*Math.abs(Math.sin(t*9));ctx.lineWidth=2;ctx.beginPath();ctx.arc(e.tx,e.ty,30,0,7);ctx.stroke();
-      if(e.y<90){ctx.fillStyle='#ff5a3c';ctx.beginPath();ctx.moveTo(e.x,96);ctx.lineTo(e.x-9,110);ctx.lineTo(e.x+9,110);ctx.closePath();ctx.fill()}ctx.restore()}}
+      if(e.y<(clearHud()?-10:90)){ctx.fillStyle='#ff5a3c';ctx.beginPath();ctx.moveTo(e.x,96);ctx.lineTo(e.x-9,110);ctx.lineTo(e.x+9,110);ctx.closePath();ctx.fill()}ctx.restore()}}
   for(const bm of brzBombs){ctx.strokeStyle='#ff5a3c';ctx.globalAlpha=.9;ctx.lineWidth=2;ctx.beginPath();ctx.arc(bm.x,bm.y,40*(.45+.55*clamp(1-bm.clock,0,1)),0,7);ctx.stroke();ctx.globalAlpha=1;ellipseDetail(bm.x,bm.y-bm.clock*150,2+2*bm.clock,4+4*bm.clock,'#1b1d17')}
 }
 const brzBoss=spawnBoss,brzTick=tickBoss,brzBattery=drawBattery;
@@ -158,7 +158,7 @@ update=function(dt){
 };
 const brzBackground=background;
 background=function(){brzBackground();if(state!=='play'||stage!==STAGE_BRZESKO)return;
-  ctx.save();ctx.beginPath();ctx.rect(0,86,W,674);ctx.clip();
+  ctx.save();ctx.beginPath();ctx.rect(0,fieldTop(),W,800-fieldTop());ctx.clip();
   if(scenes1920[stage].ready&&typeof scoutStill!=='undefined'&&!scoutStill){
     const y=brzTop()+954;
     if(y>70&&y<890)for(let i=0;i<16;i++){
@@ -171,6 +171,6 @@ const brzDraw=draw;
 draw=function(){
   brzDraw();
   if(state==='play'&&!paused&&player&&stage===STAGE_BRZESKO){
-    ctx.save();ctx.beginPath();ctx.rect(0,86,W,674);ctx.clip();drawBrzMarks();ctx.restore();
+    ctx.save();ctx.beginPath();ctx.rect(0,fieldTop(),W,800-fieldTop());ctx.clip();drawBrzMarks();ctx.restore();
     if(raidOn()){const c=boss.cars;ctx.save();ctx.textAlign='right';ctx.font='10px monospace';ctx.fillStyle=c.every(x=>x.hp===2)?'#a7e0b0':'#f0a27d';ctx.fillText('POCIĄG: '+c.map(x=>x.hp===2?'■':x.hp===1?'▣':'□').join(''),584,152);ctx.restore()}}
 };

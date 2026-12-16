@@ -375,8 +375,8 @@ const TOUCH={bomb:[548,708],loop:[548,620]};
 const polishDraw=draw;
 draw=function(){
   polishDraw();if(state!=='play'||paused)return;
-  ctx.save();ctx.beginPath();ctx.rect(0,86,W,674);ctx.clip();drawFx();ctx.restore();
-  if(hitFlash>0){const g=ctx.createRadialGradient?.(300,420,230,300,420,520);if(g){g.addColorStop(0,'#a8201800');g.addColorStop(1,'#a82018');ctx.globalAlpha=hitFlash*1.4;ctx.fillStyle=g;ctx.fillRect(0,86,W,674);ctx.globalAlpha=1}}
+  ctx.save();ctx.beginPath();ctx.rect(0,fieldTop(),W,800-fieldTop());ctx.clip();drawFx();ctx.restore();
+  if(hitFlash>0){const g=ctx.createRadialGradient?.(300,420,230,300,420,520);if(g){g.addColorStop(0,'#a8201800');g.addColorStop(1,'#a82018');ctx.globalAlpha=hitFlash*1.4;ctx.fillStyle=g;ctx.fillRect(0,fieldTop(),W,800-fieldTop());ctx.globalAlpha=1}}
   keyCap(452,768,26,'X','PĘTLA ×'+loops);
   if(touchUsed){touchButton(...TOUCH.bomb,'BOMBA',ammo,ammo<=0);touchButton(...TOUCH.loop,'UNIK',loops,loops<=0,evade>0?1-clamp(evade/LOOP_TIME,0,1):1)}
   if(finale&&finale.phase==='tally'){const f=finale,n=f.rows.length,step=n>7?.24:.34;

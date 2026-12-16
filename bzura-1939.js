@@ -145,12 +145,12 @@ update=function(dt){
 };
 const bzBackground=background;
 background=function(){bzBackground();if(state!=='play'||stage!==STAGE_BZURA)return;
-  ctx.save();ctx.beginPath();ctx.rect(0,86,W,674);ctx.clip();drawCrossing();ctx.restore()};
+  ctx.save();ctx.beginPath();ctx.rect(0,fieldTop(),W,800-fieldTop());ctx.clip();drawCrossing();ctx.restore()};
 const bzDraw=draw;
 draw=function(){
   bzDraw();
   if(state==='play'&&!paused&&player&&stage===STAGE_BZURA){
-    ctx.save();ctx.beginPath();ctx.rect(0,86,W,674);ctx.clip();drawBzuraMarks();ctx.restore();
+    ctx.save();ctx.beginPath();ctx.rect(0,fieldTop(),W,800-fieldTop());ctx.clip();drawBzuraMarks();ctx.restore();
     if(boss&&boss.kind==='crossing'){ctx.save();ctx.textAlign='right';ctx.font='10px monospace';ctx.fillStyle=boss.bridge>0?'#a7e0b0':'#f0a27d';ctx.fillText('MOST: '+'■'.repeat(boss.bridge)+'□'.repeat(BRIDGE_SPANS-boss.bridge),584,138);ctx.restore()}
     return}
   if(paused)return;

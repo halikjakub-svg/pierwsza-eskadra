@@ -42,6 +42,7 @@ for(const h of hazards){if(typeof drawHazard==='function'){drawHazard(h);continu
 for(const b of dropped){const scale=1-b.age*.45;ellipseDetail(b.x,b.y,5*scale,11*scale,'#272e29');ctx.strokeStyle='#edcd83';ctx.lineWidth=1;ctx.beginPath();ctx.arc(b.x,b.y,22*(1-b.age)+5,0,7);ctx.stroke()}
 for(const r of blastRings){ctx.globalAlpha=Math.max(0,r.life/.55)*.3;ctx.strokeStyle='#f1ead6';ctx.lineWidth=2;ctx.beginPath();ctx.arc(r.x,r.y,r.r,0,7);ctx.stroke();ctx.globalAlpha=1}
 if(typeof drawItem!=='function')for(const i of items)if(i.type==='ammo'){ellipseDetail(i.x,i.y,15,15,'#d7ad59');ctx.fillStyle='#222b22';ctx.font='bold 14px monospace';ctx.textAlign='center';ctx.fillText('A',i.x,i.y+5)}
+if(openField())return;
 ctx.fillStyle='#142019';ctx.fillRect(0,773,600,27);ctx.fillStyle='#ead393';ctx.font='12px monospace';ctx.textAlign='left';ctx.fillText('B / SHIFT: BOMBA '+ammo+'   '+(shield>0?'TARCZA GOTOWA':'')+(rapid>0?'  SZYBKI OSTRZAŁ':''),12,791);ctx.textAlign='right';ctx.fillText(Math.floor(t)+'s',583,791)
 };
 canvas.addEventListener('contextmenu',e=>{e.preventDefault();keys.b=true;setTimeout(()=>keys.b=false,100)});

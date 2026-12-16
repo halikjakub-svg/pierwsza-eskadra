@@ -64,8 +64,8 @@ point=function(e){
   if(!VIEW.on){viewPoint(e);return}
   if(e.type==='pointerdown'||!VIEW.anchor||VIEW.anchor.id!==e.pointerId){VIEW.anchor={id:e.pointerId,cx:e.clientX,cy:e.clientY,px:player.x,py:player.y};return}
   const a=VIEW.anchor,u=1.25/VIEW.k;
-  player.x=clamp(a.px+(e.clientX-a.cx)*u,25,575);player.y=clamp(a.py+(e.clientY-a.cy)*u,90,760);
+  player.x=clamp(a.px+(e.clientX-a.cx)*u,25,575);player.y=clamp(a.py+(e.clientY-a.cy)*u,flyTop(),flyBottom());
   // keep the anchor in step when the plane meets an edge, so turning back answers at once
   if(player.x===25||player.x===575){a.px=player.x;a.cx=e.clientX}
-  if(player.y===90||player.y===760){a.py=player.y;a.cy=e.clientY}
+  if(player.y===flyTop()||player.y===flyBottom()){a.py=player.y;a.cy=e.clientY}
 };

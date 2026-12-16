@@ -31,15 +31,15 @@ draw=function(){
   // Same picture as in flight: terrain, shared effects, vignette, HUD and a card styled like the stage card.
   const f=victoryFlight,k=clamp((f.age-.7)/3.8,0,1),ease=k*k*(3-2*k),info=typeof STAGE_INFO!=='undefined'?STAGE_INFO:null;
   background();
-  ctx.save();ctx.beginPath();ctx.rect(0,86,W,674);ctx.clip();
+  ctx.save();ctx.beginPath();ctx.rect(0,fieldTop(),W,800-fieldTop());ctx.clip();
   const x=f.x+(300-f.x)*Math.min(1,f.age/1.1)+Math.sin(k*Math.PI)*34,y=f.y+(-130-f.y)*ease,sprite=typeof bakedFor==='function'?bakedFor('player'):null;
   // The aircraft climbs away: it grows slightly and its shadow slides off, as in the loop.
   if(sprite)drawBaked(sprite,x,y,Math.sin(k*Math.PI)*.12,{scale:1+k*.22,shadow:[12+k*30,17+k*42],prop:11});
   else{ctx.translate(x,y);ctx.rotate(Math.sin(k*Math.PI)*.12);plane(0,0,false)}
   ctx.restore();
-  if(typeof drawFx==='function'){ctx.save();ctx.beginPath();ctx.rect(0,86,W,674);ctx.clip();drawFx();ctx.restore()}
-  const shade=ctx.createRadialGradient?.(300,430,280,300,430,560);if(shade){shade.addColorStop(0,'#0a100c00');shade.addColorStop(1,'#0a100c66');ctx.fillStyle=shade;ctx.fillRect(0,86,W,674)}
-  if(typeof drawHud==='function')drawHud();
+  if(typeof drawFx==='function'){ctx.save();ctx.beginPath();ctx.rect(0,fieldTop(),W,800-fieldTop());ctx.clip();drawFx();ctx.restore()}
+  const shade=ctx.createRadialGradient?.(300,430,280,300,430,560);if(shade){shade.addColorStop(0,'#0a100c00');shade.addColorStop(1,'#0a100c66');ctx.fillStyle=shade;ctx.fillRect(0,fieldTop(),W,800-fieldTop())}
+  if(typeof drawHud==='function'){if(!clearHud())drawHud()}
   else{ctx.fillStyle='#102018ee';ctx.fillRect(0,0,W,86);ctx.fillStyle='#e7d3a0';ctx.font='bold 22px Georgia';ctx.textAlign='center';ctx.fillText('ZWYCIĘSTWO',300,36)}
   const campaignEnd=typeof CAMPAIGNS!=='undefined'&&typeof campaignPick!=='undefined'&&CAMPAIGNS[campaignPick]&&stage===CAMPAIGNS[campaignPick].last;
   const alone=typeof practice!=='undefined'&&practice!==null; // a practice flight ends after its one stage

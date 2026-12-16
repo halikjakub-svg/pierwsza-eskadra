@@ -302,7 +302,7 @@ draw=function(){
   ctx.save();
   if(stage===STAGE_STAL&&storm>0){// the blizzard: white everywhere but a small round of air around the aircraft
     const k=Math.min(1,Math.min(storm,STORM_LEN-storm)/.8),g=ctx.createRadialGradient?ctx.createRadialGradient(player.x,player.y,90,player.x,player.y,250):null;
-    if(g){g.addColorStop(0,'rgba(232,240,248,0)');g.addColorStop(1,`rgba(232,240,248,${.93*k})`);ctx.fillStyle=g}else ctx.fillStyle=`rgba(232,240,248,${.6*k})`;ctx.fillRect(0,86,600,714);
+    if(g){g.addColorStop(0,'rgba(232,240,248,0)');g.addColorStop(1,`rgba(232,240,248,${.93*k})`);ctx.fillStyle=g}else ctx.fillStyle=`rgba(232,240,248,${.6*k})`;ctx.fillRect(0,fieldTop(),600,800-fieldTop());
     ctx.strokeStyle=`rgba(255,255,255,${.6*k})`;ctx.lineWidth=1.2;for(let i=0;i<70;i++){const x=(i*97+t*260)%640-20,y=(i*53+t*420)%720+86;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-7,y-12);ctx.stroke()}}
   ctx.textAlign='right';ctx.font='10px monospace';
   if(stage>STAGE_STUD){ctx.restore();return}

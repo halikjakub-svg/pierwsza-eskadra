@@ -37,11 +37,13 @@ const mobileDraw=draw;
 draw=function(){
   mobileDraw();
   if(state!=='play'||!touchUsed||(typeof briefing!=='undefined'&&briefing))return;
-  // the finger's hint in place of the keyboard strip
-  ctx.fillStyle='#111f18';ctx.fillRect(0,760,600,40);
-  if(typeof VIEW!=='undefined'&&VIEW.on){ // the full-screen phone view: short words, in the middle of what is seen
+  // the finger's hint: at the start of a flight and in a pause, over the open field, so it covers no aircraft
+  const hint=paused||t<8;ctx.save();ctx.shadowColor='#000';ctx.shadowBlur=6;
+  if(!hint){}
+  else if(typeof VIEW!=='undefined'&&VIEW.on){ // the full-screen phone view: short words, in the middle of what is seen
     ctx.textAlign='center';ctx.font='12px Georgia';ctx.fillStyle='#e7cc8b';ctx.fillText(paused?'STUKNIJ, ABY WRÓCIĆ DO LOTU':'PRZESUWAJ PALCEM — STRZELA SAM',VIEW.x+innerWidth/VIEW.k/2,785)}
   else centerText(paused?'STUKNIJ, ABY WRÓCIĆ DO LOTU':'⟵  PRZECIĄGNIJ PALCEM, ABY LECIEĆ — SAMOLOT STRZELA SAM  ⟶',785,12,'#e7cc8b');
+  ctx.restore();
   // pause
   const p=PAUSE_BTN;ctx.save();ctx.globalAlpha=.85;ctx.fillStyle='#101d18';ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,7);ctx.fill();ctx.strokeStyle='#e1bd6d';ctx.lineWidth=1.5;ctx.stroke();
   ctx.fillStyle='#ffe09a';if(paused){ctx.beginPath();ctx.moveTo(p.x-5,p.y-8);ctx.lineTo(p.x+8,p.y);ctx.lineTo(p.x-5,p.y+8);ctx.closePath();ctx.fill()}else{ctx.fillRect(p.x-7,p.y-8,5,16);ctx.fillRect(p.x+2,p.y-8,5,16)}ctx.restore();

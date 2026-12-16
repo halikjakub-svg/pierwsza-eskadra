@@ -132,7 +132,9 @@ function drawHazard(h){
 // ---------- presentation: attract scroll, vignette, stage card, single HUD
 function drawHud(){
   const info=STAGE_INFO[stage]||STAGE_INFO[1];
-  ctx.fillStyle='#0f1a14';ctx.fillRect(0,0,W,86);ctx.fillStyle='#b69a5a66';ctx.fillRect(0,85,W,1);ctx.fillStyle='#b69a5a22';ctx.fillRect(0,51,W,1);
+  const clear=clearHud();ctx.save();
+  if(clear){const g=ctx.createLinearGradient(0,0,0,96);g.addColorStop(0,'rgba(10,18,14,.62)');g.addColorStop(.75,'rgba(10,18,14,.42)');g.addColorStop(1,'rgba(10,18,14,0)');ctx.fillStyle=g;ctx.fillRect(0,0,W,96);ctx.shadowColor='#000';ctx.shadowBlur=8}
+  else{ctx.fillStyle='#0f1a14';ctx.fillRect(0,0,W,86);ctx.fillStyle='#b69a5a66';ctx.fillRect(0,85,W,1);ctx.fillStyle='#b69a5a22';ctx.fillRect(0,51,W,1)}
   ctx.textAlign='left';ctx.fillStyle='#b6a274';ctx.font='10px monospace';ctx.fillText('ETAP '+info.roman+' · '+info.date,16,18);
   ctx.fillStyle='#e8d8ae';ctx.font='bold 19px Georgia';ctx.fillText(info.title,16,41);
   ctx.textAlign='center';ctx.fillStyle='#8e9b84';ctx.font='10px monospace';ctx.fillText('WYNIK',300,18);
@@ -149,17 +151,17 @@ function drawHud(){
   ctx.fillStyle='#e4d6b1';ctx.fillText(hull+'%',224,72);
   ctx.fillStyle='#b6a274';ctx.fillText('MOC',272,72);for(let i=0;i<3;i++){ctx.fillStyle=i<weaponPower?'#e4bc6c':'#333d30';ctx.beginPath();ctx.roundRect(300+i*22,63,18,10,2);ctx.fill()}
   ctx.fillStyle='#b6a274';ctx.fillText('TARCZA',384,72);ctx.strokeStyle=shield>0?'#9ed7d0':'#56635a';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(436,68,5,0,7);ctx.stroke();if(shield>0)ellipseDetail(436,68,3,3,'#9ed7d0');
-  ctx.textAlign='right';ctx.fillStyle='#ffe09a';ctx.fillText([rapid>0?'» '+Math.ceil(rapid)+'s':'',double>0?'×2 '+Math.ceil(double)+'s':''].filter(Boolean).join('   '),584,72);
+  ctx.textAlign='right';ctx.fillStyle='#ffe09a';ctx.fillText([rapid>0?'» '+Math.ceil(rapid)+'s':'',double>0?'×2 '+Math.ceil(double)+'s':''].filter(Boolean).join('   '),584,72);ctx.restore();
 }
 const campaignDraw=draw;
 draw=function(){
   // Title screen: the valley drifts slowly behind the panel.
   if(state==='title'){const real=t;t=22+Math.sin(performance.now()/11000)*20;try{campaignDraw()}finally{t=real}return}
   campaignDraw();if(state!=='play'||paused)return;
-  const shade=ctx.createRadialGradient?.(300,430,280,300,430,560);if(shade){shade.addColorStop(0,'#0a100c00');shade.addColorStop(1,'#0a100c66');ctx.fillStyle=shade;ctx.fillRect(0,86,W,674)}
+  const shade=ctx.createRadialGradient?.(300,430,280,300,430,560);if(shade){shade.addColorStop(0,'#0a100c00');shade.addColorStop(1,'#0a100c66');ctx.fillStyle=shade;ctx.fillRect(0,fieldTop(),W,800-fieldTop())}
   if(stageCard>0){const info=STAGE_INFO[stage]||STAGE_INFO[1];ctx.globalAlpha=clamp(Math.min((4-stageCard)/.5,stageCard/.8),0,1);
     ctx.fillStyle='#0c1713c4';ctx.fillRect(0,296,W,128);ctx.fillStyle='#b69a5a';ctx.fillRect(170,310,260,1);ctx.fillRect(170,410,260,1);
     centerText('ETAP '+info.roman+' · '+info.date,336,13,'#c9b680');centerText(info.title,377,34,'#f0deaa');centerText(info.sub,400,11,'#9fae96');ctx.globalAlpha=1}
-  drawHud();
+  if(!clearHud())drawHud(); // the clear bar is drawn last of all, in desktop.js
 };
 statusEl.textContent='Etap I: Gorlice · Etap II: nad Sanem';

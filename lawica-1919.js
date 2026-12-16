@@ -220,5 +220,5 @@ update=function(dt){
 };
 const lawBackground=background;
 background=function(){lawBackground();if(state!=='play'||stage!==STAGE_LAWICA)return;
-  ctx.save();ctx.beginPath();ctx.rect(0,86,W,674);ctx.clip();drawAirfield();ctx.restore()};
+  ctx.save();ctx.beginPath();ctx.rect(0,fieldTop(),W,800-fieldTop());ctx.clip();drawAirfield();ctx.restore()};
 statusEl.textContent='Kampanie: 1915 Gorlice · Przemyśl · San — 1919 Ławica — 1920 Brody · Lwów · Wkra · Komarów · Niemen';

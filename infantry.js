@@ -72,7 +72,7 @@ if(typeof Image!=='undefined'){const im=new Image();
     riderArt.frames=bake(null);riderArt.dark=bake('#15110c80');riderArt.w=w;riderArt.h=h}catch{riderArt.frames=null}};
   im.onerror=()=>{riderArt.frames=null};im.src='assets/cavalry-gallop-v1.png'}
 function drawRiders(){
-  ctx.save();ctx.beginPath();ctx.rect(0,86,W,674);ctx.clip();
+  ctx.save();ctx.beginPath();ctx.rect(0,fieldTop(),W,800-fieldTop());ctx.clip();
   const {w,h}=riderArt;
   for(const m of troops){if(!m.mounted||m.y<60||m.y>790)continue;
     const down=m.state==='down',set=m.tone<.5?riderArt.frames:riderArt.dark,frame=down?2:Math.floor(m.phase/1.5708)%4;
@@ -116,7 +116,7 @@ function drawTroops(){
     head.rect(x+c*.7-.8,y+s*.7-.8,1.6,1.6);
     rifles.moveTo(x-s*2.2-c*1.5,y+c*2.2-s*1.5);rifles.lineTo(x-s*2.2+c*3.2,y+c*2.2+s*3.2);
   }
-  ctx.save();ctx.beginPath();ctx.rect(0,86,W,674);ctx.clip();ctx.scale(K,K);
+  ctx.save();ctx.beginPath();ctx.rect(0,fieldTop(),W,800-fieldTop());ctx.clip();ctx.scale(K,K);
   ctx.lineJoin='round';ctx.lineCap='round';ctx.strokeStyle='#b6a577b0';ctx.lineWidth=2.4;ctx.stroke(bank);ctx.strokeStyle='#3b2f1fd8';ctx.lineWidth=4.6;ctx.stroke(cut);ctx.strokeStyle='#5a4a30';ctx.lineWidth=2.2;ctx.stroke(cut);
   ctx.fillStyle='#0b100a66';ctx.fill(shade);
   ctx.fillStyle='#2a2418';ctx.fill(kit);

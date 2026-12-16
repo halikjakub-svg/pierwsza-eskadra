@@ -248,6 +248,13 @@ drawBaked=function(b,x,y,rot=0,o={}){
   if(in39()&&o.shadow!==false&&b.sh){
     const so=o.shadow||[12,17],sc=o.scale??1,sw=(b.w+b.pad*2)*sc*1.06,sh=(b.h+b.pad*2)*sc*1.06;
     ctx.save();ctx.translate(x+so[0]*1.3,y+so[1]*1.3);ctx.rotate(rot);ctx.scale(o.squash??1,o.sy??1);ctx.globalAlpha=.22*(o.alpha??1);ctx.drawImage(b.sh,-sw/2,-sh/2,sw,sh);ctx.restore()}
+  // The brown P.11 sinks into the brown villages and dunes: a thin light rim and a soft glow lift the pilot's own aircraft.
+  if(o.shadow!==false&&b===baked.player&&currentBattle.player==='pzl-p11c'){
+    const sc=o.scale??1,w=b.w*sc,h=b.h*sc;
+    ctx.save();ctx.translate(x,y);ctx.rotate(rot);ctx.scale(o.squash??1,o.sy??1);
+    if(ctx.createRadialGradient){const g=ctx.createRadialGradient(0,0,6,0,0,w*.72);if(g&&g.addColorStop){g.addColorStop(0,'rgba(255,246,220,.34)');g.addColorStop(1,'rgba(255,246,220,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,w*.72,0,7);ctx.fill()}}
+    ctx.globalAlpha=.8*(o.alpha??1);for(const [dx,dy] of [[-1.3,0],[1.3,0],[0,-1.3],[0,1.3]])ctx.drawImage(b.wh,dx-w/2,dy-h/2,w,h);
+    ctx.restore()}
   krkBaked(b,x,y,rot,o);
 };
 
@@ -286,7 +293,7 @@ const krkDraw=draw;
 draw=function(){
   krkDraw();
   if(state==='play'&&!paused&&player&&in39()){
-    ctx.save();ctx.beginPath();ctx.rect(0,86,W,674);ctx.clip();drawDiveMarks();
+    ctx.save();ctx.beginPath();ctx.rect(0,fieldTop(),W,800-fieldTop());ctx.clip();drawDiveMarks();
     for(const s of sticks)if(s.delay<=0){const k=clamp((s.to-s.y)/260,0,1);ellipseDetail(s.x,s.y,1.6+2*k,3+4*k,'#17190f')}
     ctx.restore();return}
   if(paused)return;

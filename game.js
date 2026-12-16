@@ -1,5 +1,14 @@
 'use strict';
 const canvas=document.querySelector('canvas'),ctx=canvas.getContext('2d'),statusEl=document.querySelector('#status');
+// In flight the field is open down to the screen's edge: no strip covers aircraft coming from below. Only a narrow
+// window played with the keyboard keeps the strip of keys, as it has no side panels to show them.
+const openField=()=>(typeof touchUsed!=='undefined'&&touchUsed)||(typeof document!=='undefined'&&!!document.body&&!!document.body.classList&&document.body.classList.contains('dfly'));
+// On a computer the top bar is clear too: the land and the aircraft coming in show under the numbers (a tall phone
+// copies the bar into its own strip, so there it stays solid).
+const clearHud=()=>state==='play'&&!paused&&typeof drawHud==='function'&&!(typeof briefing!=='undefined'&&briefing)&&!(typeof VIEW!=='undefined'&&VIEW.on)&&typeof document!=='undefined'&&!!document.body&&!!document.body.classList&&document.body.classList.contains('dfly');
+const fieldTop=()=>clearHud()?0:86;
+// The whole aircraft stays below the top bar and above the bottom edge; a Halifax needs more room than a Hurricane.
+const flyHalf=()=>{const b=typeof baked!=='undefined'&&baked.player;return b&&b.h>0?Math.max(34,Math.min(80,b.h/2)):34},flyTop=()=>86+flyHalf(),flyBottom=()=>openField()?Math.min(760,796-flyHalf()):760-flyHalf();
 const W=600,H=800,SS=2,keys={},rand=(a,b)=>a+Math.random()*(b-a),clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
 canvas.width=W*SS;canvas.height=H*SS; // supersampled backing store, logical space stays 600x800
 let state='title',paused=false,muted=false,audio,t=0,last=0,score=0,hp=5,player,bullets=[],foes=[],shots=[],particles=[],items=[],texts=[],groups={},wave=0,nextWave=1.5,boss=null,bossSpawned=false,fireClock=0,shake=0,pointer=false,rapid=0,shield=0,double=0,invul=0,evade=0;
@@ -8,7 +17,7 @@ function start(){state='play';paused=false;t=0;score=0;hp=5;player={x:300,y:680}
 document.querySelector('#start').onclick=start;
 addEventListener('keydown',e=>{if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault();keys[e.key.toLowerCase()]=true;if(e.key==='Enter')arcadeAction();if(e.key.toLowerCase()==='p'&&state==='play')paused=!paused;if(e.key.toLowerCase()==='m')setGameMuted(!muted)});
 addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);addEventListener('blur',()=>{Object.keys(keys).forEach(k=>keys[k]=false);if(state==='play')paused=true});
-let pointerId=null;function point(e){let r=canvas.getBoundingClientRect();player.x=clamp((e.clientX-r.left)*W/r.width,25,575);player.y=clamp((e.clientY-r.top)*H/r.height-(e.pointerType==='touch'?70:0),90,760)}
+let pointerId=null;function point(e){let r=canvas.getBoundingClientRect();player.x=clamp((e.clientX-r.left)*W/r.width,25,575);player.y=clamp((e.clientY-r.top)*H/r.height-(e.pointerType==='touch'?70:0),flyTop(),flyBottom())}
 canvas.onpointerdown=e=>{if(state!=='play'){arcadeAction();return}pointer=true;pointerId=e.pointerId;canvas.setPointerCapture(e.pointerId);point(e)};canvas.onpointermove=e=>{if(pointer&&state==='play'&&e.pointerId===pointerId)point(e)};canvas.onpointerup=canvas.onpointercancel=e=>{if(!e||e.pointerId===pointerId)pointer=false};
 function label(x,y,s,color='#f8dc83'){texts.push({x,y,s,color,life:1.7})}
 function burst(x,y,n=18){shake=5;sound(65,.18,'sawtooth',.045);for(let i=0;i<n;i++)particles.push({x,y,vx:rand(-100,100),vy:rand(-100,100),life:rand(.3,.9),max:1,r:rand(2,6)})}
@@ -16,7 +25,7 @@ function item(x,y,type){items.push({x,y,type:type??['ammo','rapid','double','shi
 function spawnWave(){let id=++wave,n=wave%3===0?5:3;groups[id]={remaining:n,missed:false};for(let i=0;i<n;i++)foes.push({x:100+i*400/(n-1),y:-60-i*42,base:100+i*400/(n-1),hp:wave%4===0?3:2,age:0,fire:rand(1.3,3),group:id,speed:70+Math.min(wave*3,40)});nextWave=t+4;}
 function hurt(){if(invul>0||shield>0)return;hp--;invul=1.8;burst(player.x,player.y,8);if(hp<=0){state='over';pointer=false;sound(90,.6,'sawtooth');}}
 function update(dt){t+=dt;rapid=Math.max(0,rapid-dt);shield=Math.max(0,shield-dt);double=Math.max(0,double-dt);invul=Math.max(0,invul-dt);shake=Math.max(0,shake-dt*20);
-let dx=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),dy=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0),len=Math.hypot(dx,dy)||1;player.x=clamp(player.x+dx/len*280*dt,25,575);player.y=clamp(player.y+dy/len*280*dt,90,760);
+let dx=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),dy=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0),len=Math.hypot(dx,dy)||1;player.x=clamp(player.x+dx/len*280*dt,25,575);player.y=clamp(player.y+dy/len*280*dt,flyTop(),flyBottom());
 fireClock-=dt;if((keys[' ']||pointer)&&fireClock<=0&&evade<=0){bullets.push({x:player.x-5,y:player.y-28},{x:player.x+5,y:player.y-28});fireClock=rapid>0?.09:(currentBattle.player==='balilla'||currentBattle.player==='pzl-p11c'?.125:(typeof weaponPower==='number'?.19-(weaponPower-1)*.025:.19));sound(180+rand(0,70),.035,'triangle',.015)}
 if(t>nextWave&&t<39)spawnWave();if(t>3&&t-dt<=3)item(300,360,'rapid');
 if(t>currentBattle.bossEntrySeconds&&!bossSpawned){bossSpawned=true;spawnBoss()}
@@ -46,8 +55,9 @@ if(typeof drawItem==='function')items.forEach(drawItem);else{const icons={repair
 if(player){if(shield>0){ctx.strokeStyle='#a5e5d3';ctx.lineWidth=2;ctx.beginPath();ctx.arc(player.x,player.y,37,0,7);ctx.stroke()}if(invul<=0||Math.floor(invul*12)%2===0)plane(player.x,player.y)}
 for(const p of particles){ctx.globalAlpha=Math.min(1,p.life*2);ctx.fillStyle=p.life>.3?'#ffc66d':'#595447';ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,7);ctx.fill()}ctx.globalAlpha=1;
 for(const tx of texts){ctx.globalAlpha=Math.min(1,tx.life);ctx.fillStyle=tx.color;ctx.textAlign='center';ctx.font='bold 16px Georgia';ctx.fillText(tx.s,tx.x,tx.y)}ctx.globalAlpha=1;ctx.restore();
+if(clearHud())return;
 ctx.fillStyle='#142019ee';ctx.fillRect(0,0,600,57);ctx.fillStyle='#e0c58a';ctx.font='bold 18px Georgia';ctx.textAlign='left';ctx.fillText('PIERWSZA ESKADRA',18,25);ctx.font='13px monospace';ctx.fillText('KAMPANIE LOTNICZE 1915–1945',18,44);ctx.textAlign='right';ctx.fillText(String(score).padStart(7,'0'),582,25);ctx.fillText('✚'.repeat(Math.max(0,hp)),582,45);
-if(state==='play'){ctx.fillStyle='#142019cc';ctx.fillRect(0,773,600,27);ctx.textAlign='left';ctx.fillStyle='#e0c58a';ctx.font='12px monospace';ctx.fillText([rapid>0?'OSTRZAŁ '+Math.ceil(rapid)+'s':'',shield>0?'AS '+Math.ceil(shield)+'s':'',double>0?'×2 '+Math.ceil(double)+'s':''].filter(Boolean).join('   ')||'WASD / STRZAŁKI · SPACJA: OGIEŃ · P: PAUZA',15,791);ctx.textAlign='right';ctx.fillText(Math.floor(t)+'s',583,791)}
+if(state==='play'&&!openField()){ctx.fillStyle='#142019cc';ctx.fillRect(0,773,600,27);ctx.textAlign='left';ctx.fillStyle='#e0c58a';ctx.font='12px monospace';ctx.fillText([rapid>0?'OSTRZAŁ '+Math.ceil(rapid)+'s':'',shield>0?'AS '+Math.ceil(shield)+'s':'',double>0?'×2 '+Math.ceil(double)+'s':''].filter(Boolean).join('   ')||'WASD / STRZAŁKI · SPACJA: OGIEŃ · P: PAUZA',15,791);ctx.textAlign='right';ctx.fillText(Math.floor(t)+'s',583,791)}
 if(paused&&state==='play'){ctx.fillStyle='#0c1915d9';ctx.fillRect(0,57,W,H-57);ctx.textAlign='center';ctx.fillStyle='#d5b66e';ctx.font='14px Georgia';ctx.fillText(typeof STAGE_INFO!=='undefined'&&STAGE_INFO[stage]?STAGE_INFO[stage].title+' · '+STAGE_INFO[stage].date:'GORLICE · 2 MAJA 1915',300,278);ctx.font='bold 42px Georgia';ctx.fillText(paused?'PAUZA':state==='title'?'ALBATROS B.I':state==='win'?'PATROL UKOŃCZONY':'KONIEC PATROLU',300,335);ctx.font='17px Georgia';ctx.fillStyle='#e1ddc9';ctx.fillText(state==='title'?'Pierwszy lot nad linią frontu.':paused?'Stuknij ekran lub naciśnij P, aby kontynuować.':'Wynik: '+score.toLocaleString('pl-PL'),300,380);if(!paused){ctx.font='15px Georgia';ctx.fillText('ENTER LUB DOTKNIJ EKRANU',300,443);ctx.fillStyle='#a6b39f';ctx.fillText('Ruch: WASD / strzałki · Strzał: spacja',300,485);ctx.fillText('Zniszcz formację, zbierz bonus, przetrwaj.',300,514)}}}
 function frame(now){
   const dt=Number.isFinite(now-last)?clamp((now-last)/1000,0,.033):0;last=now;

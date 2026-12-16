@@ -159,7 +159,7 @@ function drawTank(k){
 }
 function drawWiznaGround(){
   if(stage!==STAGE_WIZNA||state!=='play')return;const dy=coastDy(),b=coastRaidOn()?boss:null;
-  ctx.save();ctx.beginPath();ctx.rect(0,86,W,674);ctx.clip();
+  ctx.save();ctx.beginPath();ctx.rect(0,fieldTop(),W,800-fieldTop());ctx.clip();
   for(const c of wzCross)drawPontoon(c);
   for(const f of wzFloat){ctx.save();ctx.translate(f.x,f.y);ctx.rotate(f.r);ctx.globalAlpha=Math.min(1,f.life/2);ctx.fillStyle='#6a5840';ctx.fillRect(-8,-2,16,4);ctx.restore()}
   const bunkers=b?b.targets:WZ_BUNKERS.map(([x,y])=>({x,y,hp:WZ_BUNKER_HP}));for(const g of bunkers)drawBunker(g.x,g.y+dy,g.hp);

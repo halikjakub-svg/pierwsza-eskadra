@@ -195,12 +195,12 @@ update=function(dt){
 const rkDraw=draw;
 draw=function(){
   rkDraw();if(state!=='play'||paused||!player)return;
-  ctx.save();ctx.beginPath();ctx.rect(0,86,W,674);ctx.clip();
+  ctx.save();ctx.beginPath();ctx.rect(0,fieldTop(),W,800-fieldTop());ctx.clip();
   for(const c of cookOffs){if(!c.blown||c.g.y<60)continue;const k=clamp(c.burn/1.2,0,1);drawBlob(BLOB.smoke,c.g.x+4,c.g.y-10,20,.5*k);drawBlob(BLOB.fire,c.g.x,c.g.y,(c.g.fuel?17:11)+Math.sin(t*31+c.g.x)*2.5,.9*k,true)}
   ctx.restore();
   if(rocketsOff)return;
   keyCap(166,768,26,'R','RAKIETY ×'+rockets);
-  if(rocketCooldown>0){ctx.fillStyle='#111f18aa';ctx.fillRect(166,768,26*clamp(rocketCooldown/1.2,0,1),25)}
+  if(rocketCooldown>0&&!openField()){ctx.fillStyle='#111f18aa';ctx.fillRect(166,768,26*clamp(rocketCooldown/1.2,0,1),25)}
   if(touchUsed)touchButton(...TOUCH_ROCKET,'RAKIETY',rockets,rockets<=0);
 };
 const rkPointer=canvas.onpointerdown;
