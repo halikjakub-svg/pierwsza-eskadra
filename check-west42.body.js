@@ -26,4 +26,4 @@ for(const n of [STAGE_DIEPPE,STAGE_TUNIS]){
   draw();
 }
 // the intro scenes exist for both and draw
-for(const n of [STAGE_DIEPPE,STAGE_TUNIS]){intro={n,age:2.5};draw();intro=null}
+assert.deepEqual(Object.keys(INTRO_SCENE).map(Number),[STAGE_303A],'only the first mission in the West has a title scene');

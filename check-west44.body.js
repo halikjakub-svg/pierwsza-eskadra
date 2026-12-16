@@ -43,4 +43,4 @@ assert.ok(nf.hp<5,'tail gunner hits');
 foes=[];zones=[];containers=[];spawnBoss();for(let i=0;i<60*20&&boss;i++){calm();for(const z of zones)if(z.final){z.hit=true}update(1/60)}
 assert.ok(finale&&finale.rows.some(r=>/ZASOBNIKI DLA POWSTAŃCÓW/.test(r[0])));draw();
 // intros draw
-for(const n of [STAGE_NORM,STAGE_V1,STAGE_FAL,STAGE_WAW44]){intro={n,age:2.5};draw();intro=null}
+assert.deepEqual(Object.keys(INTRO_SCENE).map(Number),[STAGE_303A],'only the first mission in the West has a title scene');

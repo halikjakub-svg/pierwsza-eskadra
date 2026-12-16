@@ -27,7 +27,7 @@ detonate(TRACK_X,train.y,60);detonate(TRACK_X,train.y,60);detonate(TRACK_X,train
 run(6,()=>finale);assert.ok(finale&&finale.rows.some(r=>/ZATRZYMANY/.test(r[0])));draw();
 go(STAGE_GOLD);spawnBoss();run(60,()=>finale);assert.ok(train.gone&&finale&&finale.rows.some(r=>/TUNELU/.test(r[0])),'or it is lost in the tunnel');
 assert.ok(bonusDone(STAGE_GOLD));
-for(const n of BONUS_E){intro={n,age:2.5};draw();intro=null}
+assert.deepEqual(Object.keys(INTRO_SCENE).map(Number),[STAGE_303A],'only the first mission in the West has a title scene');
 
 // The draw loop calls both list hooks every frame; markCleared must be wrapped once, not grow until the stack overflows.
 {const before=markCleared;for(let k=0;k<20000;k++){bonusEInList();legendInList()}

@@ -30,4 +30,4 @@ for(let k=0;k<UBOAT_HP;k++){uboat.state='up';detonate(uboat.x,uboat.y,60)}calm()
 const wi=CAMPAIGNS.findIndex(c=>c.id==='1940'),wc=CAMPAIGNS[wi];
 legendInList();assert.ok(!wc.stages.includes(STAGE_LEGEND));
 finished[wi]=STAGE_DRESDEN;legendInList();assert.ok(wc.stages.includes(STAGE_LEGEND));markCleared(wi,STAGE_LEGEND);assert.equal(finished[wi],STAGE_DRESDEN);assert.ok(campaignDone(wi));
-for(const n of [STAGE_DRESDEN,STAGE_LEGEND]){intro={n,age:2.5};draw();intro=null}
+assert.deepEqual(Object.keys(INTRO_SCENE).map(Number),[STAGE_303A],'only the first mission in the West has a title scene');

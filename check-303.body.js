@@ -31,7 +31,7 @@ calm();update(1/60);assert.ok(finale&&finale.rows.some(r=>/KOLEDZY W POWIETRZU Ã
 draw();
 // Intro scenes (intro.js): none in this headless run (not a computer screen), but each draws, holds the game, and ends.
 assert.equal(intro,null,'no intro outside the computer view');briefsOn=true;
-for(const n of [STAGE_303A,STAGE_303B,STAGE_LONDYN]){finale=null;boss=null;credits=1;start();startStage(n);intro={n,age:0};const t0=t;
+for(const n of [STAGE_303A]){finale=null;boss=null;credits=1;start();startStage(n);intro={n,age:0};const t0=t;
   for(let i=0;i<60;i++){update(1/20);if(i%15===0)draw()}assert.equal(t,t0,'the game waits during the intro');
   for(let i=0;i<60&&intro;i++)update(1/20);assert.equal(intro,null,'the intro ends by itself');assert.ok(briefing,'then the briefing')}
 intro={n:STAGE_303A,age:1};assert.ok(endIntro());assert.equal(intro,null);

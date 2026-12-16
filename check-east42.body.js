@@ -32,4 +32,4 @@ column44++;const p=addVehicle('panther',300,200,0,0,{enemyE:true,hp:2,armored:tr
 vehicles=[];spawnBoss();for(let i=0;i<60*120&&!finale;i++){update(1/60);calm();for(const v of vehicles)if(v.final)v.hp=0,vehicleDown(v,'test');for(const e of foes)if(e.role==='diverE')e.hp=0}
 assert.ok(finale&&finale.phase==='tally','Studzianki ends');assert.ok(finale.rows.some(r=>/WIARUS/.test(r[0])));draw();
 assert.equal(nextStageId(STAGE_STAL),STAGE_KURSK);assert.equal(nextStageId(STAGE_LENINO),STAGE_STUD);
-for(const n of EC.stages){intro={n,age:2.5};draw();intro=null}
+assert.deepEqual(Object.keys(INTRO_SCENE).map(Number),[STAGE_303A],'only the first mission in the West has a title scene');
