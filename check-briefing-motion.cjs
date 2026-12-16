@@ -31,7 +31,7 @@ assert.equal(plays,przPlays);assert.equal(s.briefing.filmEnd,22);assert.equal(di
 s.briefing=null;s.update(0);assert.equal(video.paused,true);
 console.log('PASS: Przemysl plays its narrated film once, then dims and stops on briefing exit');
 video.ended=false;s.briefing={n:8.5,page:0};s.drawMissionIllustration(8.5,r);
-assert.equal(video.loop,false);assert.equal(video.muted,true);assert.equal(video.src,'assets/krakow-briefing-motion-v1.mp4');
+assert.equal(video.loop,false);assert.equal(video.muted,true);assert.equal(video.src,'assets/krakow-briefing-motion-v2.mp4');
 video.ended=true;video.paused=true;const krakowPlays=plays,krakowDraws=draws;
 s.drawMissionIllustration(8.5,r);assert.equal(plays,krakowPlays);assert.equal(draws,krakowDraws+1);
 s.briefing={n:8.5,page:0};s.drawMissionIllustration(8.5,r);assert.equal(plays,krakowPlays+1);assert.equal(video.currentTime,0);
