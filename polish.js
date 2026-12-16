@@ -170,8 +170,28 @@ function scoutDetails(b,x,y,angle,width,sy,scale){
   }
   ctx.restore();
 }
+// A four-engined bomber does not loop: X throws it into the corkscrew, a steep bank down to one side and
+// back up to the other. The near wing looks longer, the far one shorter, the nose swings with the turn.
+const HEAVY_EVADE=1.7,CORKSCREW=64;
+const heavyPlane=()=>currentBattle.player==='lancaster'||currentBattle.player==='halifax';
+let corkSide=1;
+// how far out of line the corkscrew has carried the aircraft, 0..1..0 (the bomber missions move it)
+const corkOut=()=>evade>0&&heavyPlane()?Math.sin(Math.PI*(1-evade/HEAVY_EVADE))**2:0;
+function drawHeavy(b,x,y){
+  const land=typeof landing45==='function'?landing45():null,k=evade>0?clamp(1-evade/HEAVY_EVADE,0,1):0;
+  const roll=evade>0?corkSide*Math.sin(2*Math.PI*k)*.98+bank*.2*(1-Math.sin(Math.PI*k)):bank*.42,dive=Math.sin(Math.PI*k)**2;
+  const scale=(1-.13*dive)*(land?land.scale:1),rot=evade>0?corkSide*Math.sin(2*Math.PI*k)*.3:bank*.08,c=Math.cos(roll),s=Math.sin(roll);
+  const shadow=land?land.shadow:[12-5*dive+s*6,17-7*dive],wing=side=>c*(1-side*s*.16);
+  const low=Math.min(wing(-1),wing(1));drawBaked(b,x,y,rot,{squash:low,scale,shadow});
+  if(Math.abs(roll)<.03)return;
+  const w=b.w*scale,h=b.h*scale;
+  for(const side of [-1,1]){ctx.save();ctx.translate(x,y);ctx.rotate(rot);ctx.scale(wing(side),1);ctx.beginPath();ctx.rect(side<0?-w/2:-.4,-h/2,w/2+.4,h);ctx.clip();ctx.drawImage(b.c,-w/2,-h/2,w,h);
+    // the wing going down turns away from the moon, the rising one catches it
+    const down=side*roll>0;ctx.globalAlpha=Math.min(.42,Math.abs(s)*(down?.5:.2));ctx.drawImage(down?b.bk:b.wh,-w/2,-h/2,w,h);ctx.restore()}
+}
 plane=function(x,y,enemy=false){
   let b=enemy?null:bakedFor('player');if(!b){rasterPlane(x,y,enemy);return}
+  if(heavyPlane()){drawHeavy(b,x,y);return}
   const detailed=typeof scoutFlight==='function'&&scoutFlight()&&!scoutStill&&scoutProfile(b.src);
   if(detailed)b=scoutAircraft(b,detailed);
   let scale=1,sy=1,shadow=[12,17];
@@ -291,7 +311,8 @@ const polishStart=start;
 start=function(){const before=credits;polishStart();if(credits<before)resetPolish()};
 const polishAction=arcadeAction;
 arcadeAction=function(){const before=state;polishAction();if(before==='continue'&&state==='play'){loops=3;evade=0;finale=null}};
-function startLoop(){if(state==='play'&&!paused&&evade<=0&&loops>0&&!finale){loops--;evade=LOOP_TIME}}
+function startLoop(){if(state==='play'&&!paused&&evade<=0&&loops>0&&!finale){loops--;evade=LOOP_TIME;
+  if(heavyPlane()){evade=HEAVY_EVADE;const way=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0);corkSide=way||(player.x<300?1:-1);if(player.x+corkSide*CORKSCREW<40||player.x+corkSide*CORKSCREW>560)corkSide=-corkSide;label(clamp(player.x,120,480),player.y-90,'KORKOCIĄG!','#ffe09a')}}}
 bossDown=function(){
   const b=boss,reward=b.reward||5000;burst(b.x,b.y,75);score+=reward;label(b.x,b.y-40,(b.downLabel||'MORANE ZESTRZELONY')+' +'+reward);
   finale={phase:'fall',age:0,x:b.x,y:b.y,vx:b.x<300?36:-36,rot:Math.PI,smoke:0,rows:[],sprite:b.sprite||'foe',fallTime:b.fallTime||2.4,pop:0};boss=null;shots=[];hazards=[];
@@ -356,8 +377,8 @@ background=function(){
   polishBackground();ctx.globalAlpha=1;
   for(const c of craters){ctx.save();ctx.translate(c.x,c.y);ctx.scale(1,.72);drawBlob(BLOB.smoke,0,0,c.r*2,.5);drawBlob(BLOB.dust,3,-2,c.r*1.25,.55);drawBlob(BLOB.smoke,0,0,c.r*.7,.75);ctx.restore()}
   if(state!=='play'||!player)return;
-  // the Halifax over Warsaw has a sight of its own (west-1944.js)
-  if(ammo>0&&!finale&&currentBattle.player!=='halifax'){const sx=player.x,sy=player.y-93,hot=(typeof bombHot45==='function'&&bombHot45(sx,sy))||ground.some(g=>!g.dead&&Math.hypot(g.x-sx,g.y-sy)<100)||(boss&&Math.hypot(boss.x-sx,boss.y-sy)<190);
+  // the Halifax and the Lancaster have a sight of their own (west-1944.js)
+  if(ammo>0&&!finale&&!heavyPlane()){const sx=player.x,sy=player.y-93,hot=ground.some(g=>!g.dead&&Math.hypot(g.x-sx,g.y-sy)<100)||(boss&&Math.hypot(boss.x-sx,boss.y-sy)<190);
     ctx.strokeStyle=hot?'#ffe2a0d9':'#efe4c04d';ctx.lineWidth=hot?1.6:1;ctx.beginPath();ctx.arc(sx,sy,10,0,7);for(const [ax,ay]of [[1,0],[-1,0],[0,1],[0,-1]]){ctx.moveTo(sx+ax*6,sy+ay*6);ctx.lineTo(sx+ax*15,sy+ay*15)}ctx.stroke()}
   const b=bakedFor('foe');
   for(const w of wrecks){const k=w.age/w.life;if(b)drawBaked(b,w.x,w.y,w.rot,{scale:1-.45*k,dark:.3+.45*k,shadow:[10*(1-k),15*(1-k)]});drawBlob(BLOB.fire,w.x,w.y,(9+Math.sin(w.age*40)*2.5)*(1-.4*k),.9,true)}

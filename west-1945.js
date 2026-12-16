@@ -13,9 +13,9 @@
 // which about 25,000 people died; the raid is still argued over. Allied pilots did report glowing
 // "foo fighters" in 1944–45; U-530 and U-977 did surrender in Argentina in the summer of 1945. A
 // U-boat base in Antarctica is a legend with no evidence behind it, and this mission says so.
-const STAGE_DRESDEN=20.984375,STAGE_LEGEND=20.9921875,MARK_PTS=700,MARK_R=46,DRESDEN_SETS=3,HOME_SECS=14,UBOAT_HP=5,FOO_JAM=1.6;
+const STAGE_DRESDEN=20.984375,STAGE_LEGEND=20.9921875,MARK_PTS=700,MARK_R=46,DRESDEN_SETS=3,MARK_BURN=10,HOME_SECS=24,LAND_SECS=9,HOME_KM=1000,UBOAT_HP=5,FOO_JAM=1.6;
 // Flak batteries: each shows where its salvo will burst a moment before it does
-const FLAK_PTS=400,FLAK_R=34,FLAK_SALVO=3.6,FLAK_WARN=1.05,FLAK_HIT=30;
+const FLAK_PTS=400,FLAK_R=34,FLAK_SALVO=3.6,FLAK_WARN=1.05,FLAK_HIT=26;
 let flak45=[],fbClock=3,flakHit=0;
 let marks45=[],bombs45=[],onMark=0,offMark=0,smClock=9,homeLeg=null,foos=[],uboat=null,jam45=0,wakeClock=6,legendSightings=0;
 Object.assign(aircraftCatalog,{
@@ -27,9 +27,9 @@ for(const [n,id,date,fin,pl] of [[STAGE_DRESDEN,'drezno-1945','1945-02-13','Drez
   battles[n-1]={id,date,player:pl,boss:'final45',finale:fin,bossEntrySeconds:45,balance:{bossHealth:100,bombDamage:0,weakpointDamage:0,targetBossSeconds:[35,60]}};
 STAGE_INFO[STAGE_DRESDEN]={roman:'X',title:'DREZNO',date:'13/14 LUTEGO 1945',sub:'300 DYWIZJON · LANCASTER · STRUMIEŃ BOMBOWCÓW'};
 STAGE_INFO[STAGE_LEGEND]={roman:'★',title:'LEGENDA',date:'ANTARKTYDA · 1946?',sub:'MISJA BONUSOWA · U-BOOT I FOO FIGHTERS · TO NIE JEST HISTORIA'};
-ZONES_1920[STAGE_DRESDEN]=[[0,'NAD RZESZĄ','STRUMIEŃ BOMBOWCÓW · NOC'],[16,'NAD SAKSONIĄ','NOCNE MYŚLIWCE'],[34,'NAD CELEM','ZNACZNIKI PATHFINDERÓW · SCENERIA WYMYŚLONA']];
+ZONES_1920[STAGE_DRESDEN]=[[0,'NAD RZESZĄ','STRUMIEŃ BOMBOWCÓW · NOC'],[16,'NAD SAKSONIĄ','NOCNE MYŚLIWCE'],[34,'NAD CELEM','ZIELONE ZNACZNIKI PATHFINDERÓW · SCENERIA WYMYŚLONA']];
 ZONES_1920[STAGE_LEGEND]=[[0,'OCEAN POŁUDNIOWY','KRA I SZCZELINY'],[16,'NAD LODEM','ŚWIATŁA BEZ ŹRÓDŁA'],[34,'LODOWIEC SZELFOWY','LEGENDA · SCENERIA WYMYŚLONA']];
-scenes1920[STAGE_DRESDEN]=paintedScene('assets/drezno-1945-v1.jpg',-150,null);
+scenes1920[STAGE_DRESDEN]=paintedScene('assets/drezno-1945-v2.jpg',-150,null);
 scenes1920[STAGE_LEGEND]=paintedScene('assets/antarktyda-legenda-v1.jpg',-150,null);
 // castaways among the floes: part of the legend, like everything else here
 RESCUE_AT[STAGE_LEGEND]=[[430,1180],[170,930],[350,680]];
@@ -58,11 +58,15 @@ function legendInList(){
 
 // ================= Dresden
 const scroll45=dt=>typeof environmentDelta==='function'?environmentDelta(t,dt):65*dt;
-// Pathfinders' markers: a ring of red and green flares cascading down onto the aiming point
-function spawnMarks(n){for(let k=0;k<n;k++)marks45.push({x:rand(130,470),y:-60-k*170,age:0,hit:false,col:k%2?'#7dff8a':'#ff6a5a'})}
-// The bomb falls where the sight ahead of the nose lies (polish.js draws it), not under the aircraft.
-const SIGHT_45=93,bombHot45=(x,y)=>stage===STAGE_DRESDEN&&(marks45.some(m=>Math.hypot(m.x-x,m.y-y)<MARK_R)||flak45.some(g=>!g.dead&&Math.hypot(g.x-x,g.y-y)<FLAK_R));
-function bomb45(x,y,from=-30){bombs45.push({x,y,from,age:0,life:1.6});sound(120,.18,'triangle',.04)}
+// Pathfinders' markers: a cluster of green flares burning on the aiming point, one at a time. (The painted
+// ground has no flares of its own any more: what burns green is the target, nothing else is.)
+let markX=300;
+function spawnMark(){markX=clamp(markX+(markX<220?1:markX>380?-1:Math.random()<.5?1:-1)*rand(100,190),110,490);const m={x:markX,y:rand(290,490),age:0,burn:MARK_BURN,hit:false,col:'#7dff8a'};marks45.push(m);return m}
+const markLive=m=>!m.hit&&!m.missed;
+const markUnder=(x,y)=>marks45.find(m=>markLive(m)&&Math.hypot(m.x-x,m.y-y)<MARK_R);
+const flakUnder=(x,y)=>flak45.find(g=>!g.dead&&Math.hypot(g.x-x,g.y-y)<FLAK_R);
+// The bomb falls where the sight ahead of the nose lies (drawDropSight in west-1944.js).
+function bomb45(x,y,fx=x,fy=y-30){bombs45.push({x,y,fx,fy,age:0,life:1.2});sound(120,.18,'triangle',.04)}
 // "Schräge Musik": a fighter slides in under the bomber; its shadow shows, then it fires straight up
 function spawnUnder(){
   const e={role:'sm45',group:'sm45',x:player.x+rand(-60,60),y:player.y+80,hp:4,age:0,fire:Infinity,speed:0,clock:2.2,move:underMove,sprite:'bf110'};
@@ -82,28 +86,83 @@ function flakTick(dt,dy){
   for(const g of flak45){g.y+=dy;g.flash=Math.max(0,g.flash-dt);if(g.dead)continue;
     g.aim=Math.atan2(player.y-g.y,player.x-g.x);
     if(g.y>40&&g.y<player.y+60){g.clock-=dt;if(g.clock<=0){g.clock=FLAK_SALVO*rand(.85,1.15);g.flash=.18;
-      const lead=(keys.d||keys.ArrowRight?44:0)-(keys.a||keys.ArrowLeft?44:0),cx=clamp(player.x+lead,40,560),cy=player.y-rand(10,40);
-      const ox=rand(-30,30),oy=rand(-20,20);for(let k=0;k<4;k++)flak44.push({x:cx+ox+rand(-62,62),y:cy+oy+rand(-46,46),age:0,life:FLAK_WARN+k*.12,from:g});
+      flakBox(g);
       sound(90,.22,'sawtooth',.05)}}}
   flak45=flak45.filter(g=>g.y<900);
-  if(!boss&&!finale){fbClock-=dt;if(fbClock<=0){fbClock=rand(5.5,7.5);flak45.push({x:rand(70,530),y:-40,clock:rand(.6,1.4),flash:0,aim:Math.PI/2,dead:false})}}
+  if(!boss&&!finale){fbClock-=dt;if(fbClock<=0){fbClock=rand(6.5,8.5);flak45.push({x:rand(70,530),y:-40,clock:rand(.6,1.4),flash:0,aim:Math.PI/2,dead:false})}}
 }
+function flakBox(g){const lead=(keys.d||keys.ArrowRight?44:0)-(keys.a||keys.ArrowLeft?44:0),cx=clamp(player.x+lead,40,560),cy=player.y-rand(10,40);
+      const ox=rand(-30,30),oy=rand(-20,20);for(let k=0;k<4;k++)flak44.push({x:cx+ox+rand(-62,62),y:cy+oy+rand(-46,46),age:0,life:FLAK_WARN+k*.12,from:g})}
+// the flight engineer patches the hull; the pilot gets his breath back for the next corkscrew
+const patch45=n=>{hull=Math.min(100,hull+n)},CORK_REST=11;let corkRest=0;
 function dresdenTick(dt){
-  nightSkyTick(dt);beams.length=0;caught=0;const dy=scroll45(dt)||40*dt;
-  for(const m of marks45){m.y+=dy;m.age+=dt}
+  if(loops<3&&evade<=0){corkRest+=dt;if(corkRest>=CORK_REST){corkRest=0;loops++;label(clamp(player.x,120,480),player.y-84,'KORKOCIĄG GOTOWY','#a7e0b0')}}
+  nightSkyTick(dt);beams.length=0;caught=0;const dy=scroll45(dt);
+  for(const m of marks45){m.y+=dy;m.age+=dt;if(markLive(m)&&!bombs45.some(b=>!b.done)&&(m.burn-=dt)<=0){m.missed=true;label(clamp(m.x,120,480),m.y-20,'ZNACZNIK ZGASŁ','#ff9a7a')}}
   for(const b of bombs45){b.age+=dt;b.y+=dy;
-    if(b.age>=b.life&&!b.done){b.done=true;const m=marks45.find(m=>Math.hypot(m.x-b.x,m.y-b.y)<MARK_R);
-      const fb=!m&&flak45.find(g=>!g.dead&&Math.hypot(g.x-b.x,g.y-b.y)<FLAK_R);
-      if(m){onMark++;const p=MARK_PTS*(double>0?2:1);score+=p;label(b.x,b.y-20,'NA ZNACZNIKI +'+p,'#a7e0b0')}
-      else if(fb){fb.dead=true;flakHit++;score+=FLAK_PTS;explode(fb.x,fb.y,40,'ground');shake=Math.max(shake,5);label(fb.x,fb.y-24,'BATERIA FLAK UCISZONA +'+FLAK_PTS,'#ffba70')}else{offMark++;label(b.x,b.y-20,'OBOK ZNACZNIKÓW','#b6c4a6')}}}
-  bombs45=bombs45.filter(b=>b.age<b.life+.8&&b.y<860);marks45=marks45.filter(m=>m.y<900);
+    if(b.age>=b.life&&!b.done){b.done=true;const m=markUnder(b.x,b.y),fb=!m&&flakUnder(b.x,b.y);
+      if(m){m.hit=true;onMark++;shake=Math.max(shake,4);const p=MARK_PTS*(double>0?2:1);score+=p;label(b.x,b.y-20,'NA ZNACZNIK +'+p,'#a7e0b0')}
+      else if(fb){fb.dead=true;flakHit++;score+=FLAK_PTS;explode(fb.x,fb.y,40,'ground');shake=Math.max(shake,5);patch45(12);label(fb.x,fb.y-24,'BATERIA FLAK UCISZONA +'+FLAK_PTS,'#ffba70')}else{offMark++;label(b.x,b.y-20,'OBOK ZNACZNIKÓW','#b6c4a6')}}}
+  bombs45=bombs45.filter(b=>b.age<b.life+.8&&b.y<860);marks45=marks45.filter(m=>m.y<900&&!m.missed);
   flakTick(dt,dy);
   if(!boss&&!finale&&t<currentBattle.bossEntrySeconds-3){
-    nfClock-=dt;if(nfClock<=0){nfClock=rand(8,11);spawnNightFighter()}
-    smClock-=dt;if(smClock<=0){smClock=rand(10,13);spawnUnder()}}
+    nfClock-=dt;if(nfClock<=0){nfClock=rand(12,15);spawnNightFighter()}
+    smClock-=dt;if(smClock<=0){smClock=rand(12,15);spawnUnder()}}
 }
-function spawnTarget(){boss={x:-500,y:0,hp:100,max:100,fire:1,aircraft:false,kind:'final45',name:'NAD CELEM · ZNACZNIKI',reward:8000,age:0,phase:'target',total:DRESDEN_SETS};
-  spawnMarks(DRESDEN_SETS);if(ammo<DRESDEN_SETS*2+2)ammo=DRESDEN_SETS*2+2;label(300,330,'PATHFINDERZY ZRZUCILI ZNACZNIKI · BOMBY (B) NA FLARY');sound(120,.6,'sawtooth')}
+function spawnTarget(){boss={x:-500,y:0,hp:100,max:100,fire:1,aircraft:false,kind:'final45',name:'NALOT · BOMBY NA ZIELONE ZNACZNIKI',gauge:'0 / '+DRESDEN_SETS,reward:8000,age:0,phase:'target',total:DRESDEN_SETS,sent:0,clock:1.2,salvo:3};
+  markX=300;flak45=flak45.filter(g=>g.dead);if(ammo<DRESDEN_SETS+3)ammo=DRESDEN_SETS+3;label(300,330,'ZIELONY ZNACZNIK TO CEL · CELOWNIK NA NIEGO I B');sound(120,.6,'sawtooth')}
+// The way home: the stream turns for England, the night fighters follow, the last of them an ace; then
+// cloud, dawn over Lincolnshire and the runway at Faldingworth.
+const homeArt={image:new Image(),ready:false};homeArt.image.onload=()=>{homeArt.ready=true};
+const HOME_PLAN=[[1.5,'nf'],[6,'sm'],[10.5,'nf'],[14.5,'sm'],[16,'ace']];
+function startHome(b){
+  b.phase='home';b.clock=HOME_SECS;b.name='POWRÓT DO ANGLII';b.plan=0;b.since=0;loops=3;corkRest=0;patch45(50);marks45=[];if(!homeArt.image.src)homeArt.image.src='assets/faldingworth-1945-v1.jpg';
+  label(300,330,'BOMBY ZRZUCONE · KURS NA ANGLIĘ');label(300,356,'MECHANIK POKŁADOWY ŁATA KADŁUB','#a7e0b0');}
+function homeTick45(b,dt){
+  b.since+=dt;b.clock=Math.max(0,b.clock-dt);const ace=foes.some(e=>e.ace&&e.hp>0);
+  while(b.plan<HOME_PLAN.length&&b.since>=HOME_PLAN[b.plan][0]){const what=HOME_PLAN[b.plan++][1];
+    if(what==='sm')spawnUnder();else{const e=spawnNightFighter();if(what==='ace'){e.ace=true;e.hp=7;texts.pop();label(300,700,'AS NOCNYCH MYŚLIWCÓW NA OGONIE!','#ff9a7a')}}}
+  // the bar is the road; the ace is the last thing on it
+  if(ace&&b.clock<2)b.clock=2;b.hp=Math.max(.5,100*b.clock/HOME_SECS);b.gauge='DO BAZY '+Math.ceil(b.clock/HOME_SECS*HOME_KM/10)*10+' KM';
+  if(b.clock<=0){b.phase='dawn';b.age=0;b.name='FALDINGWORTH';b.gauge='W CHMURACH'}
+}
+// 'dawn': cloud closes in and opens again over the airfield. 'land': hold the runway lights, touch down, roll out.
+let home45=null;
+const landing45=()=>home45&&stage===STAGE_DRESDEN?{scale:1-.26*home45.low,shadow:[12-9*home45.low,17-13*home45.low]}:null;
+function landTick45(b,dt){
+  if(b.phase==='dawn'){b.hp=.5;
+    if(b.age<1.6)return;
+    foes=[];shots=[];bullets=[];flak44=[];tracers44=[];bombs45=[];wrecks=[];craters=[];beams=[];
+    home45={age:0,off:H-1609,speed:120,low:0,fog:1,down:false,miss:0,wind:Math.random()<.5?-1:1};player.x=clamp(300+home45.wind*130,60,540);b.phase='land';b.gauge='LĄDOWANIE';label(300,330,'ŚWIT NAD ANGLIĄ · WYRÓWNAJ DO ŚWIATEŁ PASA');return}
+  const h=home45;h.age+=dt;h.fog=Math.max(0,1-h.age/1.8);b.hp=Math.max(.5,100*(1-h.age/LAND_SECS));
+  h.low=clamp((h.age-1)/4,0,1);player.y+=(590-player.y)*Math.min(1,dt*1.5);
+  if(!h.down){player.x=clamp(player.x+h.wind*9*dt,60,540);
+    if(h.low>=1){h.down=true;h.miss=Math.abs(player.x-300);const good=h.miss<22,ok=h.miss<46,p=good?1500:ok?700:0;h.points=p;score+=p;
+      label(300,470,good?'WZOROWE LĄDOWANIE +1500':ok?'LĄDOWANIE +700':'TWARDE LĄDOWANIE OBOK PASA',good?'#ffe09a':ok?'#a7e0b0':'#ff9a7a');shake=Math.max(shake,ok?2:7);
+      for(const side of [-1,1])for(let i=0;i<3;i++)smokePuff(player.x+side*16,player.y+8,6,1,.4);sound(ok?220:90,.25,'triangle',.05)}}
+  else h.speed=Math.max(0,h.speed-34*dt);
+  h.off=Math.min(0,h.off+h.speed*dt);
+  if(h.down&&h.speed<=0&&h.age>LAND_SECS)endMission45(b);
+}
+// once the fog has closed, the ground under the aircraft is the airfield at home
+const w45Terrain=drawStageTerrain;
+drawStageTerrain=function(){
+  if(stage!==STAGE_DRESDEN||!home45)return w45Terrain();
+  if(homeArt.ready)ctx.drawImage(homeArt.image,-150,home45.off,900,1609);else{ctx.fillStyle='#4a5550';ctx.fillRect(0,0,W,H);ctx.fillStyle='#8f8b86';ctx.fillRect(252,0,96,H)}
+  return true;
+};
+function drawHomeFog(){
+  const a=home45?home45.fog:boss&&boss.phase==='dawn'?clamp(boss.age/1.5,0,1):0;if(a<=0)return;
+  const top=typeof fieldTop==='function'?fieldTop():0;ctx.save();ctx.beginPath();ctx.rect(0,top,W,H-top);ctx.clip();
+  const age=home45?home45.age+1.6:boss.age;
+  if(typeof cloudArt!=='undefined')for(let k=0;k<10&&cloudArt.length;k++){const c=cloudArt[k%cloudArt.length].lit,s=2+.5*(k%3),x=(k*173)%640-20,y=((k*211+age*240)%1250)-250;ctx.globalAlpha=Math.min(1,a*1.2)*.8;ctx.drawImage(c.c,x-c.w*s/2,y-c.h*s/2,c.w*s,c.h*s)}
+  ctx.globalAlpha=a*a;ctx.fillStyle='#b9c0ca';ctx.fillRect(0,top,W,H-top);ctx.restore();
+}
+function drawRunwayCue(){
+  const h=home45;if(!h||h.down||h.fog>.6||finale)return;const d=300-player.x,ok=Math.abs(d)<22,col=ok?'#9dffb0':'#ffd98a';ctx.save();
+  ctx.strokeStyle=col;ctx.globalAlpha=.8;ctx.lineWidth=2;ctx.setLineDash&&ctx.setLineDash([10,9]);for(const s of [-1,1]){ctx.beginPath();ctx.moveTo(300+s*22,player.y-70);ctx.lineTo(300+s*22,200);ctx.stroke()}ctx.setLineDash&&ctx.setLineDash([]);
+  ctx.globalAlpha=1;ctx.font='bold 14px Georgia';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='#0a120ecc';const s=ok?'NA KURSIE — TRZYMAJ':d>0?'W PRAWO  ▶':'◀  W LEWO';ctx.strokeText(s,clamp(player.x,110,490),player.y+78);ctx.fillStyle=col;ctx.fillText(s,clamp(player.x,110,490),player.y+78);ctx.restore();
+}
 
 // ================= the legend
 function spawnFoo(){
@@ -160,29 +219,30 @@ function spawnLegendBoss(){
 function tickFinal45(b,dt){
   b.age+=dt;
   if(stage===STAGE_DRESDEN){
-    if(b.phase==='target'){const left=marks45.filter(m=>m.y<840).length;b.hp=Math.max(0,100*left/b.total);
-      if(!left&&!bombs45.some(x=>!x.done)){b.phase='home';b.clock=HOME_SECS;b.name='POWRÓT · NOCNE MYŚLIWCE';b.hp=100;label(300,330,'BOMBY ZRZUCONE · KURS NA ANGLIĘ');spawnNightFighter();nfClock=3;smClock=5}}
-    else{b.clock-=dt;b.hp=Math.max(0,100*b.clock/HOME_SECS);nfClock-=dt;if(nfClock<=0){nfClock=rand(4,6);spawnNightFighter()}smClock-=dt;if(smClock<=0){smClock=rand(6,8);spawnUnder()}
-      if(b.clock<=0)endMission45(b)}}
+    if(b.phase==='target'){b.clock-=dt;b.salvo-=dt;const live=marks45.some(markLive);b.hp=Math.max(.5,100*(1-onMark/b.total));b.gauge='TRAFIONE '+onMark+' / '+b.total;
+      if(b.salvo<=0){b.salvo=rand(3.2,4.2);flakBox({});sound(90,.22,'sawtooth',.05)}
+      if(b.sent<b.total&&!live&&b.clock<=0){spawnMark();b.sent++;b.clock=.8}
+      else if(b.sent>=b.total&&!live&&!bombs45.some(x=>!x.done))startHome(b)}
+    else if(b.phase==='home')homeTick45(b,dt);else landTick45(b,dt)}
   else{if(!uboat)return;b.hp=Math.max(0,100*uboat.hp/UBOAT_HP);if(uboat.hp<=0)endMission45(b)}
 }
 function endMission45(b){
   boss=null;hazards=[];shots=[];let rows=tallyRows(),bonus=0,head;
-  if(stage===STAGE_DRESDEN){bonus=hp*500;rows=rows.concat([['ZRZUT NA ZNACZNIKI ×'+onMark,0],['BATERIE FLAK UCISZONE ×'+flakHit,0],['ZAŁOGA WRACA DO BAZY',bonus]]);head='POWRÓT DO BAZY'}
+  if(stage===STAGE_DRESDEN){bonus=hp*500;rows=rows.concat([['ZRZUT NA ZNACZNIKI '+onMark+' / '+DRESDEN_SETS,0],['BATERIE FLAK UCISZONE ×'+flakHit,0],[home45&&home45.miss<46?'LĄDOWANIE NA PASIE':'LĄDOWANIE OBOK PASA',0],['ZAŁOGA W DOMU',bonus]]);head='ZAŁOGA W DOMU'}
   else{const u=uboat;if(u){burst(u.x,u.y,60);u.state='sunk'}foos.forEach(f=>f.life=Math.min(f.life,f.age+1.3));
     rows=rows.concat([['U-BOOT ZATOPIONY',0],['FOO FIGHTERS: NIEWYJAŚNIONE',0]]);head='LEGENDA ZAMKNIĘTA'}
   score+=b.reward+bonus;finale={phase:'tally',age:0,rows};label(300,200,head+' +'+b.reward);
 }
 
 // ================= hooks
-function reset45(){flak45=[];fbClock=3;flakHit=0;marks45=[];bombs45=[];onMark=0;offMark=0;smClock=9;foos=[];uboat=null;jam45=0;wakeClock=4;legendSightings=0}
+function reset45(){home45=null;corkWas=0;corkRest=0;flak45=[];fbClock=3;flakHit=0;marks45=[];bombs45=[];onMark=0;offMark=0;smClock=9;foos=[];uboat=null;jam45=0;wakeClock=4;legendSightings=0}
 const w45Stage=startStage;
 startStage=function(n){
   w45Stage(n);reset45();if(!is45())return;
-  if(n===STAGE_DRESDEN){ammo=Math.max(ammo,12);nfClock=6;if(typeof rocketsOff!=='undefined'&&rocketsWere===null){rocketsWere=rocketsOff;rocketsOff=true}}
+  if(n===STAGE_DRESDEN){ammo=Math.max(ammo,12);nfClock=6;zoneX=300;if(typeof rocketsOff!=='undefined'&&rocketsWere===null){rocketsWere=rocketsOff;rocketsOff=true}}
   if(n===STAGE_LEGEND){ammo=Math.max(ammo,8);newUboat();uboat.clock=8}
   label(300,520,n===STAGE_DRESDEN?'AVRO LANCASTER · 300 DYWIZJON':'NORTH AMERICAN MUSTANG III · MISJA BONUSOWA');
-  statusEl.textContent=n===STAGE_DRESDEN?'13/14 II 1945 · Lancaster w strumieniu — omijaj wybuchy flaku, bombą (B) ucisz baterie, nad celem bomby na znaczniki, korkociąg (X) przed ogniem z dołu':'Legenda · Antarktyda — U-boot wynurza się między krą; bomby głębinowe (B), gdy jest na powierzchni';
+  statusEl.textContent=n===STAGE_DRESDEN?'13/14 II 1945 · Lancaster w strumieniu — omijaj wybuchy flaku, bombą (B) ucisz baterie, nad celem bomby na zielone znaczniki, korkociąg (X) przed ogniem z dołu, na końcu lądowanie':'Legenda · Antarktyda — U-boot wynurza się między krą; bomby głębinowe (B), gdy jest na powierzchni';
 };
 const w45Start=start;
 start=function(){reset45();w45Start()};
@@ -197,14 +257,15 @@ update=function(dt){
   w45Update(dt);if(busy||state!=='play')return;
   if(typeof ground!=='undefined'){ground.length=0;if(typeof troops!=='undefined'){troops.length=0;trenches.length=0}}
   if(stage===STAGE_DRESDEN){
-    if(pos45){player.x=pos45.x+(player.x-pos45.x)*.5;player.y=Math.max(380,pos45.y+(player.y-pos45.y)*.5)}
-    if(typeof dropped!=='undefined'&&dropped.length>drops)for(const d of dropped.splice(drops))bomb45(d.x,d.y+15-SIGHT_45,SIGHT_45);
-    if(!finale)dresdenTick(dt);
+    if(pos45){player.x=clamp(pos45.x+(player.x-pos45.x)*HEAVY_44+corkStep(),40,560);player.y=Math.max(400,pos45.y+(player.y-pos45.y)*HEAVY_44)}
+    if(home45||(boss&&boss.phase==='dawn')){fireClock=.2;bombCooldown=.2;evade=0;if(typeof clouds!=='undefined')clouds=[]}
+    if(typeof dropped!=='undefined'&&dropped.length>drops)for(const d of dropped.splice(drops)){const s=sight44();bomb45(s.x,s.y,d.x,d.y)}
+    if(!finale&&!home45)dresdenTick(dt);
   }
   if(stage===STAGE_LEGEND&&!finale)legendTick(dt);
 };
 const w45Down=downFoe;
-downFoe=function(e){w45Down(e);if(e.role==='sm45'){score+=600;label(e.x,e.y,'JU 88 POD SKRZYDŁEM ZESTRZELONY +600','#ffba70')}};
+downFoe=function(e){w45Down(e);if(e.ace){score+=1500;label(300,640,'AS STRĄCONY +1500','#ffe09a')}if(e.role==='sm45'){score+=600;label(e.x,e.y,'JU 88 POD SKRZYDŁEM ZESTRZELONY +600','#ffba70')}};
 const w45Boss=spawnBoss,w45Tick=tickBoss,w45Battery=drawBattery;
 spawnBoss=function(){if(stage===STAGE_DRESDEN)spawnTarget();else if(stage===STAGE_LEGEND)spawnLegendBoss();else w45Boss()};
 tickBoss=function(b,dt){if(b.kind==='final45')tickFinal45(b,dt);else w45Tick(b,dt)};
@@ -219,11 +280,12 @@ const w45Background=background;
 background=function(){
   w45Background();if(!is45()||state!=='play')return;
   if(stage===STAGE_DRESDEN){
-    for(const m of marks45){// target indicators: a cluster of burning flares with a glow
+    for(const m of marks45){if(m.hit)continue;// target indicators: a cluster of burning flares with a glow
       for(let k=0;k<7;k++){const a=k*.9+m.age*.4,r=k?12+k*3:0,x=m.x+Math.cos(a)*r,y=m.y+Math.sin(a)*r,f=.7+.3*Math.sin(t*16+k);
         ctx.fillStyle=m.col;ctx.globalAlpha=.85*f;ctx.beginPath();ctx.arc(x,y,3+f,0,7);ctx.fill();ctx.globalAlpha=.12;ctx.beginPath();ctx.arc(x,y,14,0,7);ctx.fill()}
-      ctx.globalAlpha=.4;ctx.strokeStyle=m.col;ctx.lineWidth=1.5;ctx.setLineDash&&ctx.setLineDash([5,6]);ctx.beginPath();ctx.arc(m.x,m.y,MARK_R,0,7);ctx.stroke();ctx.setLineDash&&ctx.setLineDash([]);ctx.globalAlpha=1}
-    for(const b of bombs45){const a=clamp(b.age/b.life,0,1);if(a<1){ctx.fillStyle='#1c1c1c';ctx.beginPath();ctx.ellipse(b.x,b.y+(1-a)*b.from,3,6-a*2,0,0,7);ctx.fill()}
+      ctx.globalAlpha=1;ctx.strokeStyle=m.burn<3?'#ff7a50':m.col;ctx.lineWidth=4;ctx.beginPath();ctx.arc(m.x,m.y,MARK_R+7,-Math.PI/2,-Math.PI/2+Math.PI*2*clamp(m.burn/MARK_BURN,0,1));ctx.stroke();
+      ctx.globalAlpha=.6;ctx.strokeStyle=m.col;ctx.lineWidth=1.5;ctx.setLineDash&&ctx.setLineDash([5,6]);ctx.beginPath();ctx.arc(m.x,m.y,MARK_R,0,7);ctx.stroke();ctx.setLineDash&&ctx.setLineDash([]);ctx.globalAlpha=1}
+    for(const b of bombs45){const a=clamp(b.age/b.life,0,1);if(a<1){ctx.fillStyle='#1c1c1c';ctx.beginPath();ctx.ellipse(b.fx+(b.x-b.fx)*a,b.fy+(b.y-b.fy)*a,3.6-a,8-a*3,0,0,7);ctx.fill()}
       else{const s=(b.age-b.life)/.8;ctx.fillStyle=`rgba(255,190,110,${.6*(1-s)})`;ctx.beginPath();ctx.arc(b.x,b.y,8+s*22,0,7);ctx.fill()}}
   }
   if(stage===STAGE_LEGEND&&uboat){const u=uboat;
@@ -239,8 +301,8 @@ draw=function(){
   w45Draw();
   if(!is45()||state!=='play'||(typeof briefing!=='undefined'&&briefing)||(typeof intro!=='undefined'&&intro))return;
   ctx.save();
-  if(stage===STAGE_DRESDEN){drawNightSky();
-    for(const g of flak45){// sandbagged 8.8 cm emplacement; a dashed ring says a bomb can reach it
+  if(stage===STAGE_DRESDEN){if(!home45)drawNightSky();
+    if(!home45)for(const g of flak45){// sandbagged 8.8 cm emplacement; a dashed ring says a bomb can reach it
       ctx.save();ctx.translate(g.x,g.y);
       if(g.dead){ctx.fillStyle='rgba(20,16,12,.85)';ctx.beginPath();ctx.arc(0,0,20,0,7);ctx.fill();ctx.fillStyle='rgba(255,120,40,'+(.35+.25*Math.sin(t*9+g.x))+')';ctx.beginPath();ctx.arc(2,-2,7,0,7);ctx.fill();ctx.restore();continue}
       ctx.fillStyle='rgba(255,150,70,.18)';ctx.beginPath();ctx.arc(0,0,30,0,7);ctx.fill();ctx.fillStyle='#6b5e40';ctx.beginPath();ctx.arc(0,0,19,0,7);ctx.fill();
@@ -251,7 +313,9 @@ draw=function(){
       ctx.restore();
       ctx.globalAlpha=.7;ctx.strokeStyle='#ffb070';ctx.lineWidth=1.3;ctx.setLineDash&&ctx.setLineDash([4,5]);ctx.beginPath();ctx.arc(g.x,g.y,FLAK_R,0,7);ctx.stroke();ctx.setLineDash&&ctx.setLineDash([]);ctx.globalAlpha=1}
     for(const f of flak44){if(!f.from||f.age>=f.life)continue;const k=f.age/f.life;ctx.strokeStyle='rgba(255,150,80,'+(.35+.55*k)+')';ctx.lineWidth=1.5+k*1.5;ctx.beginPath();ctx.arc(f.x,f.y,FLAK_HIT*(1.6-.6*k),0,7);ctx.stroke();
-      ctx.fillStyle='rgba(255,150,80,'+(.5+.5*Math.sin(t*20))*k+')';ctx.beginPath();ctx.arc(f.x,f.y,3,0,7);ctx.fill()}}
+      ctx.fillStyle='rgba(255,150,80,'+(.5+.5*Math.sin(t*20))*k+')';ctx.beginPath();ctx.arc(f.x,f.y,3,0,7);ctx.fill()}
+    const aim=sight44();if(!finale&&!home45&&(!boss||boss.phase==='target'))drawDropSight(aim,!bombs45.some(b=>!b.done&&Math.hypot(b.x-aim.x,b.y-aim.y)<FLAK_R)&&!!(markUnder(aim.x,aim.y)||flakUnder(aim.x,aim.y)),'BRAK BOMB');
+    drawHomeFog();drawRunwayCue()}
   if(stage===STAGE_LEGEND){
     for(const f of foos){const p=.75+.25*Math.sin(t*9+f.phase);const g=ctx.createRadialGradient?ctx.createRadialGradient(f.x,f.y,0,f.x,f.y,26):null;
       if(g){g.addColorStop(0,'rgba(255,255,255,.95)');g.addColorStop(.25,f.hue);g.addColorStop(1,'rgba(255,255,255,0)');ctx.fillStyle=g}else ctx.fillStyle=f.hue;
@@ -260,7 +324,7 @@ draw=function(){
     if(jam45>0){ctx.fillStyle='rgba(159,230,255,.08)';ctx.fillRect(0,0,W,H);ctx.fillStyle='#9fe6ff';ctx.font='bold 12px monospace';ctx.textAlign='center';ctx.fillText('ZACIĘCIE · '+jam45.toFixed(1)+' s',player.x,player.y+56)}
   }
   ctx.textAlign='right';ctx.font='10px monospace';ctx.fillStyle='#a7e0b0';
-  ctx.fillText(stage===STAGE_DRESDEN?'NA ZNACZNIKACH: '+onMark+' · BOMBY: '+ammo:'U-BOOT: '+(uboat?(uboat.state==='up'?'NA POWIERZCHNI':uboat.state==='wake'?'KILWATER':'POD WODĄ'):'?'),584,boss?152:138);
+  ctx.fillText(stage===STAGE_DRESDEN?(home45?'FALDINGWORTH · ŚWIT':'BOMBY: '+ammo+' · KORKOCIĄGI: '+loops):'U-BOOT: '+(uboat?(uboat.state==='up'?'NA POWIERZCHNI':uboat.state==='wake'?'KILWATER':'POD WODĄ'):'?'),584,boss?152:138);
   ctx.restore();
 };
 // the card under the score entry when the campaign ends over Dresden

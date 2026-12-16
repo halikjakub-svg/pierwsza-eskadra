@@ -34,7 +34,9 @@ draw=function(){
   ctx.save();ctx.beginPath();ctx.rect(0,fieldTop(),W,800-fieldTop());ctx.clip();
   const x=f.x+(300-f.x)*Math.min(1,f.age/1.1)+Math.sin(k*Math.PI)*34,y=f.y+(-130-f.y)*ease,sprite=typeof bakedFor==='function'?bakedFor('player'):null;
   // The aircraft climbs away: it grows slightly and its shadow slides off, as in the loop.
-  if(sprite)drawBaked(sprite,x,y,Math.sin(k*Math.PI)*.12,{scale:1+k*.22,shadow:[12+k*30,17+k*42],prop:11});
+  const down=typeof landing45==='function'?landing45():null;
+  if(sprite&&down)drawBaked(sprite,f.x,f.y,0,{scale:down.scale,shadow:down.shadow});
+  else if(sprite)drawBaked(sprite,x,y,Math.sin(k*Math.PI)*.12,{scale:1+k*.22,shadow:[12+k*30,17+k*42],prop:11});
   else{ctx.translate(x,y);ctx.rotate(Math.sin(k*Math.PI)*.12);plane(0,0,false)}
   ctx.restore();
   if(typeof drawFx==='function'){ctx.save();ctx.beginPath();ctx.rect(0,fieldTop(),W,800-fieldTop());ctx.clip();drawFx();ctx.restore()}
@@ -49,7 +51,7 @@ draw=function(){
   ctx.textAlign='center';ctx.fillStyle='#c9b680';ctx.font='12px Georgia';ctx.fillText(here?'ETAP '+here.roman+' · '+here.title:'',300,330);
   ctx.fillStyle='#f0deaa';ctx.font='bold 34px Georgia';ctx.fillText(next||alone?'MISJA WYKONANA':'KAMPANIA UKOŃCZONA',300,368);
   ctx.fillStyle='#ffe09a';ctx.font='italic 16px Georgia';ctx.fillText('— dobra robota! —',300,391);
-  ctx.fillStyle='#9fae96';ctx.font='10px Georgia';ctx.fillText(next?'KURS: '+next.title+' · '+next.date:alone?'TRENING · POWRÓT NA LOTNISKO':'ZAŁOGA WRACA NA LOTNISKO',300,410);
+  ctx.fillStyle='#9fae96';ctx.font='10px Georgia';ctx.fillText(next?'KURS: '+next.title+' · '+next.date:alone?'TRENING · POWRÓT NA LOTNISKO':down?'ZAŁOGA W DOMU · FALDINGWORTH':'ZAŁOGA WRACA NA LOTNISKO',300,410);
   ctx.restore();
 };
 // Smoke and fire keep drifting while the aircraft leaves.

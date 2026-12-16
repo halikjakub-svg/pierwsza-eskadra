@@ -235,18 +235,20 @@ function nightSkyTick(dt){
   flak44=flak44.filter(f=>f.age<f.life+.5);
   // the tail gunner fires by himself at a night fighter closing from behind
   tailClock-=dt;const nf=foes.find(e=>e.role==='nf44'&&e.hp>0&&e.y>player.y&&e.y-player.y<240&&Math.abs(e.x-player.x)<120);
-  if(nf&&tailClock<=0){tailClock=.35;tracers44.push({x:player.x,y:player.y+50,tx:nf.x+rand(-10,10),ty:nf.y+rand(-10,10),life:.12});if(Math.random()<.32){nf.hp--;nf.flash=.1;if(nf.hp<=0){burst(nf.x,nf.y);downFoe(nf);score+=100}}sound(900,.02,'square',.01)}
+  if(nf&&tailClock<=0){tailClock=.35;tracers44.push({x:player.x,y:player.y+50,tx:nf.x+rand(-10,10),ty:nf.y+rand(-10,10),life:.12});if(Math.random()<.45){nf.hp--;nf.flash=.1;if(nf.hp<=0){burst(nf.x,nf.y);downFoe(nf);score+=100}}sound(900,.02,'square',.01)}
   for(const tr of tracers44)tr.life-=dt;tracers44=tracers44.filter(tr=>tr.life>0);
 }
 let tracers44=[];
 function spawnNightFighter(){
-  const e={role:'nf44',group:newGroup44(1),x:clamp(player.x+rand(-140,140),60,540),y:860,hp:5,age:0,fire:Infinity,speed:0,gun:1.2,move:nfMove,sprite:'bf110'};
+  const e={role:'nf44',group:newGroup44(1),x:clamp(player.x+rand(-140,140),60,540),y:846,hp:5,age:0,fire:Infinity,speed:0,gun:1.2,move:nfMove,sprite:'bf110'};
   foes.push(e);planesSent++;label(e.x,760,'NOCNY MYŚLIWIEC Z TYŁU!','#ff9a7a');return e;
 }
 function nfMove(e,dt){
   // climbs from behind, holds under the tail and fires, then overtakes and pulls away ahead
-  const under=e.age<5;e.y-=(under?Math.max(30,(e.y-(player.y+120))*1.4):140)*dt;e.x+=(player.x-e.x)*(under?1.2:.2)*dt;
-  e.gun-=dt;if(under&&e.gun<=0&&e.y-player.y<200){e.gun=.9;shots.push({x:e.x,y:e.y-20,vx:(player.x-e.x)*.8,vy:-200})}
+  const under=e.age<(e.ace?9:5),side=e.x<player.x?-1:1;e.y-=(under?clamp((e.y-(player.y+125))*1.4,-30,220):e.y>player.y-70&&Math.abs(e.x-player.x)<74?20:150)*dt;
+  // it slides out to one side before it passes, so it never rams the bomber
+  e.x+=(under?(player.x-e.x)*1.1:Math.abs(e.x-player.x)<90?side*130:0)*dt;
+  e.gun-=dt;if(under&&e.gun<=0&&e.y-player.y<200){e.gun=e.ace?1.4:1.8;shots.push({x:e.x,y:e.y-20,vx:(player.x-e.x)*.8,vy:-200})}
   if(e.y<-80){e.hp=0;e.y=-999}
 }
 function spawnFinalDrop(){boss={x:-500,y:0,hp:100,max:100,fire:1,aircraft:false,kind:'final44',name:'OSTATNI ZRZUT · STARE MIASTO',reward:9000,age:0,sent:0,clock:.5,total:WAW_FINAL};
@@ -293,6 +295,9 @@ const w44Start=start;
 start=function(){reset44();w44Start()};
 const w44Wave=spawnWave;
 spawnWave=function(){if(stage===STAGE_V1||stage===STAGE_WAW44)return;w44Wave()};
+// the corkscrew really carries the bomber aside and back again
+let corkWas=0;
+function corkStep(){const now=corkOut(),d=(now-corkWas)*CORKSCREW*corkSide;corkWas=now;return d}
 let pos44=null;
 const w44Update=update;
 update=function(dt){
@@ -301,7 +306,7 @@ update=function(dt){
   const drops=typeof dropped!=='undefined'?dropped.length:0;
   w44Update(dt);if(busy||state!=='play')return;
   // the Halifax is heavy: it answers the stick at two thirds of the speed of a fighter
-  if(stage===STAGE_WAW44&&pos44){player.x=pos44.x+(player.x-pos44.x)*HEAVY_44;player.y=Math.max(400,pos44.y+(player.y-pos44.y)*HEAVY_44)}
+  if(stage===STAGE_WAW44&&pos44){player.x=clamp(pos44.x+(player.x-pos44.x)*HEAVY_44+corkStep(),40,560);player.y=Math.max(400,pos44.y+(player.y-pos44.y)*HEAVY_44)}
   // B over Warsaw drops a container on a parachute, not a bomb
   if(stage===STAGE_WAW44&&typeof dropped!=='undefined'&&dropped.length>drops){for(const d of dropped.splice(drops)){const s=sight44();dropContainer(s.x,s.y,d.x,d.y)}}
   if(stage!==STAGE_NORM&&stage!==STAGE_FAL&&typeof ground!=='undefined'){ground.length=0;if(typeof troops!=='undefined'){troops.length=0;trenches.length=0}}
@@ -373,12 +378,13 @@ background=function(){
   }
 };
 // The bomb sight on the ground ahead: amber while searching, green and closed when the drop will land.
-function drawSight44(){
-  if(finale||!player)return;const s=sight44(),u=zoneUnder(s.x,s.y),z=u&&!containers.some(c=>!c.done&&Math.hypot(c.x-u.x,c.y-u.y)<ZONE_R)?u:null,tx=s.x>430?-1:1,col=ammo<=0?'#8d8d80':z?'#9dffb0':'#ffd98a';ctx.save();
+function drawSight44(){if(finale||!player)return;const s=sight44(),u=zoneUnder(s.x,s.y);drawDropSight(s,!!u&&!containers.some(c=>!c.done&&Math.hypot(c.x-u.x,c.y-u.y)<ZONE_R),'BRAK ZASOBNIKÓW')}
+function drawDropSight(s,z,none){
+  const tx=s.x>430?-1:1,col=ammo<=0?'#8d8d80':z?'#9dffb0':'#ffd98a';ctx.save();
   ctx.strokeStyle=col;ctx.globalAlpha=.35;ctx.lineWidth=1.5;ctx.setLineDash&&ctx.setLineDash([3,7]);ctx.beginPath();ctx.moveTo(player.x,player.y-46);ctx.lineTo(s.x,s.y+26);ctx.stroke();ctx.setLineDash&&ctx.setLineDash([]);
   ctx.globalAlpha=.95;ctx.lineWidth=z?3.5:2;ctx.beginPath();if(z)ctx.arc(s.x,s.y,24,0,7);else for(let k=0;k<4;k++){const a=k*Math.PI/2+.35;ctx.moveTo(s.x+Math.cos(a)*24,s.y+Math.sin(a)*24);ctx.arc(s.x,s.y,24,a,a+.87)}ctx.stroke();
   ctx.lineWidth=1.5;ctx.beginPath();for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){ctx.moveTo(s.x+dx*6,s.y+dy*6);ctx.lineTo(s.x+dx*17,s.y+dy*17)}ctx.stroke();
-  if(z||ammo<=0){ctx.font='bold 13px Arial';ctx.textAlign='center';ctx.fillStyle='#08130eda';{const w=ammo<=0?132:62;ctx.fillRect(tx>0?s.x+32:s.x-32-w,s.y-11,w,22)};ctx.fillStyle=col;ctx.fillText(ammo<=0?'BRAK ZASOBNIKÓW':'ZRZUT!',s.x+tx*(32+(ammo<=0?66:31)),s.y+5)}
+  if(z||ammo<=0){ctx.font='bold 13px Arial';ctx.textAlign='center';ctx.fillStyle='#08130eda';{const w=ammo<=0?132:62;ctx.fillRect(tx>0?s.x+32:s.x-32-w,s.y-11,w,22)};ctx.fillStyle=col;ctx.fillText(ammo<=0?none:'ZRZUT!',s.x+tx*(32+(ammo<=0?66:31)),s.y+5)}
   ctx.restore();
 }
 function drawNightSky(){

@@ -27,8 +27,8 @@ draw=function(){healthDraw();
     if(boss){
       const remaining=clamp(boss.hp/boss.max,0,1);
       ctx.save();ctx.fillStyle='#101913f2';ctx.fillRect(60,90,480,43);
-      ctx.font='bold 11px monospace';ctx.textAlign='left';ctx.fillStyle='#ead8b0';ctx.fillText('BOSS · '+(boss.name||'MORANE-SAULNIER L'),72,104);
-      ctx.textAlign='right';ctx.fillText('ZDROWIE '+Math.ceil(remaining*100)+'%',528,104);
+      ctx.font='bold 11px monospace';ctx.textAlign='left';ctx.fillStyle='#ead8b0';ctx.fillText((boss.gauge?'':'BOSS · ')+(boss.name||'MORANE-SAULNIER L'),72,104);
+      ctx.textAlign='right';ctx.fillText(boss.gauge||'ZDROWIE '+Math.ceil(remaining*100)+'%',528,104);
       ctx.fillStyle='#3d2923';ctx.fillRect(72,111,456,13);
       ctx.fillStyle=remaining>.5?'#d9b469':remaining>.25?'#dc8b45':'#e15a48';ctx.fillRect(72,111,456*remaining,13);
       ctx.strokeStyle='#c6ad79';ctx.lineWidth=1;ctx.strokeRect(72,111,456,13);ctx.restore();

@@ -12,12 +12,22 @@ assert.ok(u.fired&&stageStats.hits>=h0+1,'fire from below hits '+stageStats.hits
 h0=stageStats.hits;invul=0;const u2=spawnUnder();u2.clock=1.2;for(let i=0;i<70;i++)update(1/60);evade=1;for(let i=0;i<10;i++)update(1/60);assert.equal(stageStats.hits,h0,'the loop dodges it');calm();
 // the target: markers, a bomb on a marker scores, the flight home ends the mission
 flak45=[{x:300,y:300,clock:99,flash:0,aim:0,dead:false}];fbClock=99;const f0=score;bomb45(300,300);for(let i=0;i<110;i++)update(1/60);assert.equal(flakHit,1,'a bomb silences a flak battery');assert.ok(flak45[0].dead);assert.ok(score>=f0+FLAK_PTS);assert.equal(beams.length,0,'no searchlights over Dresden');
-spawnBoss();assert.equal(boss.kind,'final45');assert.equal(marks45.length,DRESDEN_SETS);
-const m=marks45[0];m.y=300;const s0=score;bomb45(m.x,m.y);for(let i=0;i<110;i++)update(1/60);assert.equal(onMark,1);assert.ok(score>=s0+MARK_PTS);
-/* B puts the bomb where the sight ahead of the nose lies */{bombs45=[];player.x=300;player.y=600;bombCooldown=0;keys.b=true;calm();update(1/60);keys.b=false;const b=bombs45[0];assert.ok(Math.abs(b.x-player.x)<2&&Math.abs(b.y-(player.y-93))<3,'on the sight '+(b.y-player.y));bombs45=[]}
-bomb45(20,700);for(let i=0;i<110;i++)update(1/60);assert.equal(offMark,1);
-for(const k of marks45)k.y=900;marks45=[];bombs45=[];calm();update(1/60);update(1/60);assert.equal(boss.phase,'home');
-boss.clock=.02;calm();update(1/60);update(1/60);assert.ok(finale&&finale.phase==='tally','home again');assert.ok(finale.rows.some(r=>/ZNACZNIKI/.test(r[0])));draw();
+// the target: one green marker at a time; the bomb lands on the sight; a marker left alone burns out
+t=46;bossSpawned=true;flak45=[];spawnBoss();assert.equal(boss.kind,'final45');for(let i=0;i<90;i++){calm();foes=[];update(1/60)}assert.equal(marks45.length,1);
+const tick=n=>{for(let i=0;i<n;i++){calm();foes=[];nfClock=smClock=99;update(1/60)}};
+{const m=marks45[0],s0=score;player.x=m.x;player.y=m.y+SIGHT_AHEAD;bombCooldown=0;keys.b=true;tick(1);keys.b=false;assert.equal(bombs45.length,1);assert.ok(Math.hypot(bombs45[0].x-m.x,bombs45[0].y-m.y)<4,'on the sight');
+player.x=80;tick(90);assert.equal(onMark,1);assert.ok(score>=s0+MARK_PTS)}
+bomb45(20,700);tick(90);assert.equal(offMark,1);
+let most=0;for(let i=0;i<60*30&&boss.phase==='target';i++){calm();foes=[];update(1/60);most=Math.max(most,marks45.filter(markLive).length);if(i%20===0)draw()}
+assert.equal(most,1,'one at a time');assert.equal(boss.phase,'home');assert.equal(onMark,1);assert.equal(loops,3,'fresh corkscrews for the way home');
+// the corkscrew: out to one side and back, untouchable, never a squashed loop
+{foes=[];player.x=300;player.y=560;keys.x=true;update(1/60);assert.ok(evade>LOOP_TIME);let far=0;invul=0;const h=stageStats.hits;while(evade>0){foes=[];boss.clock=20;boss.since=0;update(1/60);far=Math.max(far,Math.abs(player.x-300));draw()}assert.ok(far>50&&far<80,'aside '+far);assert.ok(Math.abs(player.x-300)<8,'and back '+player.x);calm()}
+// the road home: fighters, an ace at the end, then the runway
+{let ace=false;for(let i=0;i<60*70&&boss.phase==='home';i++){calm();ace=ace||foes.some(e=>e.ace);if(i%30===0)draw();update(1/60)}assert.ok(ace,'the ace comes');assert.equal(boss.phase,'dawn');
+for(let i=0;i<60*4&&!home45;i++){calm();update(1/60);draw()}assert.ok(home45);assert.equal(foes.length,0);const s=score;
+for(let i=0;i<60*20&&boss;i++){calm();keys.a=player.x>306;keys.d=player.x<294;update(1/60);if(i%10===0)draw()}keys.a=keys.d=false;
+assert.ok(home45.down&&home45.points===1500,'down on the runway '+home45.miss);assert.ok(score>=s+1500);assert.ok(landing45().scale<.8)}
+assert.ok(finale&&finale.phase==='tally','home again');assert.ok(finale.rows.some(r=>/ZNACZNIKI/.test(r[0]))&&finale.rows.some(r=>/NA PASIE/.test(r[0])));draw();
 // --- the legend
 go(STAGE_LEGEND);assert.equal(currentBattle.player,'mustang-iii');assert.ok(uboat);
 // under water a depth charge does nothing; on the surface it hurts

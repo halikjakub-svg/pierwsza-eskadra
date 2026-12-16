@@ -373,7 +373,7 @@ body.dfly #lpanel{grid-column:1;justify-self:end;align-items:center;text-align:c
       <div class="k"><span><kbd>SPACJA</kbd></span><em>— Ogień</em></div><div class="k"><span><kbd>B</kbd></span><em>— Bomba</em></div><div class="k"><span><kbd>X</kbd></span><em>— Unik</em></div>
       ${rk?'<div class="k"><span><kbd>R</kbd></span><em>— Rakiety</em></div>':''}<div class="k"><span><kbd>ESC</kbd> <kbd>P</kbd></span><em>— Pauza</em></div></div>
       <div class="cards"><div class="card ${ammo>0?'':'empty'}"><div class="h"><span>${D_ICON.bomb}</span>BOMBY</div><b>${ammo}</b></div>
-      <div class="card ${loops>0||evadeOn?'':'empty'}"><div class="h"><span>${D_ICON.loop}</span>UNIK</div><div class="ring">${ring(evadeOn?clamp(evade/LOOP_TIME,0,1):loops>0?1:0)}<b>${loops}</b></div><small>${evadeOn?'W PĘTLI':loops>0?'GOTOWY':'BRAK'}</small></div>
+      <div class="card ${loops>0||evadeOn?'':'empty'}"><div class="h"><span>${D_ICON.loop}</span>UNIK</div><div class="ring">${ring(evadeOn?clamp(evade/LOOP_TIME,0,1):loops>0?1:0)}<b>${loops}</b></div><small>${evadeOn?(heavyPlane()?'KORKOCIĄG':'W PĘTLI'):loops>0?'GOTOWY':'BRAK'}</small></div>
       ${rk?`<div class="card ${rockets>0?'':'empty'}"><div class="h"><span>${D_ICON.rocket}</span>RAKIETY</div><b>${rockets}</b></div>`:''}</div>${factCard()}`;
   }
 

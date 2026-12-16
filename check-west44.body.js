@@ -45,6 +45,8 @@ player.x=300;player.y=500;keys.d=true;update(.1);keys.d=false;assert.ok(player.x
 // held in a searchlight: flak bursts come
 beams=[{x:player.x,y:820,base:-Math.PI/2,a:-Math.PI/2,swing:0,speed:0,phase:0,len:760}];flak44=[];for(let i=0;i<60*3;i++){calm();beams[0].x=player.x;beams[0].base=-Math.PI/2;update(1/60)}
 assert.ok(caught>.7||flak44.length>0,'searchlight brings flak');beams=[];
+// a night fighter from behind really arrives (it used to be dropped below the screen at once)
+{foes=[];beams=[];player.y=560;const n=spawnNightFighter();for(let i=0;i<90;i++){calm();beams=[];n.hp=5;update(1/60)}assert.ok(foes.includes(n)&&n.y<760,'on the tail '+n.y);foes=[]}
 // the tail gunner fires on a night fighter behind
 const nf=spawnNightFighter();nf.y=player.y+120;nf.x=player.x;let hits=0;for(let i=0;i<60*4&&nf.hp>0;i++){calm();nf.y=player.y+120;nf.x=player.x;nf.age=0;update(1/60)}
 assert.ok(nf.hp<5,'tail gunner hits');
