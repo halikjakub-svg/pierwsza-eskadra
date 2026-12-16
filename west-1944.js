@@ -257,7 +257,7 @@ let rocketsWere=null;
 const w44Stage=startStage;
 startStage=function(n){
   w44Stage(n);reset44();
-  if(rocketsWere!==null&&typeof rocketsOff!=='undefined'){rocketsOff=rocketsWere;rocketsWere=null}
+  rocketsWere=null; // the 1939 layer has already set rocketsOff for the stage being started
   if(!is44())return;
   if(n===STAGE_FAL)hill44={hp:HILL.hp,flash:0};
   if(n===STAGE_NORM||n===STAGE_FAL)ammo=Math.max(ammo,8);

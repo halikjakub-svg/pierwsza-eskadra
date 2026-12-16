@@ -3,7 +3,7 @@ const calm=()=>{invul=999};
 unlocked39=true;state='title';assert.ok(pickCampaign(1));credits=1;start();assert.equal(stage,STAGE_KRAKOW);
 assert.equal(nextStageId(STAGE_KRAKOW),STAGE_WARSZAWA);assert.equal(battles.length,7);assert.ok(CAMPAIGNS[1].sub.includes('WARSZAWA'));
 hull=40;startStage(STAGE_WARSZAWA);assert.equal(currentBattle.id,'warszawa-1939');assert.equal(STAGE_INFO[stage].roman,'II');assert.equal(zoneInfo()[1],'ZIELONKA');
-assert.equal(rocketsOff,true);assert.equal(hull,80,'some repair between stages');assert.equal(wawCity,WAW_BONUS);assert.ok(in39());draw();
+assert.equal(rocketsOff,false);assert.equal(hull,80,'some repair between stages');assert.equal(wawCity,WAW_BONUS);assert.ok(in39());draw();
 // Waves are a notch harder than at Kraków.
 foes=[];spawnWave();assert.ok(foes.every(e=>e.hp>=3));foes=[];
 // A raider that gets through costs the city; one shot down pays.

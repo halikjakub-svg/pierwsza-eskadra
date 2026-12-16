@@ -9,7 +9,7 @@
 // their punch and the neat rows of dumps are arcade inventions.
 const ROCKET_MAX=10,ROCKET_START=4,ROCKET_RANGE=430,ROCKET_RADIUS=40,ROCKET_FRAGS=12,ROCKET_PODS=[[-23,-30],[-15,-10],[15,10],[23,30]];
 const DUMP_HP=5,CHAIN_RADIUS=84,CHAIN_DELAY=.24,TOUCH_ROCKET=[548,532];
-// A later campaign can take the rockets off the aircraft altogether (1939: bombs only).
+// A later campaign can take the rockets off the aircraft altogether (the Allied fronts from 1940).
 let rocketsOff=false;
 let rockets=ROCKET_START,rocketCooldown=0,rocketQueue=[],cookOffs=[],dumpClock=5,chainLinkNow=0,chainGift=0,rocketsFired=0,chainsSet=0;
 function resetRockets(){inFlight=[];rocketCooldown=0;rocketQueue=[];cookOffs=[];dumpClock=5;chainLinkNow=0;chainGift=0}
@@ -40,6 +40,8 @@ function fireRockets(){
 // Fragments are ordinary rounds that live for two frames: every target the gun can hurt,
 // including the multi-part bosses, takes blast damage through its own hit code.
 function fragments(x,y,count,spread){for(let i=0;i<count;i++){const a=rand(0,6.283),d=i<count*.45?rand(0,5):rand(0,spread);bullets.push({x:x+Math.cos(a)*d,y:y+9+Math.sin(a)*d,vx:0,seen:true,frag:true,age:0})}}
+// Ground targets a stage keeps in lists of its own: what stops a rocket there, and what the blast does to it.
+let rocketStop=(x,y)=>false,rocketGround=(x,y)=>{};
 function rocketBurst(b,x,y){
   b.done=true;b.y=-100;
   explode(x,y,30,'air');shake=Math.max(shake,4.5);blastRings.push({x,y,r:4,life:.4});rocketBang(x);
@@ -51,6 +53,7 @@ function rocketBurst(b,x,y){
   if(boss){if(ground.some(g=>!g.dead&&Math.hypot(g.x-x,g.y-y)<ROCKET_RADIUS))detonate(x,y,ROCKET_RADIUS,false,'rocket')}
   else{const quiet=typeof soundPlus!=='undefined'&&!soundPlus.inBomb;if(quiet){soundPlus.inBomb=true;soundPlus.bombHeard=true}
     rocketBlasting=true;try{detonate(x,y,ROCKET_RADIUS,false,'bomb')}finally{rocketBlasting=false;if(quiet)soundPlus.inBomb=false}}
+  rocketGround(x,y);
 }
 let rocketBlasting=false,inFlight=[];
 function tickRockets(dt){
@@ -68,6 +71,7 @@ function steerRockets(dt){
     b.trail-=dt;if(b.trail<=0){b.trail=.022;fx.push({type:'smoke',x:b.x+rand(-1.5,1.5),y:b.y+24,vx:rand(-6,6),vy:rand(20,50),r:4,gr:11,age:0,life:.85,a:.55})}
     const g=ground.find(q=>!q.dead&&q.y>86&&Math.abs(q.x-b.x)<26&&Math.abs(q.y-b.y)<22);
     if(g)rocketBurst(b,b.x,g.y);
+    else if(b.y>86&&rocketStop(b.x,b.y))rocketBurst(b,b.x,b.y);
     else if(b.from-b.y>ROCKET_RANGE||b.y<98)rocketBurst(b,b.x,Math.max(b.y,98));
     else{b.lx=b.x;b.ly=b.y}}
   inFlight=inFlight.filter(b=>!b.done);

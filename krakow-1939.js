@@ -5,15 +5,15 @@
 // runs on the Rakowice aerodrome. The bombers telegraph each run; enough fire into one of
 // them while its bay is open and it breaks off. What they do drop is taken off the bonus
 // for saving the aerodrome.
-// No rockets in this campaign: the second weapon is the bomb rack.
+// Rockets stay on, as in the first campaign; from 1940 on (stages above 20) they come off.
 // History and fiction: the dawn raids on Kraków-Rakowice, the scramble of 121 Eskadra from
 // Balice and the first aerial victories of the campaign (two Do 17Es credited to
-// W. Gnyś) are real. One aircraft against a whole raid, bombs under a P.11c on this sortie,
+// W. Gnyś) are real. One aircraft against a whole raid, bombs and rockets under a P.11c on this sortie,
 // the abort rule and every placement are arcade inventions.
 // Stage numbers of this campaign are fractional and above 8 so that `battles.length`
 // and every rule written for stages 1-7 stay as they were.
 const STAGE_KRAKOW=8.5,DO_HP=120,DO_SLOTS=[[150,218],[300,166],[450,218]],BOMB_RUN_GAP=9,BOMB_RUN_TIME=2.8,ABORT_DAMAGE=16,STICK_COST=700,CITY_BONUS=6000,DIVE_AIM=1.15,DIVE_SPEED=430,DIVE_RADIUS=46;
-// Everything shared by the stages of this campaign (aircraft, guns, shadows, no rockets) asks in39().
+// Everything shared by the stages of this campaign (aircraft, guns, shadows) asks in39().
 const in39=()=>typeof stage!=='undefined'&&stage>8;
 let campaign39=false,diveClock=7,diversSent=0,diveBombs=[],sticks=[];
 Object.assign(aircraftCatalog,{
@@ -85,7 +85,7 @@ function drawCampaignMenu(){
 const krkStart=start,krkStage=startStage;
 start=function(){const before=credits;krkStart();if(credits<before){rocketsOff=false;diveBombs=[];sticks=[];const first=CAMPAIGNS[campaignPick].first;if(first!==1)startStage(first)}};
 startStage=function(n){
-  krkStage(n);rocketsOff=n>8;diveClock=7;diveBombs=[];sticks=[];
+  krkStage(n);rocketsOff=n>=20;diveClock=7;diveBombs=[];sticks=[];
   if(n<=8)return;
   weaponPower=Math.max(2,weaponPower);ammo=Math.max(8,ammo);const name=document.querySelector('h1');if(name)name.textContent='PZL P.11c';
   if(n!==STAGE_KRAKOW)return;

@@ -54,7 +54,7 @@ const GOALS={
   [STAGE_NIEMEN]:['ZDOBĄDŹ FORT POD GRODNEM','Bombarduj barki na Niemnie','Najpierw działa na barkach fortu','Dopiero potem otworzy się kazamata'],
   [STAGE_KRAKOW]:['OBROŃ KRAKÓW PRZED NALOTEM','Stukasy nurkują ze świstem: zejdź im z celu','Przerwij nalot klucza Dornierów','Każda seria bomb na miasto zabiera premię'],
   [STAGE_WARSZAWA]:['NIE PRZEPUŚĆ BOMBOWCÓW NAD WARSZAWĘ','Bf 110 osłaniają wyprawę','He 111, który minie dół ekranu, trafia w miasto','W finale pięć Heinkli: łap te, które się wyłamują'],
-  [STAGE_RADOMSKO]:['ROZBIJ KOLUMNĘ PANCERNĄ POD RADOMSKIEM','Czołgi niszczą tylko bomby','Trafiona cysterna zabiera sąsiadów','Myśliwce siadają na ogon: strzelec pilnuje tyłu'],
+  [STAGE_RADOMSKO]:['ROZBIJ KOLUMNĘ PANCERNĄ POD RADOMSKIEM','Czołgi niszczą bomby i rakiety (R)','Trafiona cysterna zabiera sąsiadów','Myśliwce siadają na ogon: strzelec pilnuje tyłu'],
   [STAGE_BZURA]:['OSŁOŃ MOST NA BZURZE','Kolumna musi przejść na drugi brzeg','Zestrzel Stukasy, zanim zrzucą bomby','Szturmowce wpadają z boków ekranu']};
 // The situation, two lines of fact above the goal: who is attacking, what is at stake.
 const SITS={

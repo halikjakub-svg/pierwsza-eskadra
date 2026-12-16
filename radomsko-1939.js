@@ -13,7 +13,7 @@
 // ground is an invented layout.
 // Vehicles stand at fixed places on the painted road: a world height `wy` in the 2700 px
 // strip, which the scroll brings down the screen.
-const STAGE_RADOMSKO=10.5,ROAD_X=300,BOMB_STOCK=8,BOMB_RELOAD=1.8,TANK_HP=220,COLUMN_TANK_HP=90,TANK_BOMB=75,FLAKV_HP=10,TRUCK_HP=4,FUEL_HP=2,FUEL_REACH=78,FUEL_HURT=60,CHASE_HP=10,CHASE_TIME=4.5,GUNNER_REACH=200,GUNNER_CONE=115;
+const STAGE_RADOMSKO=10.5,ROAD_X=300,BOMB_STOCK=8,BOMB_RELOAD=1.8,TANK_HP=220,COLUMN_TANK_HP=90,TANK_BOMB=75,TANK_ROCKET=30,FLAKV_HP=10,TRUCK_HP=4,FUEL_HP=2,FUEL_REACH=78,FUEL_HURT=60,CHASE_HP=10,CHASE_TIME=4.5,GUNNER_REACH=200,GUNNER_CONE=115;
 const RD_KIND={tank:{hp:TANK_HP,pts:500,name:'CZOŁG',len:29,wide:12.5},truck:{hp:TRUCK_HP,pts:150,name:'CIĘŻARÓWKA',len:33,wide:11},fuel:{hp:FUEL_HP,pts:300,name:'CYSTERNA',len:36,wide:11},flak:{hp:FLAKV_HP,pts:350,name:'DZIAŁKO PLOT.',len:31,wide:11.5}};
 // The head of the column, as halted in the town: [kind, x, wy, turned onto the side street]. The crossroads is painted at wy 356.
 const RD_HEAD=[['tank',286,140],['tank',314,208],['fuel',286,280],['tank',222,356,1],['tank',378,356,1],['fuel',314,432],['tank',286,504],['tank',314,574],['flak',140,356,1],['flak',460,356,1],['flak',286,655]];
@@ -53,7 +53,7 @@ startStage=function(n){
   RD_GROUPS.forEach(([wy,kinds],i)=>kinds.forEach((kind,k)=>convoy.push(rdUnit(kind,ROAD_X+((i+k)%2?14:-14),wy-k*78,false))));
   for(const [kind,x,wy,side]of RD_HEAD)convoy.push(rdUnit(kind,x,wy,true,side));
   convoyTotal=convoy.filter(v=>!v.head).length;convoyKilled=0;ammo=BOMB_STOCK;bombClock=BOMB_RELOAD;chaseClock=10;armourNote=0;tailNote=false;hull=Math.min(100,hull+40);
-  label(300,520,'PZL.23 KARAŚ · BRYGADA BOMBOWA');statusEl.textContent='RADOMSKO 1939 · Bomby na kolumnę: czołgi tylko bombą, cysterna zabiera sąsiadów, strzelec pilnuje ogona';
+  label(300,520,'PZL.23 KARAŚ · BRYGADA BOMBOWA');statusEl.textContent='RADOMSKO 1939 · Bomby na kolumnę: czołgi bombą albo rakietą, cysterna zabiera sąsiadów, strzelec pilnuje ogona';
   const name=document.querySelector('h1');if(name)name.textContent='PZL.23 KARAŚ';
 };
 const rdWave=spawnWave;
@@ -82,15 +82,22 @@ function rdHits(){
   for(const s of bullets){if(s.y<86||s.y>760)continue;
     const v=convoy.find(o=>!o.dead&&Math.abs(s.x-o.x)<o.hw+3&&Math.abs(s.y-rdY(o))<o.hh);if(!v)continue;
     hitSpark(s.x,s.y);s.y=-100;
-    if(v.kind==='tank'){v.flash=.05;if(armourNote<=0){armourNote=6;label(v.x,rdY(v)-26,'PANCERZ · TYLKO BOMBY','#d8dcc8')}}else rdHurt(v,1)}
+    if(v.kind==='tank'){v.flash=.05;if(armourNote<=0&&!s.rocket&&!s.frag){armourNote=6;label(v.x,rdY(v)-26,'PANCERZ · BOMBY ALBO RAKIETY','#d8dcc8')}}else rdHurt(v,1)}
 }
 const rdDetonate=detonate;
 detonate=function(x,y,radius,damageBoss=false,source='bomb'){
   rdDetonate(x,y,radius,damageBoss,source);
-  if(source!=='bomb'||stage!==STAGE_RADOMSKO||(boss&&boss.dying))return;
+  if(source!=='bomb'||rocketBlasting||stage!==STAGE_RADOMSKO||(boss&&boss.dying))return;
   const reach=radius*.9+12;
   for(const v of convoy){if(v.dead)continue;const d=Math.hypot(v.x-x,rdY(v)-y);if(d>=reach)continue;
     if(v.kind==='tank')rdHurt(v,Math.max(12,Math.round(TANK_BOMB*(1-d/reach))));else if(d<reach*.7)rdKill(v);else rdHurt(v,2)}
+};
+// A rocket is worth less than half a bomb on armour; it wrecks the soft vehicle it meets.
+const rdRocket=rocketGround;
+rocketGround=function(x,y){
+  rdRocket(x,y);if(stage!==STAGE_RADOMSKO||(boss&&boss.dying))return;
+  for(const v of convoy){if(v.dead||Math.abs(v.x-x)>v.hw+14||Math.abs(rdY(v)-y)>v.hh+18)continue;
+    if(v.kind==='tank')rdHurt(v,TANK_ROCKET);else rdKill(v)}
 };
 function tickConvoy(dt){
   armourNote=Math.max(0,armourNote-dt);const fight=boss&&boss.kind==='spearhead'&&!boss.dying;

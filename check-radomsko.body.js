@@ -3,7 +3,7 @@ const calm=()=>{invul=999};
 unlocked39=true;state='title';assert.ok(pickCampaign(1));credits=1;start();
 assert.equal(nextStageId(STAGE_HEL),STAGE_RADOMSKO);assert.equal(battles.length,7);
 startStage(STAGE_RADOMSKO);assert.equal(currentBattle.id,'radomsko-1939');assert.equal(currentBattle.player,'pzl-p23');assert.equal(STAGE_INFO[stage].roman,'V');
-assert.equal(rocketsOff,true);assert.equal(ammo,BOMB_STOCK);assert.ok(convoyTotal>=15);assert.equal(convoy.filter(v=>v.head&&v.kind==='tank').length,6);draw();
+assert.equal(rocketsOff,false);assert.equal(ammo,BOMB_STOCK);assert.ok(convoyTotal>=15);assert.equal(convoy.filter(v=>v.head&&v.kind==='tank').length,6);draw();
 // Some of the column is in sight from the first second.
 assert.ok(convoy.some(v=>!v.head&&rdY(v)>100&&rdY(v)<500));
 // The rack reloads by itself, up to its stock.
@@ -17,6 +17,11 @@ assert.ok(lorry.dead);assert.ok(score>=pts+150);assert.equal(convoyKilled,1);
 const tank=convoy.find(v=>!v.head&&v.kind==='tank');tank.wy=300-rdTop();for(const v of convoy)if(v!==tank&&!v.head&&Math.abs(v.wy-tank.wy)<200)v.wy-=900;
 for(let n=0;n<20;n++){bullets=[{x:tank.x,y:rdY(tank),vx:0,seen:true}];quiet();update(1/600)}assert.equal(tank.hp,COLUMN_TANK_HP,'armour');
 detonate(tank.x,rdY(tank),100,true,'bomb');assert.ok(tank.hp<COLUMN_TANK_HP&&tank.hp>0&&!tank.dead,'one bomb: '+tank.hp);detonate(tank.x,rdY(tank),100,true,'bomb');assert.ok(tank.dead);
+// A rocket hurts armour too, by less than a bomb, with and without a boss, and wrecks a lorry.
+const shoot=v=>{const r={x:v.x,y:rdY(v)+v.hh+6,vx:0,seen:true,rocket:true,age:0,from:700,trail:9,lx:v.x,ly:rdY(v)+v.hh+6};bullets=[r];for(let i=0;i<30&&!r.done;i++){quiet();foes=[];update(1/60)}assert.ok(r.done,'burst on '+v.kind)};
+const t2=convoy.find(v=>!v.head&&v.kind==='tank'&&!v.dead);t2.wy=300-rdTop();for(const v of convoy)if(v!==t2&&!v.head&&Math.abs(v.wy-t2.wy)<200)v.wy-=900;
+shoot(t2);assert.equal(t2.hp,COLUMN_TANK_HP-TANK_ROCKET,'one rocket on armour');
+const l2=convoy.find(v=>!v.head&&v.kind==='truck'&&!v.dead);l2.wy=300-rdTop();t2.wy-=900;shoot(l2);assert.ok(l2.dead);
 // A fuel bowser takes the soft vehicles beside it and hurts a tank.
 const fuel=convoy.find(v=>!v.head&&v.kind==='fuel'&&!v.dead),near=convoy.filter(v=>!v.head&&!v.dead&&v!==fuel).slice(0,2);
 fuel.wy=-5000;near[0].wy=-5000+60;near[0].x=fuel.x;near[1].wy=-5000-400;const wasTruck=near[0].kind!=='tank',h0=near[0].hp;

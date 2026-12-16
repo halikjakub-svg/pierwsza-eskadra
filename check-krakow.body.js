@@ -8,9 +8,10 @@ coin();startStage(6);state='win';arcadeTick(0);assert.equal(unlocked39,false,'on
 state='title';assert.equal(pickCampaign(1),true);assert.equal(campaign39,true);assert.equal(campaignPick,1);draw();state='play';assert.equal(pickCampaign(0),false,'the list works on the title screen only');state='title';credits=1;start();
 assert.equal(stage,STAGE_KRAKOW);assert.equal(currentBattle.id,'krakow-1939');assert.equal(currentBattle.player,'pzl-p11c');assert.equal(STAGE_INFO[stage].roman,'I');
 assert.equal(zoneInfo()[1],'BALICE');assert.ok(weaponPower>=2);assert.ok(ammo>=8);assert.equal(hull,100);
-// No rockets here: the key does nothing and no canister is dropped.
-assert.equal(rocketsOff,true);const stock=rockets;keys.r=true;calm();update(1/60);assert.equal(rockets,stock);assert.equal(fireRockets(),false);
-const rnd=Math.random;Math.random=()=>.01;items=[];item(300,300);Math.random=rnd;assert.notEqual(items[0].type,'rocket');items=[];
+// Rockets work here as in the first campaign: the key fires a salvo and canisters are dropped.
+assert.equal(rocketsOff,false);const stock=rockets;assert.ok(stock>=ROCKET_START);keys.r=true;calm();update(1/60);assert.equal(rockets,stock-1);
+const rnd=Math.random;Math.random=()=>.01;items=[];item(300,300);Math.random=rnd;assert.equal(items[0].type,'rocket');items=[];
+for(let i=0;i<120;i++){calm();foes=[];shots=[];update(1/60)}assert.equal(bullets.filter(b=>b.rocket).length,0);
 // The P.11c fires as fast as the Balilla.
 bullets=[];fireClock=0;keys[' ']=true;calm();update(1/60);keys[' ']=false;assert.ok(Math.abs(fireClock-.125)<.02,'cadence '+fireClock);bullets=[];
 // A Stuka lines up, locks on, dives and bombs the spot; standing still is punished, moving away is not.
@@ -50,6 +51,8 @@ assert.equal(p0.hp,0);assert.ok(score>=s1+2500);assert.ok(boss===b);
 b.planes[1].hp=1;b.planes[2].hp=0;const s2=score,left=b.city;bullets=[{x:b.planes[1].x,y:b.planes[1].y,vx:0,seen:true}];calm();b.runClock=99;update(1/600);
 assert.equal(boss,null);assert.ok(score>=s2+9000+left,'reward and aerodrome bonus');assert.ok(finale);
 for(let i=0;i<30*60&&stage===STAGE_KRAKOW;i++){calm();update(1/60);arcadeTick(1/60);if(i%60===0)draw()}
-assert.equal(stage,STAGE_WARSZAWA,'on to the second stage');assert.equal(rocketsOff,true);draw();
-// Back to the old campaign: rockets return.
+assert.equal(stage,STAGE_WARSZAWA,'on to the second stage');assert.equal(rocketsOff,false);draw();
+// The Allied fronts fly without them, and the night over Warsaw in 1944 must not take them from the next campaign.
+startStage(STAGE_LONDYN);assert.equal(rocketsOff,true);startStage(STAGE_WAW44);assert.equal(rocketsOff,true);startStage(STAGE_KRAKOW);assert.equal(rocketsOff,false);
+// Back to the old campaign: rockets stay.
 state='title';assert.ok(pickCampaign(0));assert.equal(campaign39,false);draw();credits=1;start();assert.equal(stage,1);assert.equal(rocketsOff,false);

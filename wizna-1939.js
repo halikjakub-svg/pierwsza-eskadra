@@ -117,6 +117,14 @@ detonate=function(x,y,radius,damageBoss=false,source='bomb'){
   for(const k of wzTanks){if(k.hp<=0||Math.hypot(k.x-x,k.y-y)>32)continue;k.hp--;k.flash=.2;
     if(k.hp<=0){score+=800;label(k.x+60,k.y,'CZOŁG ZNISZCZONY +800','#a7e0b0');explode(k.x,k.y,28,'ground')}else{score+=200;label(k.x+60,k.y,'CZOŁG TRAFIONY +200','#ffba70')}}
 };
+// Rockets stop the tanks as well, two to a tank; the bridges take a bomb.
+const wzLive=(x,y)=>stage===STAGE_WIZNA&&coastRaidOn()?wzTanks.find(k=>k.hp>0&&Math.abs(k.x-x)<20&&Math.abs(k.y-y)<24):undefined;
+const wzStop=rocketStop,wzRocket=rocketGround;
+rocketStop=(x,y)=>!!wzLive(x,y)||wzStop(x,y);
+rocketGround=function(x,y){
+  wzRocket(x,y);const k=wzLive(x,y);if(!k)return;k.hp--;k.flash=.2;
+  if(k.hp<=0){score+=800;label(k.x+60,k.y,'CZOŁG ZNISZCZONY +800','#a7e0b0');explode(k.x,k.y,28,'ground')}else{score+=200;label(k.x+60,k.y,'CZOŁG TRAFIONY +200','#ffba70')}
+};
 coastExtraHud=b=>'SCHRONY: '+b.targets.map(g=>g.hp===g.max?'■':g.hp>0?'▣':'□').join('')+' · MOSTY ZERWANE: '+Math.min(wzBroken,WZ_BREAK)+'/'+WZ_BREAK;
 
 // ---------- drawing: bunkers, bridges, tanks
