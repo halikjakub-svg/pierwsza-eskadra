@@ -52,7 +52,7 @@ b.planes[1].hp=1;b.planes[2].hp=0;const s2=score,left=b.city;bullets=[{x:b.plane
 assert.equal(boss,null);assert.ok(score>=s2+9000+left,'reward and aerodrome bonus');assert.ok(finale);
 for(let i=0;i<30*60&&stage===STAGE_KRAKOW;i++){calm();update(1/60);arcadeTick(1/60);if(i%60===0)draw()}
 assert.equal(stage,STAGE_WARSZAWA,'on to the second stage');assert.equal(rocketsOff,false);draw();
-// The Allied fronts fly without them, and the night over Warsaw in 1944 must not take them from the next campaign.
-startStage(STAGE_LONDYN);assert.equal(rocketsOff,true);startStage(STAGE_WAW44);assert.equal(rocketsOff,true);startStage(STAGE_KRAKOW);assert.equal(rocketsOff,false);
+// The West has them too, except the two night bombers; Warsaw in 1944 must not take them from the next campaign.
+for(const n of [STAGE_303A,STAGE_303B,STAGE_LONDYN,STAGE_DIEPPE,STAGE_TUNIS,STAGE_NORM,STAGE_V1,STAGE_FAL]){startStage(n);assert.equal(rocketsOff,false,'rockets at '+n)}startStage(STAGE_WAW44);assert.equal(rocketsOff,true);startStage(STAGE_KRAKOW);assert.equal(rocketsOff,false);
 // Back to the old campaign: rockets stay.
 state='title';assert.ok(pickCampaign(0));assert.equal(campaign39,false);draw();credits=1;start();assert.equal(stage,1);assert.equal(rocketsOff,false);

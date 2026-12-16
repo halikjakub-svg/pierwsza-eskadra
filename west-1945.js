@@ -31,6 +31,8 @@ ZONES_1920[STAGE_DRESDEN]=[[0,'NAD RZESZĄ','STRUMIEŃ BOMBOWCÓW · NOC'],[16,'
 ZONES_1920[STAGE_LEGEND]=[[0,'OCEAN POŁUDNIOWY','KRA I SZCZELINY'],[16,'NAD LODEM','ŚWIATŁA BEZ ŹRÓDŁA'],[34,'LODOWIEC SZELFOWY','LEGENDA · SCENERIA WYMYŚLONA']];
 scenes1920[STAGE_DRESDEN]=paintedScene('assets/drezno-1945-v1.jpg',-150,null);
 scenes1920[STAGE_LEGEND]=paintedScene('assets/antarktyda-legenda-v1.jpg',-150,null);
+// castaways among the floes: part of the legend, like everything else here
+RESCUE_AT[STAGE_LEGEND]=[[430,1180],[170,930],[350,680]];
 const is45=()=>stage===STAGE_DRESDEN||stage===STAGE_LEGEND;
 const w45Player=spriteSources.player,w45Foe=spriteSources.foe;
 spriteSources.player=()=>stage===STAGE_DRESDEN&&lancArt.sprite?spriteSources.lancaster():stage===STAGE_LEGEND&&mustangArt.sprite?spriteSources.mustang():w45Player();
@@ -130,10 +132,17 @@ function uboatTick(dt){
 // depth charges: only a U-boat on the surface (or just diving) is hurt
 const w45Detonate=detonate;
 detonate=function(x,y,radius,damageBoss,source){w45Detonate(x,y,radius,damageBoss,source);
-  if(stage!==STAGE_LEGEND||!uboat||(uboat.state!=='up'&&uboat.state!=='diving'))return;
+  if(stage!==STAGE_LEGEND||rocketBlasting||!uboat||(uboat.state!=='up'&&uboat.state!=='diving'))return;
   if(Math.abs(x-uboat.x)<40&&Math.abs(y-uboat.y)<95){uboat.hp--;uboat.flash=.3;burst(uboat.x,uboat.y,30);
-    if(boss){label(uboat.x,uboat.y-60,uboat.hp>0?'U-BOOT TRAFIONY · '+uboat.hp+' DO ZATOPIENIA':'U-BOOT TONIE','#ffe09a')}
+    if(boss){label(uboat.x,uboat.y-60,uboat.hp>0?'U-BOOT TRAFIONY · '+Math.ceil(uboat.hp)+' DO ZATOPIENIA':'U-BOOT TONIE','#ffe09a')}
     else{uboat.hp=Math.max(1,uboat.hp);score+=400;label(uboat.x,uboat.y-60,'TRAFIONY! ZANURZA SIĘ +400','#ffe09a');uboat.state='diving';uboat.clock=.8}}};
+// Rockets burst on the hull while it shows; three of them do the work of one depth charge.
+const UBOAT_ROCKET=.34,onUboat=(x,y,m=0)=>stage===STAGE_LEGEND&&!finale&&uboat&&(uboat.state==='up'||uboat.state==='diving')&&Math.abs(x-uboat.x)<18+m&&Math.abs(y-uboat.y)<80+m;
+const w45Stop=rocketStop,w45Rocket=rocketGround;
+rocketStop=(x,y)=>onUboat(x,y)||w45Stop(x,y);
+rocketGround=function(x,y){w45Rocket(x,y);if(!onUboat(x,y,16))return;uboat.flash=.3;
+  if(boss){uboat.hp-=UBOAT_ROCKET;if(uboat.hp<.01)uboat.hp=0;label(uboat.x,uboat.y-60,uboat.hp>0?'RAKIETA W U-BOOT!':'U-BOOT TONIE','#ffe09a')}
+  else if(uboat.state==='up'){score+=400;label(uboat.x,uboat.y-60,'TRAFIONY! ZANURZA SIĘ +400','#ffe09a');uboat.state='diving';uboat.clock=.8}};
 function legendTick(dt){
   jam45=Math.max(0,jam45-dt);if(jam45>0)fireClock=Math.max(fireClock,.1);
   fooTick(dt);uboatTick(dt);
@@ -142,7 +151,7 @@ function legendTick(dt){
 function spawnLegendBoss(){
   boss={x:-500,y:0,hp:100,max:100,fire:1,aircraft:false,kind:'final45',name:'U-BOOT POD LODEM',reward:9000,age:0,phase:'uboat',total:UBOAT_HP};
   if(!uboat)newUboat();uboat.hp=UBOAT_HP;uboat.state='deep';uboat.clock=1.5;if(ammo<8)ammo=8;
-  for(let k=0;k<2;k++)spawnFoo();label(300,330,'U-BOOT WYNURZA SIĘ W SZCZELINACH · BOMBY GŁĘBINOWE (B)');sound(120,.6,'sawtooth');
+  for(let k=0;k<2;k++)spawnFoo();label(300,330,'U-BOOT WYNURZA SIĘ W SZCZELINACH · BOMBY (B) I RAKIETY (R)');sound(120,.6,'sawtooth');
 }
 
 // ================= the final phases and the tally

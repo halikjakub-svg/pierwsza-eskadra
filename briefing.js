@@ -248,7 +248,7 @@ start=function(){const before=credits;briefStart();if(credits<before&&briefsOn&&
 // when the flight starts. SPACE cuts the voice. Both follow the master mute (M).
 // Briefings re-recorded in Jakub's own voice keep their file names; the revision makes browsers
 // (GitHub Pages lets them keep a file 10 minutes) fetch the new take. Bump it on every new take.
-const VOICE_REV={'gorlice.mp3':4,'przemysl.mp3':3,'san.mp3':4,'lawica.mp3':3,'brody.mp3':3,'lwow.mp3':3,'wkra.mp3':3,'komarow.mp3':3,'niemen.mp3':3,'radio-mission.mp3':2,'radio-campaign.mp3':2,'krakow.mp3':3,'westerplatte.mp3':3,'warszawa.mp3':3,'radomsko.mp3':3,'hel.mp3':3,'brzesko.mp3':4,'wizna.mp3':4,'bzura.mp3':3,'kresy.mp3':4,'dyw303-pierwsze.mp3':3,'dyw303-kent.mp3':3,'londyn.mp3':3,'west-dieppe.mp3':2,'west-tunezja.mp3':2,'w44-normandia.mp3':2};
+const VOICE_REV={'gorlice.mp3':4,'przemysl.mp3':3,'san.mp3':4,'lawica.mp3':3,'brody.mp3':3,'lwow.mp3':3,'wkra.mp3':3,'komarow.mp3':3,'niemen.mp3':3,'radio-mission.mp3':2,'radio-campaign.mp3':2,'krakow.mp3':3,'westerplatte.mp3':3,'warszawa.mp3':3,'radomsko.mp3':3,'hel.mp3':3,'brzesko.mp3':4,'wizna.mp3':4,'bzura.mp3':3,'kresy.mp3':4,'dyw303-pierwsze.mp3':3,'dyw303-kent.mp3':3,'londyn.mp3':3,'west-dieppe.mp3':2,'west-tunezja.mp3':2,'w44-normandia.mp3':2,'w44-v1.mp3':2};
 const voiceUrl=src=>{if(!src)return src;const v=VOICE_REV[src.split('/').pop()];return v?src+'?v='+v:src};
 const VO='assets/audio/voice/',BRIEF_VOICES={1:VO+'gorlice.mp3',[STAGE_PRZEMYSL]:VO+'przemysl.mp3',2:VO+'san.mp3',[STAGE_LAWICA]:VO+'lawica.mp3',3:VO+'brody.mp3',[STAGE_LWOW]:VO+'lwow.mp3',[STAGE_WKRA]:VO+'wkra.mp3',[STAGE_KOMAROW]:VO+'komarow.mp3',[STAGE_NIEMEN]:VO+'niemen.mp3',[STAGE_KRAKOW]:VO+'krakow.mp3',[STAGE_WARSZAWA]:VO+'warszawa.mp3',[STAGE_RADOMSKO]:VO+'radomsko.mp3',[STAGE_BZURA]:VO+'bzura.mp3'},
   briefBedFor=n=>n>8?'assets/audio/brief-bed-1939.mp3':'assets/audio/brief-bed.mp3',BED_VOLUME=.3,VOICE_DELAY=.6;
@@ -360,7 +360,7 @@ const TUN_COAST=[[6.9,36.88],[7.77,36.9],[8.6,36.95],[9.2,37.2],[9.87,37.27],[10
 THEATRES['1943']={b:[6.5,12.8,32.4,38.2],shapes:[{pts:TUN_COAST,color:'#b69a5a'}],cities:[[10.18,36.8,'Tunis'],[9.87,37.27,'Bizerta'],[10.76,34.74,'Sfaks'],[10.1,33.88,'Gabes']],
   foeLabel:'Luftwaffe',ownLabel:'',note:'mapa poglądowa · wybrzeże w uproszczeniu'};
 BRIEFS[STAGE_DIEPPE]={map:'1940',at:[-0.42,51.55],foe:[[[1.6,49.6],[1.1,50.0]],[[2.3,49.9],[1.2,50.1]]],lines:['Od 1941 r. polskie dywizjony latają na Spitfire’ach nad okupowaną Francję.','19 sierpnia 1942 r. alianci lądują w Dieppe — to operacja Jubilee.','Polskie Skrzydło osłania desant i okręty przed Luftwaffe.','Dywizjon 303 zgłasza tego dnia najwięcej zestrzeleń spośród dywizjonów RAF.'],game:'W grze: trzy okręty do osłony i liczby nalotów są umowne.'};
-GOALS[STAGE_DIEPPE]=['OSŁANIAJ FLOTĘ','Spitfire nad kanałem La Manche, osłona desantu','Dorniery idą na okręty — czerwony krąg to okręt w opałach','Na koniec flota się wycofuje, a Luftwaffe rzuca wszystko'];
+GOALS[STAGE_DIEPPE]=['OSŁANIAJ FLOTĘ','Dorniery idą na okręty — czerwony krąg to okręt w opałach','Na koniec flota się wycofuje, a Luftwaffe rzuca wszystko','Rozbitkowie · pozostań w zielonym kręgu 2,25 s (+500 pkt)'];
 SITS[STAGE_DIEPPE]=['19 sierpnia 1942, przedpołudnie. Nad Dieppe trwa walka.','Okręty czekają na powrót żołnierzy. Fw 190 i Dorniery nadlatują od lądu.'];
 BRIEF_VOICES[STAGE_DIEPPE]=VO+'west-dieppe.mp3';
 BRIEFS[STAGE_TUNIS]={map:'1943',at:[10.1,33.6],foe:[[[10.2,36.7],[10.0,34.2]],[[9.6,36.4],[9.8,34.4]]],lines:['Na początku 1943 r. do Afryki Północnej przybywa piętnastu polskich pilotów.','To Polski Zespół Myśliwski — „Cyrk Skalskiego” — w składzie 145 Dywizjonu RAF.','Od marca do maja 1943 r. walczy nad Tunezją, aż do kapitulacji wojsk Osi.','Mjr Stanisław Skalski obejmuje potem brytyjski 601 Dywizjon — jako pierwszy Polak.'],game:'W grze: stanowiska do osłony i wyprawa Stuk to wymysł dla rozgrywki.'};
@@ -368,8 +368,8 @@ GOALS[STAGE_TUNIS]=['OSŁANIAJ STANOWISKA','Wolne polowanie nad pustynią Tunezj
 SITS[STAGE_TUNIS]=['Kwiecień 1943, Tunezja. Front przesuwa się na północ.','Cyrk Skalskiego leci na polowanie. Pod skrzydłami nasze czołgi i działa.'];
 BRIEF_VOICES[STAGE_TUNIS]=VO+'west-tunezja.mp3';
 // 1944 (west-1944.js): Normandy, the V-1, Falaise, the drops for Warsaw.
-BRIEFS[STAGE_NORM]={map:'1940',at:[-0.6,49.2],foe:[[[0.4,48.4],[-0.4,49.05]],[[-1.2,48.2],[-0.7,49.0]]],lines:['6 czerwca 1944 r. alianci lądują w Normandii.','Polskie dywizjony myśliwskie osłaniają plaże, a Mustangi 133 Skrzydła','— w tym 315 Dywizjon — atakują niemieckie kolumny na drogach za frontem.','Każda zatrzymana ciężarówka to mniej amunicji i paliwa dla Niemców.'],game:'W grze: drogi, liczba pojazdów i punkty są umowne.'};
-GOALS[STAGE_NORM]=['ZATRZYMAJ KOLUMNY NA DROGACH','Ciężarówki i flak — ogień z karabinów','Czołgi — tylko bomby (B)','Każdy pojazd, który dojedzie na dół ekranu, wzmacnia front'];
+BRIEFS[STAGE_NORM]={map:'1940',at:[-0.6,49.2],foe:[[[0.4,48.4],[-0.4,49.05]],[[-1.2,48.2],[-0.7,49.0]]],lines:['6 czerwca 1944 r. alianci lądują w Normandii.','Polskie dywizjony myśliwskie osłaniają plaże, a Mustangi 133 Skrzydła','— w tym 315 Dywizjon — atakują niemieckie kolumny na drogach za frontem.','Każda zatrzymana ciężarówka to mniej amunicji i paliwa dla Niemców.'],game:'W grze: drogi, liczba pojazdów, rakiety i punkty są umowne.'};
+GOALS[STAGE_NORM]=['ZATRZYMAJ KOLUMNY NA DROGACH','Ciężarówki i flak — ogień z karabinów','Czołgi — bomby (B) albo rakiety (R)','Każdy pojazd, który dojedzie na dół ekranu, wzmacnia front'];
 SITS[STAGE_NORM]=['Czerwiec 1944, Normandia. Za plażami ciągną niemieckie posiłki.','315 Dywizjon wylatuje na rozpoznanie zbrojne nad bokażem.'];
 BRIEF_VOICES[STAGE_NORM]=VO+'w44-normandia.mp3';
 BRIEFS[STAGE_V1]={map:'1940',at:[0.55,51.2],foe:[[[1.9,50.6],[0.6,51.15]],[[2.2,50.9],[0.4,51.35]]],lines:['13 czerwca 1944 r. na Londyn spadają pierwsze bomby latające V-1.','Lecą nisko i szybko; dogonić je mogą tylko najszybsze myśliwce.','Polski 316 Dywizjon na Mustangach strąca ich tego lata 74.','Piloci przewracają też V-1 skrzydłem, by nie wybuchły im przed nosem.'],game:'W grze: zapora balonowa i salwa na końcu to uproszczenie.'};
@@ -377,7 +377,7 @@ GOALS[STAGE_V1]=['ZATRZYMAJ V-1 PRZED LONDYNEM','Strzał z bliska — wybuch ran
 SITS[STAGE_V1]=['Lipiec 1944, hrabstwo Kent. „Aleja bomb latających” prowadzi na Londyn.','Mustang 316 Dywizjonu patroluje nad sadami i chmielnikami.'];
 BRIEF_VOICES[STAGE_V1]=VO+'w44-v1.mp3';
 BRIEFS[STAGE_FAL]={map:'1940',at:[0.05,48.9],foe:[[[-0.6,48.75],[-0.05,48.88]]],own:[[[-0.3,49.3],[0.02,48.95]]],lines:['W sierpniu 1944 r. niemieckie armie w Normandii trafiają do kotła pod Falaise.','1 Dywizja Pancerna gen. Maczka zamyka go pod Chambois.','Na wzgórzu 262, nazwanym Maczugą, Polacy odpierają natarcia z obu stron','od 19 do 21 sierpnia — aż do nadejścia odsieczy.'],game:'W grze: Maczuga na dole ekranu i natarcia Tigerów są umowne.'};
-GOALS[STAGE_FAL]=['BROŃ MACZUGI','Natarcia jadą z góry na wzgórze — zatrzymaj je, zanim podejdą','Uciekające kolumny w poprzek ekranu to dodatkowe punkty','Na koniec Tigery — tylko bomby (B), każdy wymaga dwóch'];
+GOALS[STAGE_FAL]=['BROŃ MACZUGI','Natarcia jadą z góry na wzgórze — zatrzymaj je, zanim podejdą','Uciekające kolumny w poprzek ekranu to dodatkowe punkty','Na koniec Tigery — dwie bomby (B) na każdego albo rakiety (R)'];
 SITS[STAGE_FAL]=['20 sierpnia 1944, kocioł Falaise. Polscy pancerni są otoczeni na wzgórzu 262.','Niemcy próbują przebić się przez korytarz. Mustang wylatuje na wsparcie.'];
 BRIEF_VOICES[STAGE_FAL]=VO+'w44-falaise.mp3';
 THEATRES['1944']=Object.assign({},THEATRES['1939'],{foeLabel:'',ownLabel:'trasa zrzutów z Włoch',note:'mapa poglądowa · granice z 1939 r. · trasa z Brindisi wchodzi spoza mapy'});
@@ -397,7 +397,7 @@ const SAM_COAST=[[-49,-28.5],[-52,-32],[-56,-35],[-57.5,-38],[-62,-39],[-65,-42]
 THEATRES['legend']={b:[-78,30,-80,-28],shapes:[{pts:SAM_COAST,color:'#b69a5a'},{pts:ANT_COAST,color:'#9fc6d8'}],cities:[[-57.55,-38.0,'Mar del Plata'],[-58.4,-34.6,'Buenos Aires'],[5,-72.5,'Ziemia Królowej Maud']],
   foeLabel:'',ownLabel:'trasa U-530 i U-977 (lato 1945)',note:'mapa poglądowa · baza na Antarktydzie to legenda'};
 BRIEFS[STAGE_LEGEND]={map:'legend',at:[0,-70.5],foe:[],own:[[[-28,-29],[-57.4,-37.8]]],lines:['Pod koniec wojny pilotów nad Niemcami ścigały świecące kule.','Nazwali je „foo fighters”; nikt ich nie wyjaśnił.','Latem 1945 r. U-530 i U-977 poddały się w Argentynie, co zrodziło legendę','o tajnej bazie U-bootów na Antarktydzie. Dowodów na nią nie ma.'],game:'Misja bonusowa: to legenda, nie historia. Wszystko tutaj jest wymyślone.'};
-GOALS[STAGE_LEGEND]=['ZATOP LEGENDARNEGO U-BOOTA','Kilwater zdradza, gdzie się wynurzy','B — bomby głębinowe działają tylko, gdy jest na powierzchni','Świecące kule: pociski przechodzą na wylot, z bliska zacinają karabiny'];
+GOALS[STAGE_LEGEND]=['ZATOP LEGENDARNEGO U-BOOTA','Kilwater zdradza, gdzie się wynurzy: wtedy bomby (B) i rakiety (R)','Świecące kule z bliska zacinają karabiny','Rozbitkowie · pozostań w zielonym kręgu 2,25 s (+500 pkt)'];
 SITS[STAGE_LEGEND]=['Gdzieś nad Oceanem Południowym. Rok niepewny.','Mustang leci nad krą. Na horyzoncie światła, których nie powinno być.'];
 BRIEF_VOICES[STAGE_LEGEND]=VO+'w45-legenda.mp3';
 // "Na Wschodzie": Stalingrad, Kursk, Lenino, Studzianki

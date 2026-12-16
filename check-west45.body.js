@@ -31,3 +31,13 @@ const wi=CAMPAIGNS.findIndex(c=>c.id==='1940'),wc=CAMPAIGNS[wi];
 legendInList();assert.ok(!wc.stages.includes(STAGE_LEGEND));
 finished[wi]=STAGE_DRESDEN;legendInList();assert.ok(wc.stages.includes(STAGE_LEGEND));markCleared(wi,STAGE_LEGEND);assert.equal(finished[wi],STAGE_DRESDEN);assert.ok(campaignDone(wi));
 assert.deepEqual(Object.keys(INTRO_SCENE).map(Number),[STAGE_303A],'only the first mission in the West has a title scene');
+// Three castaways: hold the green ring; each pays 500, and they stay reachable before the finale.
+state='play';startStage(STAGE_LEGEND);{finale=null;boss=null;paused=false;const sc=scenes1920[stage];sc.ready=true;sc.height=1609;sc.speed=(1609-H)/45;assert.equal(helBoats.length,3);
+for(const boat of helBoats){t=0;while(t<44&&!(helBoatY(boat)>200&&helBoatY(boat)<600))t+=.5;assert.ok(t<40,'in reach '+t);player.x=boat.x;player.y=helBoatY(boat);const s=score;background();for(let i=0;i<140;i++)helRescueTick(1/60);assert.ok(boat.saved);assert.equal(score,s+500)}
+assert.equal(helSaved,3);sc.ready=false}
+
+// Rockets stop on the hull on the surface only; before the end a hit sends it down, at the end they wear it out.
+startStage(STAGE_LEGEND);assert.equal(rocketsOff,false);boss=null;finale=null;uboat.x=300;uboat.y=400;uboat.state='deep';assert.ok(!rocketStop(300,400));uboat.state='up';assert.ok(rocketStop(300,400));
+{const s=score;rocketBurst({},300,400);rocketBurst({},300,400);assert.equal(uboat.state,'diving');assert.ok(score>=s+400&&score<s+800,'paid once')}
+boss={x:-500,y:0,hp:100,max:100,kind:'final45',phase:'uboat',age:0,reward:1};uboat.hp=UBOAT_HP;uboat.state='up';for(let i=0;i<14;i++)rocketBurst({},300,400);assert.ok(uboat.hp>0);rocketBurst({},300,400);assert.equal(uboat.hp,0);boss=null;
+startStage(STAGE_DRESDEN);assert.equal(rocketsOff,true);

@@ -5,7 +5,7 @@
 // runs on the Rakowice aerodrome. The bombers telegraph each run; enough fire into one of
 // them while its bay is open and it breaks off. What they do drop is taken off the bonus
 // for saving the aerodrome.
-// Rockets stay on, as in the first campaign; from 1940 on (stages above 20) they come off.
+// Rockets stay on, as in the first campaign and in the West; in the East (stages above 22) only Kursk has them.
 // History and fiction: the dawn raids on Kraków-Rakowice, the scramble of 121 Eskadra from
 // Balice and the first aerial victories of the campaign (two Do 17Es credited to
 // W. Gnyś) are real. One aircraft against a whole raid, bombs and rockets under a P.11c on this sortie,
@@ -85,7 +85,7 @@ function drawCampaignMenu(){
 const krkStart=start,krkStage=startStage;
 start=function(){const before=credits;krkStart();if(credits<before){rocketsOff=false;diveBombs=[];sticks=[];const first=CAMPAIGNS[campaignPick].first;if(first!==1)startStage(first)}};
 startStage=function(n){
-  krkStage(n);rocketsOff=n>=20;diveClock=7;diveBombs=[];sticks=[];
+  krkStage(n);rocketsOff=n>=22;diveClock=7;diveBombs=[];sticks=[];
   if(n<=8)return;
   weaponPower=Math.max(2,weaponPower);ammo=Math.max(8,ammo);const name=document.querySelector('h1');if(name)name.textContent='PZL P.11c';
   if(n!==STAGE_KRAKOW)return;

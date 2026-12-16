@@ -92,15 +92,20 @@ function vehiclesTick(dt){
     if(v.x<-80||v.x>680||v.y>860){v.dead=true;v.gone=true}}
   // strafing: the Mustang's guns hit what is on the road under the bullets; armour shrugs them off
   for(const b of bullets){if(b.y<-50)continue;for(const v of vehicles){if(v.dead||Math.abs(b.x-v.x)>13||Math.abs(b.y-v.y)>17)continue;
-    b.y=-100;v.flash=.08;if(v.armored){if(!warnedArmour){warnedArmour=true;label(v.x,v.y-26,'PANCERZ — UŻYJ BOMB (B)','#ffe09a')}if(typeof hitSpark==='function')hitSpark(v.x,v.y);break}
+    b.y=-100;v.flash=.08;if(v.armored){if(!warnedArmour&&!b.rocket&&!b.frag){warnedArmour=true;label(v.x,v.y-26,'PANCERZ — BOMBY (B) ALBO RAKIETY (R)','#ffe09a')}if(typeof hitSpark==='function')hitSpark(v.x,v.y);break}
     v.hp--;if(v.hp<=0)vehicleDown(v,'guns');break}}
   vehicles=vehicles.filter(v=>!v.dead);
   for(const w of wrecks44){w.age+=dt;w.y+=dy}wrecks44=wrecks44.filter(w=>w.y<860&&w.age<40);
 }
-// bombs (and rockets, which detonate too) wreck anything near; armour needs a bomb, a Tiger two
+// bombs wreck anything near; armour needs a bomb, a Tiger two. Rockets are weaker: two hits for a tank,
+// six for a Tiger, with and without a boss up. Rockets on the Polish Mustangs are an arcade addition.
 const w44Detonate=detonate;
 detonate=function(x,y,radius,damageBoss,source){w44Detonate(x,y,radius,damageBoss,source);
-  if(!onGround44())return;for(const v of vehicles)if(!v.dead&&Math.hypot(v.x-x,v.y-y)<(radius||60)+10){v.hp-=v.kind==='tiger'?1:2;v.flash=.15;if(v.hp<=0)vehicleDown(v,'bomb');else label(v.x,v.y-20,'TIGER TRAFIONY · JESZCZE RAZ!','#ffe09a')}};
+  if(!onGround44()||(is44()&&rocketBlasting))return;for(const v of vehicles)if(!v.dead&&Math.hypot(v.x-x,v.y-y)<(radius||60)+10){v.hp-=v.kind==='tiger'?1:2;v.flash=.15;if(v.hp<=0)vehicleDown(v,'bomb');else label(v.x,v.y-20,'TIGER TRAFIONY · JESZCZE RAZ!','#ffe09a')}};
+
+const ROCKET_TANK=.5,ROCKET_TIGER=.34,w44Rocket=rocketGround;
+rocketGround=function(x,y){w44Rocket(x,y);if(!is44()||!onGround44())return;
+  for(const v of vehicles)if(!v.dead&&Math.hypot(v.x-x,v.y-y)<ROCKET_RADIUS){v.hp-=v.kind==='tiger'?ROCKET_TIGER:v.armored?ROCKET_TANK:2;v.flash=.15;if(v.hp<=.001)vehicleDown(v,'rocket')}};
 
 // ---- Normandia: columns on the two roads
 // The columns keep to the painted roads: once the picture is loaded each road is traced down it,
@@ -141,7 +146,7 @@ function spawnArmour(){
     label(300,330,'KOLUMNA PANCERNA NA OBU DROGACH · BOMBY!')}
   else{boss={x:-500,y:0,hp:100,max:100,fire:1,aircraft:false,kind:'final44',name:'TIGERY NA MACZUGĘ',reward:9000,age:0,total:4};
     [-1,0,1].forEach((s,i)=>addVehicle('tiger',300+s*130,-40-i*40,0,0,{final44:true,assault:true,speed:26,stopAt:110}));addVehicle('flak',300,-150,0,0,{final44:true,assault:true,speed:26,stopAt:160});
-    label(300,330,'TIGERY IDĄ NA WZGÓRZE · TYLKO BOMBY JE ZATRZYMAJĄ');if(ammo<6)ammo=6}
+    label(300,330,'TIGERY IDĄ NA WZGÓRZE · BOMBY (B) I RAKIETY (R)');if(ammo<6)ammo=6}
   sound(120,.6,'sawtooth');
 }
 
@@ -263,7 +268,7 @@ startStage=function(n){
   if(n===STAGE_NORM||n===STAGE_FAL)ammo=Math.max(ammo,8);
   if(n===STAGE_WAW44){ammo=14;if(typeof rocketsOff!=='undefined'){rocketsWere=rocketsOff;rocketsOff=true}}
   label(300,520,n===STAGE_WAW44?'HANDLEY PAGE HALIFAX · 1586 ESKADRA':'NORTH AMERICAN MUSTANG III');
-  statusEl.textContent=({[STAGE_NORM]:'VI 1944 · Normandia — rozbij kolumny na drogach; czołgi tylko bombami (B)',[STAGE_V1]:'VII 1944 · V-1 lecą na Londyn — zestrzel z dystansu albo przewróć skrzydłem, lecąc obok',
+  statusEl.textContent=({[STAGE_NORM]:'VI 1944 · Normandia — rozbij kolumny na drogach; czołgi bombami (B) albo rakietami (R)',[STAGE_V1]:'VII 1944 · V-1 lecą na Londyn — zestrzel z dystansu albo przewróć skrzydłem, lecąc obok',
     [STAGE_FAL]:'VIII 1944 · Falaise — zatrzymaj natarcia na Maczugę na dole ekranu',[STAGE_WAW44]:'VIII 1944 · Noc nad Warszawą — zrzucaj zasobniki (B) na znaki powstańców, unikaj reflektorów'})[n];
 };
 const w44Start=start;

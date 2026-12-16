@@ -44,3 +44,7 @@ foes=[];zones=[];containers=[];spawnBoss();for(let i=0;i<60*20&&boss;i++){calm()
 assert.ok(finale&&finale.rows.some(r=>/ZASOBNIKI DLA POWSTAŃCÓW/.test(r[0])));draw();
 // intros draw
 assert.deepEqual(Object.keys(INTRO_SCENE).map(Number),[STAGE_303A],'only the first mission in the West has a title scene');
+// Rockets: two hits for a tank, six for a Tiger, one for a lorry, the same with a boss up.
+for(const withBoss of [false,true]){state='play';startStage(STAGE_FAL);finale=null;boss=withBoss?{x:-500,y:0,hp:100,max:100,kind:'final44',total:4,age:0}:null;
+  for(const [kind,n] of [['truck',1],['tank',2],['tiger',6]]){vehicles=[];const v=addVehicle(kind,300,400,0,0);for(let i=1;i<=n;i++){assert.ok(!v.dead,kind+' hit '+i);rocketBurst({x:300,y:400},300,400)}assert.ok(v.dead,kind+' after '+n)}}
+boss=null;startStage(STAGE_WAW44);assert.equal(rocketsOff,true);

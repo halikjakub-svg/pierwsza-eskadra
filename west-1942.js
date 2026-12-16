@@ -28,6 +28,8 @@ ZONES_1920[STAGE_DIEPPE]=[[0,'LA MANCHE','FLOTA DESANTOWA'],[16,'NAD KANAŁEM','
 ZONES_1920[STAGE_TUNIS]=[[0,'TUNEZJA','POLOWE LOTNISKO'],[16,'NAD WADI','WOLNE POLOWANIE'],[34,'NAD FRONTEM','NASZE STANOWISKA · SCENERIA WYMYŚLONA']];
 scenes1920[STAGE_DIEPPE]=paintedScene('assets/dieppe-1942-v1.jpg',-150,null);
 scenes1920[STAGE_TUNIS]=paintedScene('assets/tunezja-1943-v1.jpg',-150,null);
+// men from the sunk craft, in three dinghies between the ships (the rescue itself is in wybrzeze-1939.js)
+RESCUE_AT[STAGE_DIEPPE]=[[70,1200],[385,830],[230,640]];
 const is42=()=>stage===STAGE_DIEPPE||stage===STAGE_TUNIS;
 const w42Player=spriteSources.player,w42Foe=spriteSources.foe;
 spriteSources.player=()=>is42()&&spitArt.sprite?[spitArt.sprite,68]:w42Player();
@@ -107,7 +109,7 @@ startStage=function(n){
   w42Stage(n);if(!is42()){guards=[];drops42=[];return}
   placeGuards(n);
   label(300,520,n===STAGE_DIEPPE?'SUPERMARINE SPITFIRE · POLSKIE SKRZYDŁO':'SUPERMARINE SPITFIRE · CYRK SKALSKIEGO');
-  statusEl.textContent=n===STAGE_DIEPPE?'19 VIII 1942 · Osłaniaj flotę pod Dieppe — czerwony krąg to okręt, na który idzie bombowiec':'IV 1943 · Tunezja — Stuki nurkują na nasze stanowiska, zestrzel je przed zrzutem';
+  statusEl.textContent=n===STAGE_DIEPPE?'19 VIII 1942 · Osłaniaj flotę pod Dieppe — czerwony krąg to okręt, na który idzie bombowiec; zielony krąg to rozbitkowie':'IV 1943 · Tunezja — Stuki nurkują na nasze stanowiska, zestrzel je przed zrzutem';
 };
 const w42Start=start;
 start=function(){guards=[];drops42=[];w42Start()};

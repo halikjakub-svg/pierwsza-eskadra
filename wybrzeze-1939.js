@@ -54,11 +54,12 @@ advanceStage=function(){
 };
 const coastStage=startStage;
 // Anchored to the water on the bay side of the scrolling peninsula.
-const helStations=[[48,2170],[65,1530],[46,1030]],helHold=2.25,helRadius=58;
+// Other missions over water put their own three places here: x, and y on the painted strip 900 wide.
+const RESCUE_AT={[STAGE_HEL]:[[48,2170],[65,1530],[46,1030]]},helHold=2.25,helRadius=58;
 let helBoats=[],helSaved=0;
 function helBoatY(boat){return boat.y+coastDy()}
 function helRescueTick(dt){
-  if(stage!==STAGE_HEL||paused||boss||finale||dt<=0||!scenes1920[stage].ready)return;
+  if(!helBoats.length||paused||boss||finale||dt<=0||!scenes1920[stage].ready)return;
   for(const boat of helBoats){
     const y=helBoatY(boat);
     if(boat.saved||y<115||y>730)continue;
@@ -66,13 +67,13 @@ function helRescueTick(dt){
     boat.progress=clamp(boat.progress+dt*(inside?1:-.45),0,helHold);
     if(boat.progress<helHold-1e-8)continue;
     boat.saved=true;helSaved++;score+=500;
-    label(164,clamp(y-50,135,675),'URATOWANO '+helSaved+'/'+helBoats.length+'  +500','#adffbc');
+    label(Math.max(164,boat.x),clamp(y-50,135,675),'URATOWANO '+helSaved+'/'+helBoats.length+'  +500','#adffbc');
     sound(880,.18,'triangle',.05);
     if(helSaved===helBoats.length&&typeof award==='function'&&!inPractice())award('angel');
   }
 }
 function drawHelRescue(){
-  if(stage!==STAGE_HEL||boss||finale||!scenes1920[stage].ready)return;
+  if(!helBoats.length||boss||finale||!scenes1920[stage].ready)return;
   for(const boat of helBoats){
     const y=helBoatY(boat);
     if(boat.saved||y<115||y>730)continue;
@@ -93,7 +94,7 @@ function drawHelRescue(){
   }
 }
 startStage=function(n){
-  wpLast=null;helSaved=0;helBoats=n===STAGE_HEL?helStations.map(([x,y])=>({x,y,progress:0,saved:false})):[];
+  wpLast=null;helSaved=0;helBoats=(RESCUE_AT[n]||[]).map(([x,y])=>({x,y,progress:0,saved:false}));
   coastStage(n);coastBombs=[];coastShells=[];coastTracers=[];coastAA=0;coastSupply=0;if(!isCoast())return;
   hull=Math.min(100,hull+40);ammo=Math.max(ammo,8);if(n!==STAGE_WESTERPLATTE&&n!==STAGE_HEL)return;
   label(300,520,n===STAGE_HEL?'PZL P.11c · 3 WRZEŚNIA 1939':'PZL P.11c · 2 WRZEŚNIA 1939');
@@ -372,14 +373,15 @@ function drawCoastMarks(){
 const coastUpdate=update;
 update=function(dt){
   coastUpdate(dt);
+  if(state==='play'&&player)helRescueTick(dt);
   if(!isCoast()||state!=='play'||!player)return;
   // water and the defenders' own ground: nothing of the enemy's is dug in here
   if(typeof ground!=='undefined'){ground.length=0;if(typeof troops!=='undefined'){troops.length=0;trenches.length=0}}
-  tickCoastFire(dt);tickShipAA(dt);helRescueTick(dt);
+  tickCoastFire(dt);tickShipAA(dt);
 };
 const coastBackground=background;
-background=function(){coastBackground();if(state!=='play'||!isCoast())return;
-  ctx.save();ctx.beginPath();ctx.rect(0,fieldTop(),W,800-fieldTop());ctx.clip();drawCoastGround();drawHelRescue();ctx.restore()};
+background=function(){coastBackground();if(state!=='play'||!isCoast()&&!helBoats.length)return;
+  ctx.save();ctx.beginPath();ctx.rect(0,fieldTop(),W,800-fieldTop());ctx.clip();if(isCoast())drawCoastGround();drawHelRescue();ctx.restore()};
 const coastDraw=draw;
 draw=function(){
   coastDraw();

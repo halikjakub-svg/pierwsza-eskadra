@@ -399,7 +399,7 @@ draw=function(){
     });
     ctx.font='bold 14px Arial';ctx.fillStyle='#d5dfce';
     const names=earned.map(id=>medalById(id).name.split(' · ')[0]);
-    const rescue=typeof helSaved==='number'&&stage===STAGE_HEL;
+    const rescue=typeof helBoats!=='undefined'&&helBoats.length>0;
     if(rescue)ctx.fillText('URATOWANI  '+helSaved+'/3  ·  '+(helSaved*500)+' pkt',106,py+93,184);
     if(!rescue||names.length)ctx.fillText(names.length?names.join('  ·  '):'PODSUMOWANIE MISJI',rescue?302:106,py+93,rescue?192:388);
     ctx.restore();

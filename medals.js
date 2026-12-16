@@ -5,7 +5,7 @@
 // The drawings follow each decoration and its ribbon: raised rims, polished metal, enamel, eagle, monograms.
 const MEDALS_KEY='gunbus1915.medals',CAREER_KEY='gunbus1915.careerKills',KW_KILLS=20,DFC_KILLS=10,ML_KILLS=500,KW_MAX=4;
 const MEDALS=[
-  {id:'angel',name:'Anioł przestworzy',why:'uratuj wszystkich trzech rozbitków w jednym locie nad Helem',max:1,
+  {id:'angel',name:'Anioł przestworzy',why:'uratuj wszystkich trzech rozbitków w jednym locie',max:1,
    ribbon:['#146451','#fff1ca',.18],shape:'rescue',metal:['#ffe099','#97662a']},
   {id:'kw',name:'Krzyż Walecznych',why:KW_KILLS+' zestrzeleń w jednym etapie',max:KW_MAX,
    ribbon:['#b3202f','#f4f0e6',.14],shape:'pattee',metal:['#b98a4e','#6e4e26']},
