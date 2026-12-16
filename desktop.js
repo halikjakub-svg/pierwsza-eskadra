@@ -308,7 +308,7 @@ body.dfly #lpanel{grid-column:1;justify-self:end;align-items:center;text-align:c
     }else{
       body=`<div class="box"><h4 class="wl-h">NAJLEPSI PILOCI · WSZYSCY GRACZE</h4><div class="grid3 wl">${CAMPAIGNS.map((cc,j)=>`<div class="rec"><h5>${esc(cc.name)}</h5>${worldListHtml(j,'Jeszcze nikt nie zapisał wyniku. Twój może być pierwszy.')}</div>`).join('')}</div><h4 class="wl-h">TWOJE WYNIKI · TA PRZEGLĄDARKA</h4><div class="grid3">${CAMPAIGNS.map((cc,j)=>{const l=recordLists[j]||[];return `<div class="rec"><h5>${esc(cc.name)}</h5>${l.length?`<ol>${l.map((r,q)=>`<li><span>${q+1}. ${esc(r.name)}</span><em>${String(r.score).padStart(7,'0')}</em></li>`).join('')}</ol>`:'<p>Jeszcze brak wyników.</p>'}</div>`}).join('')}</div><div style="padding:0 20px 20px;max-width:420px">${pilotBox()}</div>${CAMPAIGNS.map((_,j)=>missionRecordsHtml(j)).join('')}</div>`;
     }
-    home.innerHTML=`<div class="frame">${body}<footer class="game-contact">Kontakt i uwagi do gry: <a href="mailto:halik.jakub@gmail.com">halik.jakub@gmail.com</a> · <a href="https://www.youtube.com/@PierwszaEskadra" target="_blank" rel="noopener">▶ YouTube</a></footer></div>`;
+    home.innerHTML=`<div class="frame">${body}<footer class="game-contact">Kontakt i uwagi do gry: <a href="mailto:halik.jakub@gmail.com">halik.jakub@gmail.com</a><br><a href="https://www.youtube.com/@PierwszaEskadra" target="_blank" rel="noopener">YouTube</a> · <a href="https://www.facebook.com/profile.php?id=61597488121034" target="_blank" rel="noopener">Facebook</a></footer></div>`;
   }
   home.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
     try{if(typeof unlockSamples==='function')unlockSamples()}catch{}try{if(typeof musicGesture==='function')musicGesture()}catch{}
