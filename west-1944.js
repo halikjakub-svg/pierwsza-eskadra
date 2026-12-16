@@ -21,9 +21,9 @@
 const STAGE_NORM=20.8125,STAGE_V1=20.875,STAGE_FAL=20.9375,STAGE_WAW44=20.96875;
 const NORM_ROADS=[40,552],NORM_SEED=[169,684],VEH_PTS={truck:250,flak:400,tank:600,tiger:1200,cart:150},REACH_LIMIT=99;
 const V1_SHOT=400,V1_TIP=800,V1_BLAST=78,V1_SALVO=10,BALLOON_Y=742;
-const HILL={x:300,y:722,hp:8},HILL_BONUS=6000,ZONE_PTS=600,ZONE_R=44,WAW_FINAL=4;
+const HILL={x:300,y:722,hp:8},HILL_BONUS=6000,ZONE_PTS=600,ZONE_R=44,WAW_FINAL=5;
 let vehicles=[],reached=0,wrecks44=[],v1s={shot:0,tipped:0,london:0,balloon:0},hill44=null,assaultClock=6,fleeClock=4,
-    zones=[],containers=[],delivered=0,lost44=0,beams=[],flak44=[],caught=0,nfClock=14,zoneClock=3,tailClock=0,column44=0,group44=0,warnedArmour=false;
+    zones=[],containers=[],delivered=0,lost44=0,beams=[],flak44=[],caught=0,nfClock=14,tailClock=0,column44=0,group44=0,warnedArmour=false;
 const newGroup44=n=>{const id='g44_'+(++group44);groups[id]={remaining:n,missed:false};return id};
 Object.assign(aircraftCatalog,{
   'mustang-iii':{name:'North American Mustang III',wingspanMeters:11.28,lengthMeters:9.83,art:'assets/mustang-topdown-v1.png',service:'Royal Air Force',verification:'Generated plan view of the type; markings and invasion stripes are an artistic interpretation'},
@@ -187,21 +187,38 @@ function v1Tick(dt){
 function spawnSalvo(){boss={x:-500,y:0,hp:100,max:100,fire:1,aircraft:false,kind:'final44',name:'SALWA V-1',reward:9000,age:0,sent:0,clock:1,total:V1_SALVO};label(300,330,'SALWA Z WYRZUTNI · DZIESIĘĆ BOMB NA LONDYN');sound(120,.6,'sawtooth')}
 
 // ================= Warszawa 1944: zones, containers, searchlights, flak, night fighters
-function spawnZone(final){zones.push({x:rand(110,490),y:-60,hit:false,final:!!final,age:0});}
-function dropContainer(x,y){containers.push({x,y,age:0,life:1.5,sway:rand(0,6)});sound(240,.1,'triangle',.03)}
+// The signs lie on the map: the first are in sight from the start, the rest come down with the ground, each
+// within reach of the one before. The sight runs ahead of the nose, so the Halifax never hides its target,
+// and a container lands on the spot of ground the sight lay on when B was pressed: no lead to work out.
+const SIGHT_AHEAD=140,ZONE_GAP=76,ZONE_FIRST=330,ZONE_LOST=650,FINAL_BURN=8,CONT_TIME=1.2,BULL_R=17,BULL_PTS=300,STREAK_PTS=100,HEAVY_44=.68;
+let zoneX=300,zoneAhead=ZONE_FIRST,dropStreak=0;
+const sight44=()=>({x:player.x,y:Math.max(150,player.y-SIGHT_AHEAD)});
+const zoneLive=z=>!z.hit&&!z.missed;
+const zoneUnder=(x,y)=>zones.filter(z=>zoneLive(z)&&Math.hypot(z.x-x,z.y-y)<ZONE_R).sort((p,q)=>Math.hypot(p.x-x,p.y-y)-Math.hypot(q.x-x,q.y-y))[0];
+function spawnZone(final,y=-60){
+  const step=rand(90,190),side=zoneX<220?1:zoneX>380?-1:Math.random()<.5?1:-1;zoneX=clamp(zoneX+side*step,100,500);
+  const z={x:zoneX,y,hit:false,final:!!final,age:0};zones.push(z);return z}
+function dropContainer(x,y,fx=x,fy=y){containers.push({x,y,fx,fy,age:0,life:CONT_TIME,sway:rand(0,6)});sound(240,.1,'triangle',.03)}
+function landContainer(c){
+  c.done=true;const z=zoneUnder(c.x,c.y),k=double>0?2:1;
+  if(!z){lost44++;dropStreak=0;label(c.x,c.y-20,'ZASOBNIK W RĘKACH NIEMCÓW','#ff9a7a');return}
+  z.hit=true;z.cheer=0;delivered++;dropStreak++;const bull=Math.hypot(z.x-c.x,z.y-c.y)<BULL_R,extra=Math.min(5,dropStreak-1)*STREAK_PTS,p=(ZONE_PTS+(bull?BULL_PTS:0)+extra)*k;score+=p;
+  label(clamp(c.x,150,450),c.y-26,(bull?'W SAM KRZYŻ +':'ZRZUT DLA POWSTAŃCÓW +')+p,bull?'#ffe09a':'#a7e0b0');if(dropStreak>1)label(clamp(c.x,150,450),c.y-4,'SERIA ×'+dropStreak,'#ffe09a');sound(bull?880:660,.16,'triangle',.05);
+}
+function loseZone(z,text){z.missed=true;dropStreak=0;label(clamp(z.x,120,480),Math.min(z.y,700)-10,text,'#ff9a7a')}
 function zonesTick(dt){
   nightSkyTick(dt);
-  const dy=scroll44(dt)||40*dt;
-  for(const z of zones){z.y+=dy;z.age+=dt}
-  for(const c of containers){c.age+=dt;c.y+=dy;
-    if(c.age>=c.life&&!c.done){c.done=true;const z=zones.find(z=>!z.hit&&Math.hypot(z.x-c.x,z.y-c.y)<ZONE_R);
-      if(z){z.hit=true;delivered++;const p=ZONE_PTS*(double>0?2:1);score+=p;label(c.x,c.y-20,'ZRZUT DLA POWSTAŃCÓW +'+p,'#a7e0b0')}
-      else{lost44++;label(c.x,c.y-20,'ZASOBNIK W RĘKACH NIEMCÓW','#ff9a7a')}}}
+  const dy=scroll44(dt);zoneAhead+=dy;
+  // keep the map stocked to just above the screen, with signs that will still come into reach before the finale
+  if(!boss&&!finale){const speed=typeof stageScrollSpeed==='function'?stageScrollSpeed():18;while(zoneAhead>-80&&zoneAhead+(45-t)*speed>300){spawnZone(false,zoneAhead);zoneAhead-=ZONE_GAP}}
+  for(const z of zones){z.y+=dy;z.age+=dt;if(z.hit)z.cheer+=dt;
+    if(!zoneLive(z))continue;
+    if(z.final){z.burn-=dt;if(z.burn<=0&&!containers.some(c=>!c.done))loseZone(z,'OGNISKA ZGASŁY')}
+    else if(z.y>ZONE_LOST)loseZone(z,'ZNAK MINIĘTY')}
+  for(const c of containers){c.age+=dt;c.y+=dy;if(c.age>=c.life&&!c.done)landContainer(c)}
   containers=containers.filter(c=>c.age<c.life+1.2&&c.y<860);
-  for(const z of zones)if(z.y>820&&!z.hit&&!z.missed){z.missed=true}
-  zones=zones.filter(z=>z.y<880);
-  if(!boss&&!finale&&t<currentBattle.bossEntrySeconds-3){zoneClock-=dt;if(zoneClock<=0){zoneClock=rand(3.4,4.6);spawnZone()}
-    nfClock-=dt;if(nfClock<=0){nfClock=rand(11,15);spawnNightFighter()}}
+  zones=zones.filter(z=>z.y<880&&!(z.final&&z.missed));
+  if(!boss&&!finale&&t<currentBattle.bossEntrySeconds-3){nfClock-=dt;if(nfClock<=0){nfClock=rand(11,15);spawnNightFighter()}}
 }
 // The night sky over a bomber (Warsaw 1944, Dresden 1945): searchlights, the flak they bring, and
 // the tail gunner's own fire at a night fighter closing from behind.
@@ -209,11 +226,11 @@ function nightSkyTick(dt){
   const dy=scroll44(dt)||40*dt;
   // searchlights: beams from the ground sweeping the sky; held in one, the flak finds you
   for(const b of beams){b.y+=dy*.5;b.a=b.base+Math.sin(t*b.speed+b.phase)*b.swing}
-  if(beams.length<3&&Math.random()<dt*.5){const base=-Math.PI/2+rand(-.35,.35);beams.push({x:rand(40,560),y:820,base,a:base,swing:rand(.35,.6),speed:rand(.5,.9),phase:rand(0,6),len:760})}
+  if(beams.length<2&&Math.random()<dt*.5){const base=-Math.PI/2+rand(-.35,.35);beams.push({x:rand(40,560),y:820,base,a:base,swing:rand(.35,.6),speed:rand(.5,.9),phase:rand(0,6),len:760})}
   beams=beams.filter(b=>b.y<900);
   const inBeam=beams.some(b=>{const dx=player.x-b.x,dy=player.y-b.y,d=Math.hypot(dx,dy),a=Math.atan2(dy,dx);let da=Math.abs(a-b.a);if(da>Math.PI)da=2*Math.PI-da;return d<b.len&&da<.075+18/Math.max(d,1)});
   caught=inBeam?caught+dt:Math.max(0,caught-dt*1.5);
-  if(caught>.7&&Math.random()<dt*2.4)flak44.push({x:player.x+rand(-50,50)+(keys.d?30:keys.a?-30:0),y:player.y+rand(-60,30),age:0,life:.75});
+  if(caught>1&&Math.random()<dt*2.4)flak44.push({x:player.x+rand(-50,50)+(keys.d?30:keys.a?-30:0),y:player.y+rand(-60,30),age:0,life:.75});
   for(const f of flak44){f.age+=dt;if(f.age>=f.life&&!f.done){f.done=true;burst(f.x,f.y,10);if(Math.hypot(f.x-player.x,f.y-player.y)<30)hurt()}}
   flak44=flak44.filter(f=>f.age<f.life+.5);
   // the tail gunner fires by himself at a night fighter closing from behind
@@ -233,15 +250,16 @@ function nfMove(e,dt){
   if(e.y<-80){e.hp=0;e.y=-999}
 }
 function spawnFinalDrop(){boss={x:-500,y:0,hp:100,max:100,fire:1,aircraft:false,kind:'final44',name:'OSTATNI ZRZUT · STARE MIASTO',reward:9000,age:0,sent:0,clock:.5,total:WAW_FINAL};
-  label(300,330,'STARE MIASTO · CZTERY ZNAKI W RZĘDZIE');if(ammo<WAW_FINAL+2)ammo=WAW_FINAL+2;sound(120,.6,'sawtooth')}
+  label(300,330,'STARE MIASTO · ZNAKI PALĄ SIĘ KRÓTKO — ZDĄŻ ZE ZRZUTEM');for(const z of zones)if(zoneLive(z))z.missed=true;zones=zones.filter(z=>z.hit);if(ammo<WAW_FINAL+3)ammo=WAW_FINAL+3;sound(120,.6,'sawtooth')}
 
 // ================= the final phase and the tally
 function tickFinal44(b,dt){
   b.age+=dt;
   if(stage===STAGE_V1){b.clock-=dt;if(b.sent<V1_SALVO&&b.clock<=0){b.clock=b.sent%2?1.5:.35;warnV1(b.sent%2?rand(320,520):rand(80,280),true);b.sent++}
     const alive=foes.filter(e=>e.salvo&&e.hp>0&&e.y>-900).length+v1Warn.length;b.hp=Math.max(0,100*(1-(b.sent-alive)/V1_SALVO));if(b.sent>=V1_SALVO&&!alive)endMission44(b)}
-  else if(stage===STAGE_WAW44){b.clock-=dt;if(b.sent<WAW_FINAL&&b.clock<=0){b.clock=1.6;spawnZone(true);b.sent++}
-    const left=zones.filter(z=>z.final&&!z.hit&&!z.missed).length;b.hp=Math.max(0,100*(1-(b.sent-left)/WAW_FINAL));
+  else if(stage===STAGE_WAW44){b.clock-=dt;const left=zones.filter(z=>z.final&&zoneLive(z)).length;
+    // one sign at a time, lit within reach of the last; the next one as soon as it is served or burnt out
+    if(b.sent<WAW_FINAL&&!left&&b.clock<=0){const z=spawnZone(true,rand(270,520));z.burn=FINAL_BURN;b.sent++;b.clock=.7;return}b.hp=Math.max(0,100*(1-(b.sent-left)/WAW_FINAL));
     if(b.sent>=WAW_FINAL&&!left&&!containers.some(c=>!c.done))endMission44(b)}
   else{const left=vehicles.filter(v=>v.final44&&!v.dead).length;b.hp=Math.max(0,100*left/b.total);
     if(stage===STAGE_FAL&&hill44&&hill44.hp<=0){endMission44(b);return}
@@ -257,7 +275,7 @@ function endMission44(b){
 }
 
 // ================= hooks
-function reset44(){vehicles=[];reached=0;wrecks44=[];v1s={shot:0,tipped:0,london:0,balloon:0};hill44=null;assaultClock=6;fleeClock=4;zones=[];containers=[];delivered=0;lost44=0;beams=[];flak44=[];caught=0;nfClock=14;zoneClock=2;tailClock=0;tracers44=[];normClock=3;v1Clock=2;v1Warn=[];buzzClock=0;warnedArmour=false}
+function reset44(){vehicles=[];reached=0;wrecks44=[];v1s={shot:0,tipped:0,london:0,balloon:0};hill44=null;assaultClock=6;fleeClock=4;zones=[];containers=[];delivered=0;lost44=0;beams=[];flak44=[];caught=0;nfClock=14;tailClock=0;tracers44=[];normClock=3;zoneX=300;zoneAhead=ZONE_FIRST;dropStreak=0;v1Clock=2;v1Warn=[];buzzClock=0;warnedArmour=false}
 let rocketsWere=null;
 const w44Stage=startStage;
 startStage=function(n){
@@ -266,10 +284,10 @@ startStage=function(n){
   if(!is44())return;
   if(n===STAGE_FAL)hill44={hp:HILL.hp,flash:0};
   if(n===STAGE_NORM||n===STAGE_FAL)ammo=Math.max(ammo,8);
-  if(n===STAGE_WAW44){ammo=14;if(typeof rocketsOff!=='undefined'){rocketsWere=rocketsOff;rocketsOff=true}}
+  if(n===STAGE_WAW44){ammo=18;if(typeof rocketsOff!=='undefined'){rocketsWere=rocketsOff;rocketsOff=true}}
   label(300,520,n===STAGE_WAW44?'HANDLEY PAGE HALIFAX · 1586 ESKADRA':'NORTH AMERICAN MUSTANG III');
   statusEl.textContent=({[STAGE_NORM]:'VI 1944 · Normandia — rozbij kolumny na drogach; czołgi bombami (B) albo rakietami (R)',[STAGE_V1]:'VII 1944 · V-1 lecą na Londyn — zestrzel z dystansu albo przewróć skrzydłem, lecąc obok',
-    [STAGE_FAL]:'VIII 1944 · Falaise — zatrzymaj natarcia na Maczugę na dole ekranu',[STAGE_WAW44]:'VIII 1944 · Noc nad Warszawą — zrzucaj zasobniki (B) na znaki powstańców, unikaj reflektorów'})[n];
+    [STAGE_FAL]:'VIII 1944 · Falaise — zatrzymaj natarcia na Maczugę na dole ekranu',[STAGE_WAW44]:'VIII 1944 · Noc nad Warszawą — zgraj celownik przed samolotem z krzyżem ognisk i naciśnij B, unikaj reflektorów'})[n];
 };
 const w44Start=start;
 start=function(){reset44();w44Start()};
@@ -282,10 +300,10 @@ update=function(dt){
   if(!busy)pos44={x:player.x,y:player.y};
   const drops=typeof dropped!=='undefined'?dropped.length:0;
   w44Update(dt);if(busy||state!=='play')return;
-  // the Halifax is heavy: it answers the stick at about half the speed of a fighter
-  if(stage===STAGE_WAW44&&pos44){player.x=pos44.x+(player.x-pos44.x)*.5;player.y=Math.max(380,pos44.y+(player.y-pos44.y)*.5)}
+  // the Halifax is heavy: it answers the stick at two thirds of the speed of a fighter
+  if(stage===STAGE_WAW44&&pos44){player.x=pos44.x+(player.x-pos44.x)*HEAVY_44;player.y=Math.max(400,pos44.y+(player.y-pos44.y)*HEAVY_44)}
   // B over Warsaw drops a container on a parachute, not a bomb
-  if(stage===STAGE_WAW44&&typeof dropped!=='undefined'&&dropped.length>drops){for(const d of dropped.splice(drops))dropContainer(d.x,d.y+15)}
+  if(stage===STAGE_WAW44&&typeof dropped!=='undefined'&&dropped.length>drops){for(const d of dropped.splice(drops)){const s=sight44();dropContainer(s.x,s.y,d.x,d.y)}}
   if(stage!==STAGE_NORM&&stage!==STAGE_FAL&&typeof ground!=='undefined'){ground.length=0;if(typeof troops!=='undefined'){troops.length=0;trenches.length=0}}
   if(finale)return;
   if(stage===STAGE_NORM)traceRoads();
@@ -345,21 +363,31 @@ background=function(){
     for(let k=0;k<6;k++){const x=50+k*100+Math.sin(t*.6+k)*4;ctx.strokeStyle='rgba(60,60,60,.5)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x,BALLOON_Y+6);ctx.lineTo(x+6,BALLOON_Y+40);ctx.stroke();
       ctx.fillStyle='#b8bcb4';ctx.beginPath();ctx.ellipse(x,BALLOON_Y,8,15,0,0,7);ctx.fill();ctx.fillStyle='#8d918a';ctx.fillRect(x-7,BALLOON_Y+9,14,3)}}
   if(stage===STAGE_WAW44){
-    for(const z of zones){if(z.hit){ctx.fillStyle='rgba(167,224,176,.35)';ctx.beginPath();ctx.arc(z.x,z.y,ZONE_R*.6,0,7);ctx.fill();continue}
+    for(const z of zones){if(z.missed)continue;if(z.hit){const k=Math.min(1,z.cheer/.6);ctx.fillStyle='rgba(167,224,176,.3)';ctx.beginPath();ctx.arc(z.x,z.y,ZONE_R*.6,0,7);ctx.fill();if(k<1){ctx.strokeStyle=`rgba(190,255,200,${1-k})`;ctx.lineWidth=3;ctx.beginPath();ctx.arc(z.x,z.y,ZONE_R*(.5+k),0,7);ctx.stroke()}continue}
       // the insurgents' signal: fires laid out in a cross, flickering
       for(const [dx,dy] of [[0,0],[-22,0],[22,0],[0,-22],[0,22]]){const f=.7+.3*Math.sin(t*14+dx+dy*2);ctx.fillStyle=`rgba(255,${150+40*f|0},60,${.85*f})`;ctx.beginPath();ctx.arc(z.x+dx,z.y+dy,4+2*f,0,7);ctx.fill();ctx.fillStyle='rgba(255,170,70,.12)';ctx.beginPath();ctx.arc(z.x+dx,z.y+dy,13,0,7);ctx.fill()}
-      ctx.strokeStyle=z.final?'rgba(255,224,154,.6)':'rgba(255,224,154,.35)';ctx.lineWidth=1.5;ctx.setLineDash&&ctx.setLineDash([5,6]);ctx.beginPath();ctx.arc(z.x,z.y,ZONE_R,0,7);ctx.stroke();ctx.setLineDash&&ctx.setLineDash([])}
-    for(const c of containers){const a=clamp(c.age/c.life,0,1);if(a<1){const s=1.4-a*.6;ctx.fillStyle='rgba(235,235,225,.85)';ctx.beginPath();ctx.arc(c.x+Math.sin(c.sway+c.age*3)*4,c.y-8*s,9*s,Math.PI,0);ctx.fill();ctx.fillStyle='#3a3a30';ctx.fillRect(c.x-2.5,c.y-2,5,10)}
+      ctx.strokeStyle=z.final?'rgba(255,224,154,.6)':'rgba(255,224,154,.35)';ctx.lineWidth=1.5;ctx.setLineDash&&ctx.setLineDash([5,6]);ctx.beginPath();ctx.arc(z.x,z.y,ZONE_R,0,7);ctx.stroke();ctx.setLineDash&&ctx.setLineDash([]);
+      if(z.final){const k=clamp(z.burn/FINAL_BURN,0,1);ctx.strokeStyle=k<.35?'#ff7a50':'#ffe09a';ctx.lineWidth=4;ctx.beginPath();ctx.arc(z.x,z.y,ZONE_R+7,-Math.PI/2,-Math.PI/2+Math.PI*2*k);ctx.stroke()}}
+    for(const c of containers){const a=clamp(c.age/c.life,0,1);if(a<1){const s=1.5-a*.6,x=c.fx+(c.x-c.fx)*a+Math.sin(c.sway+c.age*3)*4*a*(1-a)*4,y=c.fy+(c.y-c.fy)*a;ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.ellipse(c.x,c.y,4+a*5,3+a*3,0,0,7);ctx.fill();ctx.fillStyle='rgba(235,235,225,.9)';ctx.beginPath();ctx.arc(x,y-8*s,10*s*Math.min(1,a*3),Math.PI,0);ctx.fill();ctx.fillStyle='#8a8a74';ctx.fillRect(x-2.5*s,y-2,5*s,10*s)}
       else{ctx.fillStyle='rgba(235,235,225,.5)';ctx.beginPath();ctx.ellipse(c.x+8,c.y,9,4,.4,0,7);ctx.fill();ctx.fillStyle='#3a3a30';ctx.fillRect(c.x-3,c.y-2,6,9)}}
   }
 };
+// The bomb sight on the ground ahead: amber while searching, green and closed when the drop will land.
+function drawSight44(){
+  if(finale||!player)return;const s=sight44(),u=zoneUnder(s.x,s.y),z=u&&!containers.some(c=>!c.done&&Math.hypot(c.x-u.x,c.y-u.y)<ZONE_R)?u:null,tx=s.x>430?-1:1,col=ammo<=0?'#8d8d80':z?'#9dffb0':'#ffd98a';ctx.save();
+  ctx.strokeStyle=col;ctx.globalAlpha=.35;ctx.lineWidth=1.5;ctx.setLineDash&&ctx.setLineDash([3,7]);ctx.beginPath();ctx.moveTo(player.x,player.y-46);ctx.lineTo(s.x,s.y+26);ctx.stroke();ctx.setLineDash&&ctx.setLineDash([]);
+  ctx.globalAlpha=.95;ctx.lineWidth=z?3.5:2;ctx.beginPath();if(z)ctx.arc(s.x,s.y,24,0,7);else for(let k=0;k<4;k++){const a=k*Math.PI/2+.35;ctx.moveTo(s.x+Math.cos(a)*24,s.y+Math.sin(a)*24);ctx.arc(s.x,s.y,24,a,a+.87)}ctx.stroke();
+  ctx.lineWidth=1.5;ctx.beginPath();for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){ctx.moveTo(s.x+dx*6,s.y+dy*6);ctx.lineTo(s.x+dx*17,s.y+dy*17)}ctx.stroke();
+  if(z||ammo<=0){ctx.font='bold 13px Arial';ctx.textAlign='center';ctx.fillStyle='#08130eda';{const w=ammo<=0?132:62;ctx.fillRect(tx>0?s.x+32:s.x-32-w,s.y-11,w,22)};ctx.fillStyle=col;ctx.fillText(ammo<=0?'BRAK ZASOBNIKÓW':'ZRZUT!',s.x+tx*(32+(ammo<=0?66:31)),s.y+5)}
+  ctx.restore();
+}
 function drawNightSky(){
     // the night over everything, the searchlight beams cutting through it, and the flak bursts
     ctx.globalCompositeOperation='source-over';
     // a beam born this frame has its angle from the start; anything not finite is skipped, never thrown
     for(const b of beams){if(!Number.isFinite(b.a)||!Number.isFinite(b.y))continue;const g=ctx.createLinearGradient?ctx.createLinearGradient(b.x,b.y,b.x+Math.cos(b.a)*b.len,b.y+Math.sin(b.a)*b.len):null;if(g){g.addColorStop(0,'rgba(230,240,255,.32)');g.addColorStop(1,'rgba(230,240,255,0)');ctx.fillStyle=g}else ctx.fillStyle='rgba(230,240,255,.2)';
       ctx.beginPath();ctx.moveTo(b.x,b.y);ctx.lineTo(b.x+Math.cos(b.a-.075)*b.len,b.y+Math.sin(b.a-.075)*b.len);ctx.lineTo(b.x+Math.cos(b.a+.075)*b.len,b.y+Math.sin(b.a+.075)*b.len);ctx.closePath();ctx.fill()}
-    if(caught>.2){ctx.strokeStyle=`rgba(255,250,220,${clamp(caught,0,1)*.8})`;ctx.lineWidth=2;ctx.beginPath();ctx.arc(player.x,player.y,60,0,7);ctx.stroke();ctx.fillStyle='#ffe09a';ctx.font='bold 12px Georgia';ctx.textAlign='center';ctx.fillText('W REFLEKTORZE — ZMIEŃ KURS!',player.x,player.y-78)}
+    if(caught>.2){ctx.strokeStyle=`rgba(255,250,220,${clamp(caught,0,1)*.8})`;ctx.lineWidth=2;ctx.beginPath();ctx.arc(player.x,player.y,60,0,7);ctx.stroke();ctx.fillStyle='#ffe09a';ctx.font='bold 12px Georgia';ctx.textAlign='center';ctx.fillText('W REFLEKTORZE — ZMIEŃ KURS!',clamp(player.x,115,485),player.y-78)}
     for(const f of flak44){if(f.age<f.life){ctx.fillStyle='rgba(255,200,120,.25)';ctx.beginPath();ctx.arc(f.x,f.y,30*(f.age/f.life),0,7);ctx.fill()}else{const s=(f.age-f.life)/.5;ctx.fillStyle=`rgba(20,18,16,${.8*(1-s)})`;ctx.beginPath();ctx.arc(f.x,f.y,14+s*12,0,7);ctx.fill();if(s<.3){ctx.fillStyle='rgba(255,170,60,.9)';ctx.beginPath();ctx.arc(f.x,f.y,8,0,7);ctx.fill()}}}
     for(const tr of tracers44){ctx.strokeStyle='rgba(255,220,140,.9)';ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(tr.x,tr.y);ctx.lineTo(tr.tx,tr.ty);ctx.stroke()}
 }
@@ -368,7 +396,7 @@ draw=function(){
   w44Draw();
   if(!is44()||state!=='play'||(typeof briefing!=='undefined'&&briefing)||(typeof intro!=='undefined'&&intro))return;
   ctx.save();
-  if(stage===STAGE_WAW44)drawNightSky();
+  if(stage===STAGE_WAW44){drawNightSky();drawSight44()}
   if(stage===STAGE_V1)for(const w of v1Warn){const k=1-w.at/.85,y=94+Math.sin(t*20)*2;ctx.globalAlpha=.5+.5*Math.abs(Math.sin(t*14));ctx.fillStyle='#ff5a3c';ctx.beginPath();ctx.moveTo(w.x,y+16);ctx.lineTo(w.x-11,y);ctx.lineTo(w.x+11,y);ctx.closePath();ctx.fill();
     ctx.font='bold 10px monospace';ctx.textAlign='center';ctx.fillText('V-1',w.x,y-4);ctx.strokeStyle='rgba(255,90,60,.5)';ctx.lineWidth=1;ctx.setLineDash&&ctx.setLineDash([4,6]);ctx.beginPath();ctx.moveTo(w.x,y+20);ctx.lineTo(w.x,y+20+k*120);ctx.stroke();ctx.setLineDash&&ctx.setLineDash([]);ctx.globalAlpha=1}
   ctx.textAlign='right';ctx.font='10px monospace';

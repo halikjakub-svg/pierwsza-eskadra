@@ -60,7 +60,9 @@ function legendInList(){
 const scroll45=dt=>typeof environmentDelta==='function'?environmentDelta(t,dt):65*dt;
 // Pathfinders' markers: a ring of red and green flares cascading down onto the aiming point
 function spawnMarks(n){for(let k=0;k<n;k++)marks45.push({x:rand(130,470),y:-60-k*170,age:0,hit:false,col:k%2?'#7dff8a':'#ff6a5a'})}
-function bomb45(x,y){bombs45.push({x,y,age:0,life:1.6});sound(120,.18,'triangle',.04)}
+// The bomb falls where the sight ahead of the nose lies (polish.js draws it), not under the aircraft.
+const SIGHT_45=93,bombHot45=(x,y)=>stage===STAGE_DRESDEN&&(marks45.some(m=>Math.hypot(m.x-x,m.y-y)<MARK_R)||flak45.some(g=>!g.dead&&Math.hypot(g.x-x,g.y-y)<FLAK_R));
+function bomb45(x,y,from=-30){bombs45.push({x,y,from,age:0,life:1.6});sound(120,.18,'triangle',.04)}
 // "Schräge Musik": a fighter slides in under the bomber; its shadow shows, then it fires straight up
 function spawnUnder(){
   const e={role:'sm45',group:'sm45',x:player.x+rand(-60,60),y:player.y+80,hp:4,age:0,fire:Infinity,speed:0,clock:2.2,move:underMove,sprite:'bf110'};
@@ -196,7 +198,7 @@ update=function(dt){
   if(typeof ground!=='undefined'){ground.length=0;if(typeof troops!=='undefined'){troops.length=0;trenches.length=0}}
   if(stage===STAGE_DRESDEN){
     if(pos45){player.x=pos45.x+(player.x-pos45.x)*.5;player.y=Math.max(380,pos45.y+(player.y-pos45.y)*.5)}
-    if(typeof dropped!=='undefined'&&dropped.length>drops)for(const d of dropped.splice(drops))bomb45(d.x,d.y+15);
+    if(typeof dropped!=='undefined'&&dropped.length>drops)for(const d of dropped.splice(drops))bomb45(d.x,d.y+15-SIGHT_45,SIGHT_45);
     if(!finale)dresdenTick(dt);
   }
   if(stage===STAGE_LEGEND&&!finale)legendTick(dt);
@@ -221,7 +223,7 @@ background=function(){
       for(let k=0;k<7;k++){const a=k*.9+m.age*.4,r=k?12+k*3:0,x=m.x+Math.cos(a)*r,y=m.y+Math.sin(a)*r,f=.7+.3*Math.sin(t*16+k);
         ctx.fillStyle=m.col;ctx.globalAlpha=.85*f;ctx.beginPath();ctx.arc(x,y,3+f,0,7);ctx.fill();ctx.globalAlpha=.12;ctx.beginPath();ctx.arc(x,y,14,0,7);ctx.fill()}
       ctx.globalAlpha=.4;ctx.strokeStyle=m.col;ctx.lineWidth=1.5;ctx.setLineDash&&ctx.setLineDash([5,6]);ctx.beginPath();ctx.arc(m.x,m.y,MARK_R,0,7);ctx.stroke();ctx.setLineDash&&ctx.setLineDash([]);ctx.globalAlpha=1}
-    for(const b of bombs45){const a=clamp(b.age/b.life,0,1);if(a<1){ctx.fillStyle='#1c1c1c';ctx.beginPath();ctx.ellipse(b.x,b.y-(1-a)*30,3,6-a*2,0,0,7);ctx.fill()}
+    for(const b of bombs45){const a=clamp(b.age/b.life,0,1);if(a<1){ctx.fillStyle='#1c1c1c';ctx.beginPath();ctx.ellipse(b.x,b.y+(1-a)*b.from,3,6-a*2,0,0,7);ctx.fill()}
       else{const s=(b.age-b.life)/.8;ctx.fillStyle=`rgba(255,190,110,${.6*(1-s)})`;ctx.beginPath();ctx.arc(b.x,b.y,8+s*22,0,7);ctx.fill()}}
   }
   if(stage===STAGE_LEGEND&&uboat){const u=uboat;

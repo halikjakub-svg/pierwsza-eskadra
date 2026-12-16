@@ -248,7 +248,7 @@ start=function(){const before=credits;briefStart();if(credits<before&&briefsOn&&
 // when the flight starts. SPACE cuts the voice. Both follow the master mute (M).
 // Briefings re-recorded in Jakub's own voice keep their file names; the revision makes browsers
 // (GitHub Pages lets them keep a file 10 minutes) fetch the new take. Bump it on every new take.
-const VOICE_REV={'gorlice.mp3':4,'przemysl.mp3':3,'san.mp3':4,'lawica.mp3':3,'brody.mp3':3,'lwow.mp3':3,'wkra.mp3':3,'komarow.mp3':3,'niemen.mp3':3,'radio-mission.mp3':2,'radio-campaign.mp3':2,'krakow.mp3':3,'westerplatte.mp3':3,'warszawa.mp3':3,'radomsko.mp3':3,'hel.mp3':3,'brzesko.mp3':4,'wizna.mp3':4,'bzura.mp3':3,'kresy.mp3':4,'dyw303-pierwsze.mp3':3,'dyw303-kent.mp3':3,'londyn.mp3':3,'west-dieppe.mp3':2,'west-tunezja.mp3':2,'w44-normandia.mp3':2,'w44-v1.mp3':2,'w44-falaise.mp3':2};
+const VOICE_REV={'gorlice.mp3':4,'przemysl.mp3':3,'san.mp3':4,'lawica.mp3':3,'brody.mp3':3,'lwow.mp3':3,'wkra.mp3':3,'komarow.mp3':3,'niemen.mp3':3,'radio-mission.mp3':2,'radio-campaign.mp3':2,'krakow.mp3':3,'westerplatte.mp3':3,'warszawa.mp3':3,'radomsko.mp3':3,'hel.mp3':3,'brzesko.mp3':4,'wizna.mp3':4,'bzura.mp3':3,'kresy.mp3':4,'dyw303-pierwsze.mp3':3,'dyw303-kent.mp3':3,'londyn.mp3':3,'west-dieppe.mp3':2,'west-tunezja.mp3':2,'w44-normandia.mp3':2,'w44-v1.mp3':2,'w44-falaise.mp3':2,'w44-warszawa.mp3':2};
 const voiceUrl=src=>{if(!src)return src;const v=VOICE_REV[src.split('/').pop()];return v?src+'?v='+v:src};
 const VO='assets/audio/voice/',BRIEF_VOICES={1:VO+'gorlice.mp3',[STAGE_PRZEMYSL]:VO+'przemysl.mp3',2:VO+'san.mp3',[STAGE_LAWICA]:VO+'lawica.mp3',3:VO+'brody.mp3',[STAGE_LWOW]:VO+'lwow.mp3',[STAGE_WKRA]:VO+'wkra.mp3',[STAGE_KOMAROW]:VO+'komarow.mp3',[STAGE_NIEMEN]:VO+'niemen.mp3',[STAGE_KRAKOW]:VO+'krakow.mp3',[STAGE_WARSZAWA]:VO+'warszawa.mp3',[STAGE_RADOMSKO]:VO+'radomsko.mp3',[STAGE_BZURA]:VO+'bzura.mp3'},
   briefBedFor=n=>n>8?'assets/audio/brief-bed-1939.mp3':'assets/audio/brief-bed.mp3',BED_VOLUME=.3,VOICE_DELAY=.6;
@@ -382,7 +382,7 @@ SITS[STAGE_FAL]=['20 sierpnia 1944, kocioł Falaise. Polscy pancerni są otoczen
 BRIEF_VOICES[STAGE_FAL]=VO+'w44-falaise.mp3';
 THEATRES['1944']=Object.assign({},THEATRES['1939'],{foeLabel:'',ownLabel:'trasa zrzutów z Włoch',note:'mapa poglądowa · granice z 1939 r. · trasa z Brindisi wchodzi spoza mapy'});
 BRIEFS[STAGE_WAW44]={map:'1944',at:[21.01,52.23],foe:[],own:[[[19.6,47.9],[20.4,50.0]],[[20.4,50.0],[21.0,52.15]]],lines:['1 sierpnia 1944 r. wybucha Powstanie Warszawskie.','Z Włoch, ponad 1300 km nad okupowaną Europą, lecą do Warszawy samoloty','polskiej 1586 Eskadry oraz załogi brytyjskie i południowoafrykańskie.','Zrzucają broń i leki nocą, nisko nad płonącym miastem; wielu nie wraca.'],game:'W grze: Halifax gracza, znaki i liczby zasobników są umowne.'};
-GOALS[STAGE_WAW44]=['ZRZUĆ ZASOBNIKI POWSTAŃCOM','Lecisz ciężkim Halifaxem — reaguje wolno','B — zrzut na znak z ognisk w kształcie krzyża','Reflektor naprowadza flak; strzelec ogonowy broni przed Bf 110'];
+GOALS[STAGE_WAW44]=['ZRZUĆ ZASOBNIKI POWSTAŃCOM','Zgraj celownik przed samolotem z krzyżem ognisk','Celownik zielony — zrzucaj (B)','Reflektor naprowadza flak; strzelec ogonowy broni przed Bf 110'];
 SITS[STAGE_WAW44]=['Sierpień 1944, noc nad Warszawą. Miasto płonie, trwa piąty tydzień walk.','Halifax 1586 Eskadry schodzi nisko nad Śródmieście.'];
 BRIEF_VOICES[STAGE_WAW44]=VO+'w44-warszawa.mp3';
 // X. Dresden, 13/14 February 1945, and the bonus legend

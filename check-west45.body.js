@@ -14,6 +14,7 @@ h0=stageStats.hits;invul=0;const u2=spawnUnder();u2.clock=1.2;for(let i=0;i<70;i
 flak45=[{x:300,y:300,clock:99,flash:0,aim:0,dead:false}];fbClock=99;const f0=score;bomb45(300,300);for(let i=0;i<110;i++)update(1/60);assert.equal(flakHit,1,'a bomb silences a flak battery');assert.ok(flak45[0].dead);assert.ok(score>=f0+FLAK_PTS);assert.equal(beams.length,0,'no searchlights over Dresden');
 spawnBoss();assert.equal(boss.kind,'final45');assert.equal(marks45.length,DRESDEN_SETS);
 const m=marks45[0];m.y=300;const s0=score;bomb45(m.x,m.y);for(let i=0;i<110;i++)update(1/60);assert.equal(onMark,1);assert.ok(score>=s0+MARK_PTS);
+/* B puts the bomb where the sight ahead of the nose lies */{bombs45=[];player.x=300;player.y=600;bombCooldown=0;keys.b=true;calm();update(1/60);keys.b=false;const b=bombs45[0];assert.ok(Math.abs(b.x-player.x)<2&&Math.abs(b.y-(player.y-93))<3,'on the sight '+(b.y-player.y));bombs45=[]}
 bomb45(20,700);for(let i=0;i<110;i++)update(1/60);assert.equal(offMark,1);
 for(const k of marks45)k.y=900;marks45=[];bombs45=[];calm();update(1/60);update(1/60);assert.equal(boss.phase,'home');
 boss.clock=.02;calm();update(1/60);update(1/60);assert.ok(finale&&finale.phase==='tally','home again');assert.ok(finale.rows.some(r=>/ZNACZNIKI/.test(r[0])));draw();

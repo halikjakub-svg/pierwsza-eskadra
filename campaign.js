@@ -136,7 +136,7 @@ function drawHud(){
   if(clear){const g=ctx.createLinearGradient(0,0,0,96);g.addColorStop(0,'rgba(10,18,14,.62)');g.addColorStop(.75,'rgba(10,18,14,.42)');g.addColorStop(1,'rgba(10,18,14,0)');ctx.fillStyle=g;ctx.fillRect(0,0,W,96);ctx.shadowColor='#000';ctx.shadowBlur=8}
   else{ctx.fillStyle='#0f1a14';ctx.fillRect(0,0,W,86);ctx.fillStyle='#b69a5a66';ctx.fillRect(0,85,W,1);ctx.fillStyle='#b69a5a22';ctx.fillRect(0,51,W,1)}
   ctx.textAlign='left';ctx.fillStyle='#b6a274';ctx.font='10px monospace';ctx.fillText('ETAP '+info.roman+' · '+info.date,16,18);
-  ctx.fillStyle='#e8d8ae';ctx.font='bold 19px Georgia';ctx.fillText(info.title,16,41);
+  ctx.fillStyle='#e8d8ae';ctx.font='bold 19px Georgia';ctx.fillText(info.title,16,41,226);
   ctx.textAlign='center';ctx.fillStyle='#8e9b84';ctx.font='10px monospace';ctx.fillText('WYNIK',300,18);
   ctx.fillStyle='#ffe09a';ctx.font='bold 24px monospace';ctx.fillText(String(score).padStart(7,'0'),300,43);
   ctx.textAlign='right';ctx.fillStyle='#8e9b84';ctx.font='10px monospace';ctx.fillText('KREDYTY '+credits,584,18);

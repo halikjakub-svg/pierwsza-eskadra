@@ -356,7 +356,8 @@ background=function(){
   polishBackground();ctx.globalAlpha=1;
   for(const c of craters){ctx.save();ctx.translate(c.x,c.y);ctx.scale(1,.72);drawBlob(BLOB.smoke,0,0,c.r*2,.5);drawBlob(BLOB.dust,3,-2,c.r*1.25,.55);drawBlob(BLOB.smoke,0,0,c.r*.7,.75);ctx.restore()}
   if(state!=='play'||!player)return;
-  if(ammo>0&&!finale){const sx=player.x,sy=player.y-93,hot=ground.some(g=>!g.dead&&Math.hypot(g.x-sx,g.y-sy)<100)||(boss&&Math.hypot(boss.x-sx,boss.y-sy)<190);
+  // the Halifax over Warsaw has a sight of its own (west-1944.js)
+  if(ammo>0&&!finale&&currentBattle.player!=='halifax'){const sx=player.x,sy=player.y-93,hot=(typeof bombHot45==='function'&&bombHot45(sx,sy))||ground.some(g=>!g.dead&&Math.hypot(g.x-sx,g.y-sy)<100)||(boss&&Math.hypot(boss.x-sx,boss.y-sy)<190);
     ctx.strokeStyle=hot?'#ffe2a0d9':'#efe4c04d';ctx.lineWidth=hot?1.6:1;ctx.beginPath();ctx.arc(sx,sy,10,0,7);for(const [ax,ay]of [[1,0],[-1,0],[0,1],[0,-1]]){ctx.moveTo(sx+ax*6,sy+ay*6);ctx.lineTo(sx+ax*15,sy+ay*15)}ctx.stroke()}
   const b=bakedFor('foe');
   for(const w of wrecks){const k=w.age/w.life;if(b)drawBaked(b,w.x,w.y,w.rot,{scale:1-.45*k,dark:.3+.45*k,shadow:[10*(1-k),15*(1-k)]});drawBlob(BLOB.fire,w.x,w.y,(9+Math.sin(w.age*40)*2.5)*(1-.4*k),.9,true)}

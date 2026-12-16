@@ -27,20 +27,29 @@ addVehicle('tank',HILL.x,HILL.y-90,0,0,{assault:true,speed:30,stopAt:96});for(le
 vehicles=[];spawnBoss();const tg=vehicles.find(x=>x.kind==='tiger');detonate(tg.x,tg.y,60);assert.ok(!tg.dead&&tg.hp===1,'a Tiger takes two bombs');detonate(tg.x,tg.y,60);assert.ok(tg.dead);
 for(const x of vehicles)x.dead=true;vehicles=[];update(1/60);assert.ok(finale&&finale.rows.some(r=>/MACZUGA UTRZYMANA/.test(r[0])));draw();
 // --- Warszawa
-go(STAGE_WAW44);assert.equal(currentBattle.player,'halifax');assert.equal(ammo,14);
-spawnZone();zones[0].x=300;zones[0].y=400;player.x=300;player.y=420;keys.b=true;const a0=ammo;update(1/60);keys.b=false;
-assert.equal(containers.length,1,'B drops a container');assert.equal(ammo,a0-1);containers[0].x=zones[0].x;containers[0].y=zones[0].y;
-for(let i=0;i<120;i++){calm();containers.forEach(c=>{c.x=zones[0].x;c.y=zones[0].y});update(1/60)}assert.equal(delivered,1,'delivered on the signal');
-dropContainer(50,300);for(let i=0;i<120;i++){calm();update(1/60)}assert.equal(lost44,1,'a miss falls to the Germans');
+go(STAGE_WAW44);assert.equal(currentBattle.player,'halifax');assert.equal(ammo,18);
+// signs are in sight from the first second, and each can be reached from the one before
+update(1/60);assert.ok(zones.some(z=>z.y>240&&z.y<600),'a sign at once');
+for(let i=0;i<40*60;i++){calm();foes=[];beams=[];update(1/60)}assert.ok(t<46);
+go(STAGE_WAW44);zones=[];zoneAhead=-1e6;player.x=300;player.y=560;
+const sign=(x,y)=>{const z={x,y,hit:false,final:false,age:0};zones.push(z);return z},press=()=>{bombCooldown=0;keys.b=true;calm();update(1/60);keys.b=false},wait=n=>{for(let i=0;i<n;i++){calm();foes=[];beams=[];update(1/60)}};
+// what the sight lies on is what is hit, while the ground moves and the aircraft flies on
+const z1=sign(300,sight44().y),a0=ammo,s0=score;press();assert.equal(containers.length,1,'B drops a container');assert.equal(ammo,a0-1);player.x=120;wait(100);
+assert.equal(delivered,1,'delivered on the signal');assert.ok(z1.hit&&score>=s0+ZONE_PTS+BULL_PTS,'on the cross itself');
+// a second in a row pays a streak; under the aircraft is not where it falls; a miss ends the streak
+player.x=300;player.y=560;sign(330,sight44().y);const s1=score;press();wait(100);assert.equal(delivered,2);assert.ok(score>=s1+ZONE_PTS+STREAK_PTS&&score<s1+ZONE_PTS+BULL_PTS);
+player.x=300;player.y=560;sign(300,560);press();wait(100);assert.equal(lost44,1,'a miss falls to the Germans');assert.equal(dropStreak,0);
+drawSight44();zones=[];containers=[];
 // the Halifax answers slowly
-player.x=300;player.y=500;keys.d=true;update(.1);keys.d=false;assert.ok(player.x-300<20,'heavy: '+(player.x-300));
+player.x=300;player.y=500;keys.d=true;update(.1);keys.d=false;assert.ok(player.x-300<24,'heavy: '+(player.x-300));
 // held in a searchlight: flak bursts come
 beams=[{x:player.x,y:820,base:-Math.PI/2,a:-Math.PI/2,swing:0,speed:0,phase:0,len:760}];flak44=[];for(let i=0;i<60*3;i++){calm();beams[0].x=player.x;beams[0].base=-Math.PI/2;update(1/60)}
 assert.ok(caught>.7||flak44.length>0,'searchlight brings flak');beams=[];
 // the tail gunner fires on a night fighter behind
 const nf=spawnNightFighter();nf.y=player.y+120;nf.x=player.x;let hits=0;for(let i=0;i<60*4&&nf.hp>0;i++){calm();nf.y=player.y+120;nf.x=player.x;nf.age=0;update(1/60)}
 assert.ok(nf.hp<5,'tail gunner hits');
-foes=[];zones=[];containers=[];spawnBoss();for(let i=0;i<60*20&&boss;i++){calm();for(const z of zones)if(z.final){z.hit=true}update(1/60)}
+foes=[];zones=[];containers=[];spawnBoss();let most=0,lit=0;for(let i=0;i<60*90&&boss;i++){calm();foes=[];const live=zones.filter(z=>z.final&&zoneLive(z));most=Math.max(most,live.length);for(const z of live)if(z.age>1&&boss.sent!==2){z.hit=true;z.cheer=0;lit++}if(i%30===0)draw();update(1/60)}
+assert.equal(most,1,'one sign at a time');assert.equal(lit,WAW_FINAL-1,'the one left alone burnt out');
 assert.ok(finale&&finale.rows.some(r=>/ZASOBNIKI DLA POWSTAŃCÓW/.test(r[0])));draw();
 // intros draw
 assert.deepEqual(Object.keys(INTRO_SCENE).map(Number),[STAGE_303A],'only the first mission in the West has a title scene');
