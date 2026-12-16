@@ -68,11 +68,11 @@ console.log('PASS: Kresy plays its narrated film once and stops on briefing exit
 {const before=plays;video.ended=false;s.intro={n:20.375,age:1};s.briefing={n:20.375,page:0,age:0};assert.equal(s.drawMissionIllustration(20.375,r),true);assert.equal(plays,before);s.intro=null;s.drawMissionIllustration(20.375,r);assert.equal(plays,before+1);s.briefing=null;s.update(0)}
 console.log('PASS: a film waits for the title scene to end');
 video.ended=false;s.briefing={n:20.375,page:0,age:0};s.drawMissionIllustration(20.375,r);
-assert.equal(video.loop,false);assert.equal(video.src,'assets/303-oslona-briefing-motion-v1.mp4');
+assert.equal(video.loop,false);assert.equal(video.src,'assets/303-oslona-briefing-motion-v2.mp4');
 s.briefing=null;s.update(0);assert.equal(video.paused,true);
 console.log('PASS: 303 over Kent plays its narrated film once and stops on briefing exit');
 video.ended=false;s.briefing={n:20.5,page:0,age:0};s.drawMissionIllustration(20.5,r);
-assert.equal(video.loop,false);assert.equal(video.src,'assets/londyn-briefing-motion-v1.mp4');
+assert.equal(video.loop,false);assert.equal(video.src,'assets/londyn-briefing-motion-v2.mp4');
 s.briefing=null;s.update(0);assert.equal(video.paused,true);
 console.log('PASS: London plays its narrated film once and stops on briefing exit');
 video.ended=false;s.briefing={n:2,page:0,age:0};s.drawMissionIllustration(2,r);
