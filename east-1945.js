@@ -54,6 +54,7 @@ function wolfTick(dt){
 }
 function spawnEscape(x,amber){
   const e={role:'escE',group:newGroup44(1),x,y:845,hp:amber?10:7,age:0,fire:Infinity,speed:0,move:escapeMove,sprite:'ju52',amber:!!amber};
+  if(amber&&boss)boss.crates=e;
   foes.push(e);planesSent++;return e;
 }
 function escapeMove(e,dt){
@@ -136,7 +137,8 @@ function tickBonus(b,dt){
 }
 function endBonus(b){
   if(finale)return;boss=null;hazards=[];shots=[];let rows=tallyRows(),bonus=0,head='LEGENDA SPRAWDZONA';
-  if(stage===STAGE_WOLF){const shot=5-escaped45;bonus=found45*150+shot*500;rows=rows.concat([['BUNKRY ODNALEZIONE ×'+found45,found45*150],['JU 52 ZATRZYMANE '+shot+' / 5',shot*500],['BURSZTYNOWA KOMNATA: '+(amberDown?'SKRZYNIE W JEZIORZE':'NIE WIADOMO GDZIE'),0]]);head='WILCZY SZANIEC OPUSZCZONY'}
+  // a rammed Ju 52 goes down without downFoe; one that got away is parked at y 900
+  if(stage===STAGE_WOLF){if(b.crates&&b.crates.hp<=0&&b.crates.y<850)amberDown=true;const shot=5-escaped45;bonus=found45*150+shot*500;rows=rows.concat([['BUNKRY ODNALEZIONE ×'+found45,found45*150],['JU 52 ZATRZYMANE '+shot+' / 5',shot*500],['BURSZTYNOWA KOMNATA: '+(amberDown?'SKRZYNIE W JEZIORZE':'NIE WIADOMO GDZIE'),0]]);head='WILCZY SZANIEC OPUSZCZONY'}
   else if(stage===STAGE_RIESE){bonus=adits45Closed*300;rows=rows.concat([['SZTOLNIE ZASYPANE ×'+adits45Closed,bonus],['DZWON: NIGDY GO NIE ODNALEZIONO',0]]);head='GÓRY SOWIE MILCZĄ'}
   else{const st=!!(train&&train.stopped);bonus=st?5000:0;const opened=train?train.wagons.filter(w=>w.open).map(w=>w.open):[];
     rows=rows.concat([[st?'POCIĄG ZATRZYMANY PRZED TUNELEM':'POCIĄG ZNIKNĄŁ W TUNELU',bonus],['ZŁOTO W WAGONACH: '+(opened.length?'NIE ZNALEZIONO':'NIE SPRAWDZONO'),0]]);head=st?'ZŁOTY POCIĄG ZATRZYMANY':'LEGENDA TRWA'}
