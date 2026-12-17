@@ -155,6 +155,7 @@ missionIllustrationFiles[STAGE_FAL]='assets/falaise-briefing-v1.webp';
 missionIllustrationFiles[STAGE_WAW44]='assets/warszawa44-briefing-v1.webp';
 missionIllustrationFiles[STAGE_DRESDEN]='assets/drezno-briefing-v1.webp';
 missionIllustrationFiles[STAGE_LEGEND]='assets/antarktyda-briefing-v1.webp';
+missionIllustrationFiles[STAGE_MOS]='assets/moskwa-briefing-v1.webp';
 missionIllustrationFiles[STAGE_STAL]='assets/stalingrad-briefing-v1.webp';
 missionIllustrationFiles[STAGE_KURSK]='assets/kursk-briefing-v1.webp';
 missionIllustrationFiles[STAGE_LENINO]='assets/lenino-briefing-v1.webp';
@@ -403,6 +404,10 @@ BRIEF_VOICES[STAGE_LEGEND]=VO+'w45-legenda.mp3';
 // "Na Wschodzie": Stalingrad, Kursk, Lenino, Studzianki
 THEATRES['east']={b:[19.5,46,47,56.3],shapes:[{pts:PL39,close:true,fill:'#1b2a21',color:'#6f7d6c'},...EAST_RIVERS.map(r=>({pts:r,color:'#5f8a94'}))],cities:EAST_TOWNS,
   foeLabel:'uderzenia niemieckie',ownLabel:'polskie natarcie',note:'mapa poglądowa · szary zarys: Polska w granicach z 1939 r.'};
+BRIEFS[STAGE_MOS]={map:'east',at:[37.62,55.75],foe:[[[32.2,54.8],[37.0,55.65]]],own:[],lines:['W nocy z 21 na 22 lipca 1941 r. ponad dwieście bombowców rusza na Moskwę.','Miasta bronią setki reflektorów, artyleria, balony zaporowe i 6. Korpus Myśliwski.','W listopadzie, gdy front jest tuż pod miastem, alarmy ogłaszano około 45 razy.','Nasz pilot to wymyślony Polak, który po 1939 r. trafił do ZSRR i lata w radzieckim pułku.'],game:'W grze: liczby bombowców i flary zrzucane z myśliwca są umowne.'};
+GOALS[STAGE_MOS]=['OBROŃ MOSKWĘ PRZED NALOTEM','He 111 widać w świetle: reflektor trzyma bombowiec, którego znajdzie','B zawiesza flarę, która rozświetla niebo (wraca co 11 s)','W świetle widzą też ciebie · omijaj balony zaporowe'];
+SITS[STAGE_MOS]=['Listopad 1941, noc nad Moskwą. Mróz, ani jednego światła w oknach.','Jak-1 krąży nad dachami. Z ciemności dochodzi warkot silników.'];
+BRIEF_VOICES[STAGE_MOS]=VO+'e41-moskwa.mp3';
 BRIEFS[STAGE_STAL]={map:'east',at:[44.5,48.7],foe:[[[40.6,48.3],[44.2,48.7]]],own:[],lines:['Jesienią 1942 r. Armia Czerwona okrąża pod Stalingradem niemiecką 6. Armię.','Luftwaffe próbuje ją zaopatrywać z powietrza: Ju 52 lądują w kotle wśród śnieżyc.','Most powietrzny dowozi ułamek potrzeb; 2 lutego 1943 r. 6. Armia kapituluje.','Nasz pilot to wymyślony Polak, który po 1939 r. trafił do ZSRR i lata w radzieckim pułku.'],game:'W grze: liczby samolotów, śnieżyce i punktacja są umowne.'};
 GOALS[STAGE_STAL]=['PRZERWIJ MOST POWIETRZNY','Ju 52 nadlatują z tyłu, od dołu ekranu','Każdy, który ucieknie górą, dowiózł zaopatrzenie do kotła','W śnieżycy widać tylko to, co blisko samolotu'];
 SITS[STAGE_STAL]=['Styczeń 1943, step pod Stalingradem. Mróz i śnieżyca za śnieżycą.','Jak-1 startuje z polowego lotniska na polowanie na transportowce.'];
@@ -423,7 +428,7 @@ BRIEF_VOICES[STAGE_STUD]=VO+'e42-studzianki.mp3';
 // whole line also lowered names ("stacji słotwina"), so names, abbreviations and Roman numerals come back.
 const PROPER_WORDS=new Set(('górę cmentarną sanem brodami lwowa wkrą komarowem grodnem frankfurcie kraków krakowa warszawę warszawy warszawa radomskiem bzurze bzura '+
   'słotwina słotwiny brzesko londyn londynem londynu blenheimy maczugi mierieję mieriei studzianek studzianki anglię dieppe skalskiego normandia falaise drezno '+
-  'stalingrad kursk lenino gorlice brody lwów komarów niemnem przemyśl ławica radomsko kresy wisłą wisłę szaniec szańcu szańca prochorowka trigubowa trigubowej wiarusa wiarus').split(' '));
+  'moskwa moskwę kreml stalingrad kursk lenino gorlice brody lwów komarów niemnem przemyśl ławica radomsko kresy wisłą wisłę szaniec szańcu szańca prochorowka trigubowa trigubowej wiarusa wiarus').split(' '));
 function plSentence(s,everyWord){
   const lower=String(s||'').toLocaleLowerCase('pl');
   return lower.replace(/[^\s]+/g,(w,at)=>{const bare=w.replace(/[.,:;!?„”"()]/g,'');

@@ -4,8 +4,8 @@ const go=n=>{finale=null;boss=null;credits=1;start();startStage(n);briefing=null
 const run=(s,f)=>{for(let i=0;i<60*s;i++){update(1/60);calm();if(f&&f())break}};
 const EC=CAMPAIGNS.find(c=>c.id==='1942'),ei=CAMPAIGNS.indexOf(EC);
 draw();assert.ok(!EC.stages.includes(STAGE_WOLF),'bonus hidden before Studzianki');
-finished[ei]=STAGE_STUD;draw();assert.deepEqual(EC.stages.slice(4),[STAGE_WOLF,STAGE_RIESE,STAGE_GOLD]);
-assert.equal(missionState(ei,4),'next');assert.equal(missionState(ei,6),'next','bonuses open together');
+finished[ei]=STAGE_STUD;draw();assert.deepEqual(EC.stages.slice(5),[STAGE_WOLF,STAGE_RIESE,STAGE_GOLD]);
+assert.equal(missionState(ei,5),'next');assert.equal(missionState(ei,7),'next','bonuses open together');
 markCleared(ei,STAGE_WOLF);assert.ok(campaignDone(ei),'a bonus never moves the finished mark');
 for(const s of BONUS_E)assert.ok(BRIEFS[s]&&GOALS[s]&&SITS[s]&&BRIEF_VOICES[s]&&STAGE_INFO[s]&&THEATRES[BRIEFS[s].map]);
 // --- Wolf's Lair

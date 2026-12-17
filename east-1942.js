@@ -16,7 +16,8 @@
 //     Panthers come at them, Stukas dive on them. One crew, "Wiarus", is the brigade's legend in
 //     this game (invented; the real Studzianki also lives on in a famous TV series, not used here).
 // History and fiction are told apart in each briefing; numbers, placements and points are arcade.
-const STAGE_STAL=22.25,STAGE_KURSK=22.5,STAGE_LENINO=22.75,STAGE_STUD=22.875;
+// The campaign opens with Moscow, 1941 (moskwa-1941.js).
+const STAGE_MOS=22.125,STAGE_STAL=22.25,STAGE_KURSK=22.5,STAGE_LENINO=22.75,STAGE_STUD=22.875;
 const EAST=[STAGE_STAL,STAGE_KURSK,STAGE_LENINO,STAGE_STUD],isEast=()=>EAST.includes(stage);
 const PTAB_REARM=4.5,PTAB_REARM_TO=8,LINE_Y=748,STORM_EVERY=[13,17],STORM_LEN=6,PTAB_N=12,INF_GOAL=300,WIARUS='WIARUS';
 let rearmClock=4.5,transports=0,delivered42=0,storm=0,stormClock=10,ju52Clock=3,wedgeClock=5,broke=0,allies=[],duel=[],ptabs=[],infantry=[],nests=[],
