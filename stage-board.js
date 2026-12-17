@@ -2,6 +2,8 @@
 // Shared mission bests ("Rekord eskadry"). Each new personal best of a mission waits in a queue
 // until the pilot has a nick (leaderboard.js keeps it), then goes to Supabase in one batch.
 // The stage records table shows, under each mission, the best entry of all players.
+// The database keeps stage numbers to two decimals (20.625 comes back as 20.63), so look them up that way.
+const stageKey=s=>String(Math.round(+s*100)/100);
 let stageBest=null;   // {"1.5":{name,score,kills}}, null until loaded
 (()=>{
   const QUEUE='gunbus1915.stageBoard.queue',SEEDED='gunbus1915.stageBoard.seeded',headers={apikey:WORLD_KEY};
@@ -17,7 +19,7 @@ let stageBest=null;   // {"1.5":{name,score,kills}}, null until loaded
     try{
       const r=await fetch(`${WORLD_URL}/stage_best?select=stage,name,score,kills`,{headers});
       if(!r.ok)throw r.status;const rows=await r.json(),best={};
-      if(Array.isArray(rows))for(const x of rows)if(x&&validNick(x.name)&&Number.isFinite(x.score))best[String(+x.stage)]={name:x.name,score:x.score,kills:x.kills};
+      if(Array.isArray(rows))for(const x of rows)if(x&&validNick(x.name)&&Number.isFinite(x.score))best[stageKey(x.stage)]={name:x.name,score:x.score,kills:x.kills};
       stageBest=best;worldStamp++;
     }catch{}
   }
@@ -41,7 +43,7 @@ let stageBest=null;   // {"1.5":{name,score,kills}}, null until loaded
     const html=localHtml(i),me=pilotNick();
     // Under each mission name: the squadron record, i.e. the best of all players.
     return html.replace(/(<th scope="row"><small>MISJA (\d+)<\/small>)([^<]*)<\/th>/g,(m,head,k,name)=>{
-      const s=CAMPAIGNS[i].stages[+k-1],b=stageBest&&stageBest[String(s)];
+      const s=CAMPAIGNS[i].stages[+k-1],b=stageBest&&stageBest[stageKey(s)];
       if(stageBest===null)return m;
       const line=b?`<span class="squad${b.name===me?' me':''}">Rekord eskadry: ${esc(b.name)} · ${b.score.toLocaleString('pl-PL')}</span>`:'<span class="squad">Rekord eskadry: —</span>';
       return `${head}${name}${line}</th>`;

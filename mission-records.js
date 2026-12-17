@@ -14,6 +14,9 @@ const missionRecordStartStage=startStage;
 startStage=function(n){const result=missionRecordStartStage(n);resetMissionRecord();return result};
 const missionRecordStartRun=start;
 start=function(){const result=missionRecordStartRun();if(state==='play')resetMissionRecord();return result};
+// A continue wipes the score: from then on the mission counts from zero, not from the points it began with.
+const missionRecordAction=arcadeAction;
+arcadeAction=function(){const before=state,result=missionRecordAction();if(before==='continue'&&state==='play')missionRecordStart=0;return result};
 function saveMissionBest(id,total,killsCount){
   const value=Math.max(0,Math.round(total-missionRecordStart));
   const old=missionRecords[id];

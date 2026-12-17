@@ -6,6 +6,7 @@ const context={localStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>stor
 // Functions are called as globals by the game.
 vm.createContext(context);
 vm.runInContext('startStage=function(n){stage=n};start=function(){score=0;state="play"};continueTally=function(){if(!finale||finale.age<1.6||state!=="play")return false;score+=finale.rows.reduce((s,r)=>s+r[1],0);finale=null;return true}',context);
+vm.runInContext('arcadeAction=function(){if(state==="continue"){score=0;state="play"}}',context);
 vm.runInContext(fs.readFileSync('mission-records.js','utf8'),context);
 const run=s=>vm.runInContext(s,context);
 run('startStage(2);score=12500;finale={phase:"tally",age:0,rows:[["BONUS",500]]};continueTally()');
@@ -18,4 +19,11 @@ run('startStage(2);score+=100;finale={phase:"tally",age:2,rows:[]};continueTally
 assert.equal(JSON.parse(storage.get('gunbus1915.missionRecords.v1'))[2].score,3000,'keep better previous result');
 run('start();startStage(3);score=200;finale={phase:"tally",age:2,rows:[["BONUS",50]]};continueTally()');
 assert.equal(JSON.parse(storage.get('gunbus1915.missionRecords.v1'))[3].score,250,'new campaign baseline resets');
+// after a continue the score starts from zero: the mission keeps what is scored from there
+run('score=90000;startStage(4);score=95000;state="continue";arcadeAction();score+=700;finale={phase:"tally",age:2,rows:[["BONUS",50]]};continueTally()');
+assert.equal(JSON.parse(storage.get('gunbus1915.missionRecords.v1'))[4].score,750,'a continue does not turn the mission record into 0');
+// the squadron board finds missions whose number the database has rounded to two decimals
+{const src=fs.readFileSync('stage-board.js','utf8'),key=vm.runInNewContext('('+src.match(/const stageKey=(.*);/)[1]+')');
+const db={10.125:'10.13',11.375:'11.38',20.375:'20.38',20.625:'20.63',20.8125:'20.81',20.875:'20.88',20.9375:'20.94',20.96875:'20.97',20.984375:'20.98',20.9921875:'20.99',22.875:'22.88',22.9375:'22.94',22.96875:'22.97',22.984375:'22.98',1.5:'1.50',20.25:'20.25'};
+for(const [s,v] of Object.entries(db))assert.equal(key(s),key(v),s);assert.equal(new Set(Object.keys(db).map(key)).size,Object.keys(db).length,'no two missions share a key')}
 console.log('Mission records: tally, campaign baseline, deduplication and best preservation OK');
