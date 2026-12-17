@@ -26,4 +26,7 @@ go(STAGE_HEL);assert.equal(currentBattle.id,'hel-1939');spawnBoss();assert.equal
 const ship=boss.targets[0];coastBombs.push({x:ship.x,y:ship.y,clock:0});calm();update(1/60);assert.equal(ship.hp,HEL_SHIP_HP-1,'a bomb hits the ship');
 boss.clock=99;foes.push({role:'cd',x:ship.x+40,y:ship.y-80,base:ship.x,hp:500,age:0,fire:Infinity,group:'t',speed:0,phase:'dive',v:0,tx:ship.x,ty:ship.y,side:1,flank:false,gun:9,rounds:0,move:()=>{}});groups.t={remaining:1,missed:true};
 let aa=0;for(let i=0;i<60;i++){calm();update(1/60);aa+=coastTracers.length}assert.ok(aa>0,'the ship AA fires at the Stuka');draw();
-foes=[];const s1=score;boss.sent=boss.total;calm();update(1/60);assert.equal(boss,null);assert.ok(score>=s1+10000+HEL_SHIP_BONUS,'reward and the ship still afloat');
+// The whole raid: pairs, quicker aircraft, over in about twenty seconds.
+{go(STAGE_HEL);t=46;bossSpawned=true;spawnBoss();let sec=0,most=0,shown=0;while(boss&&sec<90){calm();hull=100;const up=foes.filter(e=>e.role==='cd'||e.role==='cl');most=Math.max(most,up.length);shown=Math.max(shown,boss.sent);for(const e of up){e.born??=sec;if(sec-e.born>2.2&&e.hp>0){e.hp=0;downFoe(e);e.y=-999}}foes=foes.filter(e=>e.y>-900);update(1/60);sec+=1/60}
+assert.equal(boss,null,'the Hel raid ends by itself');assert.ok(finale);assert.equal(shown,HEL_RAID);assert.ok(most>=2,'pairs');assert.ok(sec>12&&sec<32,'Hel raid length '+sec)}
+go(STAGE_HEL);spawnBoss();foes=[];const s1=score;boss.sent=boss.total;calm();update(1/60);assert.equal(boss,null);assert.ok(score>=s1+10000+HEL_SHIP_BONUS,'reward and the ship still afloat');

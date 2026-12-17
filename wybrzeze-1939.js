@@ -21,8 +21,11 @@ const WP_POSTS=[[455,190],[300,300],[404,428],[532,560],[318,655]],WP_POST_HP=4,
   WP_WAVES=[{gap:2.5,groups:['dd','dd','dd']},{gap:2.9,cover:true,groups:['l','dd','l','dd','l']},{gap:3.3,cover:true,groups:['ddd','l','ddd','ddd']}],
   WP_RAID=WP_WAVES.reduce((s,w)=>s+w.groups.join('').length,0),
   WP_SHIP={x:171,y:338,len:366},WP_GUNS=[-.33,.34],WP_SHIP_HP=12,WP_BOMB=4,WP_SHIP_BONUS=3000,WP_SALVO=6.5,WP_WARN=1.7,
-  HEL_SHIPS=[{name:'WICHER',x:90,y:465,len:270},{name:'GRYF',x:162,y:470,len:240}],HEL_SHIP_HP=4,HEL_SHIP_BONUS=2500,HEL_RAID=16,
+  HEL_SHIPS=[{name:'WICHER',x:90,y:465,len:270},{name:'GRYF',x:162,y:470,len:240}],HEL_SHIP_HP=5,HEL_SHIP_BONUS=2500,
+  // Hel is a short, quick raid: what comes together (d a Stuka, l a Heinkel), faster than elsewhere on the coast
+  HEL_GROUPS=['l','dd','ld','dd','ll','dd','ld','dd'],HEL_RAID=HEL_GROUPS.join('').length,HEL_GAP=2.6,HEL_PACE=1.45,
   COAST_WARN=1.3,COAST_STUKA_HP=5,COAST_HE_HP=8,COAST_RELEASE_MIN=200;
+const coastPace=()=>stage===STAGE_HEL?HEL_PACE:1;
 let coastBombs=[],coastShells=[],coastTracers=[],coastSent=0,coastAA=0,coastSupply=0,wpLast=null;
 for(const [n,id,date,boss,fin] of [[STAGE_WESTERPLATTE,'westerplatte-1939','1939-09-02','wp-raid','Westerplatte'],[STAGE_HEL,'hel-1939','1939-09-03','hel-raid','Port wojenny Hel']])
   battles[n-1]={id,date,player:'pzl-p11c',boss,finale:fin,bossEntrySeconds:45,balance:{bossHealth:100,bombDamage:0,weakpointDamage:0,targetBossSeconds:[35,70]}};
@@ -122,7 +125,7 @@ function coastPickTarget(){const live=coastTargets().filter(g=>g.hp>0);const all
 // He 111: comes across the screen low over a target and drops a stick of three over it.
 function coastLevelMove(e,dt){
   if(e.phase==='warn'){e.clock-=dt;if(e.clock<=0)e.phase='run';e.base=e.x;return}
-  e.x+=e.dir*108*dt;e.base=e.x;
+  e.x+=e.dir*108*coastPace()*dt;e.base=e.x;
   if(e.stick===undefined)e.stick=0;
   while(e.stick<3){const p=e.tx+e.dir*(-40+e.stick*40);if(e.dir*(e.x-p)<0)break;coastBombs.push({x:p,y:e.y+rand(-6,6),clock:.6});if(e.stick===0)bombWhistle(e.tx,.8,.04);e.stick++;e.dropped=true}
   e.gun-=dt;if(e.gun<=0&&e.x>30&&e.x<570){e.gun=rand(.9,1.4);const a=Math.atan2(player.y-e.y,player.x-e.x);shots.push({x:e.x,y:e.y,vx:Math.cos(a)*165,vy:Math.sin(a)*165})}
@@ -136,9 +139,9 @@ function coastLevel(){if(coastRaidOn())boss.sent++;
 // Ju 87: dives on one target, its ring pulsing on it from the start; it lets go low enough to be seen.
 const coastRelease=e=>Math.min(e.ty-40,Math.max(e.ty-165,COAST_RELEASE_MIN));
 function coastDiveMove(e,dt){
-  if(e.phase==='dive'){const d=Math.hypot(e.tx-e.x,e.ty-e.y)||1;e.v=Math.min(e.flank?150:225,e.v+80*dt);e.x+=(e.tx-e.x)/d*e.v*dt;e.y+=(e.ty-e.y)/d*e.v*dt;
+  if(e.phase==='dive'){const d=Math.hypot(e.tx-e.x,e.ty-e.y)||1,q=coastPace();e.v=Math.min((e.flank?150:225)*q,e.v+80*q*dt);e.x+=(e.tx-e.x)/d*e.v*dt;e.y+=(e.ty-e.y)/d*e.v*dt;
     if(e.flank?d<70:e.y>=coastRelease(e)){e.phase='out';e.side=e.x<300?-1:1;coastBombs.push({x:e.tx,y:e.ty,clock:1});bombWhistle(e.tx,1,.045)}}
-  else{e.x+=e.side*230*dt;e.y-=70*dt;if(e.x<-60||e.x>660){e.hp=0;e.y=-999;coastResolved()}
+  else{e.x+=e.side*230*coastPace()*dt;e.y-=70*dt;if(e.x<-60||e.x>660){e.hp=0;e.y=-999;coastResolved()}
     e.gun-=dt;if(e.gun<=0&&e.rounds>0&&e.x>30&&e.x<570){e.gun=.14;e.rounds--;const a=Math.atan2(player.y-e.y,player.x-e.x)+rand(-.08,.08);shots.push({x:e.x,y:e.y,vx:Math.cos(a)*175,vy:Math.sin(a)*175})}}
   e.base=e.x;
 }
@@ -201,17 +204,21 @@ function wpHitShip(x,y,power){
   for(const k of WP_GUNS)explode(WP_SHIP.x,WP_SHIP.y+k*WP_SHIP.len,52,'ground');shake=Math.max(shake,10);
   label(300,300,'PANCERNIK UCISZONY +'+WP_SHIP_BONUS,'#a7e0b0');
 }
+// A pair at Hel: one Stuka for each ship, from both sides of the sky.
+function helGroup(b,group){
+  if(b.group===HEL_GROUPS.length)label(300,330,'OSTATNIA PARA STUKASÓW','#ffd27a');
+  const from=Math.random()<.5?0:1;let k=0;
+  for(const kind of group){if(kind==='l'){coastLevel();continue}
+    const live=b.targets.filter(g=>g.hp>0);coastDive(live.length?live[(from+k)%live.length]:undefined);
+    const e=foes[foes.length-1];if(group==='dd'&&!e.flank)e.x=e.base=k?rand(350,530):rand(70,250);k++}
+}
 function tickCoastRaid(b,dt){
   if(b.guns){tickWpRaid(b,dt);return}
   b.age+=dt;b.clock-=dt;
   if(b.sent<b.total){
     const active=coastAlive();
-    if(b.sent&&!active)b.clock=Math.min(b.clock,.45);
-    if(b.clock<=0&&active<3){
-      const k=b.sent+1;
-      (k%3===1?coastLevel:coastDive)();
-      b.clock=2.25-.65*k/b.total+(k%4===0?.35:0);
-    }
+    if(b.sent&&!active)b.clock=Math.min(b.clock,.2);
+    if(b.clock<=0&&active<3){helGroup(b,HEL_GROUPS[b.group++]);b.clock=HEL_GAP}
   }
   coastResolved();
   b.hp=100*Math.max(0,1-b.done/b.total);
