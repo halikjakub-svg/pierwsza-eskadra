@@ -201,8 +201,7 @@ drawVehicle=function(v){
     ctx.fillStyle='rgba(0,0,0,.35)';ctx.fillRect(-13,-9,30,24);ctx.fillStyle=v.flash>0?'#eee':'#8d8f88';ctx.strokeStyle='#2a2b27';ctx.lineWidth=1.5;ctx.fillRect(-15,-12,30,24);ctx.strokeRect(-15,-12,30,24);
     ctx.fillStyle='#3e403a';ctx.fillRect(-9,-3,18,4);if(!v.seen){ctx.strokeStyle='rgba(60,80,55,.8)';for(let i=-14;i<15;i+=5){ctx.beginPath();ctx.moveTo(i,-13);ctx.lineTo(i+6,13);ctx.stroke()}}
     if(v.flak&&v.seen){ctx.fillStyle='#2a2b27';ctx.fillRect(-1.5,-20,3,10)}ctx.restore();return}
-  if(v.kind==='adit'){ctx.save();ctx.translate(v.x,v.y);ctx.fillStyle='#6f6a60';ctx.beginPath();ctx.ellipse(0,8,24,10,0,0,7);ctx.fill();
-    ctx.fillStyle=v.flash>0?'#555':'#0d0d0c';ctx.beginPath();ctx.arc(0,0,13,Math.PI,0);ctx.lineTo(13,6);ctx.lineTo(-13,6);ctx.closePath();ctx.fill();ctx.strokeStyle='#8a8476';ctx.lineWidth=3;ctx.stroke();ctx.restore();return}
+  if(v.kind==='adit'){drawAditE(v);return}
   e45DrawVehicle(v);
 };
 function drawTrainE(){
@@ -218,14 +217,63 @@ function drawTrainE(){
   ctx.fillStyle='#55534c';ctx.beginPath();ctx.arc(TRACK_X,tr.y-14,6,0,7);ctx.fill();ctx.fillStyle='#8c1f17';ctx.fillRect(TRACK_X-14,tr.y-28,28,4);ctx.restore();
   for(const s of tr.steam){ctx.fillStyle=`rgba(230,230,225,${.5*(1-s.age/1.6)})`;ctx.beginPath();ctx.arc(s.x,s.y,5+s.age*12,0,7);ctx.fill()}
 }
+// A tunnel mouth cut into a spoil heap: concrete portal, timber props, rails and a mine cart, as in the briefing film
+function drawAditE(v){
+  ctx.save();ctx.translate(v.x,v.y);ctx.scale(1.25,1.25);const f=v.flash>0;
+  ctx.fillStyle='rgba(0,0,0,.32)';ctx.beginPath();ctx.ellipse(5,8,40,18,0,0,7);ctx.fill();
+  const hg=ctx.createLinearGradient(-30,-36,24,10);hg.addColorStop(0,'#8a857a');hg.addColorStop(.6,'#5f5a51');hg.addColorStop(1,'#3d3a34');ctx.fillStyle=hg;ctx.strokeStyle='#2c2924';ctx.lineWidth=1.2;
+  ctx.beginPath();ctx.moveTo(-38,8);ctx.lineTo(-30,-10);ctx.lineTo(-18,-26);ctx.lineTo(-4,-34);ctx.lineTo(12,-30);ctx.lineTo(26,-18);ctx.lineTo(36,-2);ctx.lineTo(38,8);ctx.closePath();ctx.fill();ctx.stroke();
+  for(const [x,y,r] of [[-26,-4,3],[-14,-20,2.5],[2,-26,3],[18,-20,2.2],[28,-4,2.8],[-32,4,2],[30,4,2.4],[8,-14,2],[-6,-12,1.8]]){ctx.fillStyle='#4a463f';ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();ctx.fillStyle='rgba(210,205,190,.5)';ctx.beginPath();ctx.arc(x-.7,y-.7,r*.45,0,7);ctx.fill()}
+  ctx.fillStyle='rgba(240,244,248,.6)';for(const [x,y,w] of [[-12,-28,6],[10,-28,5],[-26,-14,4]]){ctx.beginPath();ctx.ellipse(x,y,w,1.8,.25,0,7);ctx.fill()}
+  ctx.fillStyle=f?'#d8d2c4':'#a79f8e';ctx.strokeStyle='#4a453c';ctx.lineWidth=1.5;ctx.fillRect(-19,-16,38,24);ctx.strokeRect(-19,-16,38,24);
+  ctx.fillStyle='#8f8878';ctx.fillRect(-19,-16,38,4);
+  const gr=ctx.createLinearGradient(0,-10,0,8);gr.addColorStop(0,'#000');gr.addColorStop(1,'#1d1a16');ctx.fillStyle=gr;
+  ctx.beginPath();ctx.moveTo(-11,8);ctx.lineTo(-11,-4);ctx.arc(0,-4,11,Math.PI,0);ctx.lineTo(11,8);ctx.closePath();ctx.fill();
+  ctx.strokeStyle='#6b4a2a';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(-12,8);ctx.lineTo(-12,-9);ctx.lineTo(12,-9);ctx.lineTo(12,8);ctx.stroke();
+  ctx.strokeStyle='#4a3a2a';ctx.lineWidth=1.5;for(const x of [-5,5]){ctx.beginPath();ctx.moveTo(x,8);ctx.lineTo(x*1.8,30);ctx.stroke()}
+  ctx.strokeStyle='#5a4632';for(let y=11;y<30;y+=5){ctx.beginPath();ctx.moveTo(-7-(y-8)*.18,y);ctx.lineTo(7+(y-8)*.18,y);ctx.stroke()}
+  ctx.fillStyle='#5a3d27';ctx.strokeStyle='#22180f';ctx.lineWidth=1;ctx.fillRect(-7,15,14,9);ctx.strokeRect(-7,15,14,9);ctx.fillStyle='#3a332b';ctx.fillRect(-5,16,10,3);
+  ctx.fillStyle='#b9ab88';for(const [x,y] of [[-26,4],[-24,9],[-29,9],[24,6],[27,10]]){ctx.beginPath();ctx.ellipse(x,y,4,2.4,0,0,7);ctx.fill()}
+  ctx.restore()}
+function rivetsE(y,w,n){ctx.fillStyle='rgba(20,20,18,.75)';for(let i=0;i<n;i++){const t=-1+2*(i+.5)/n;ctx.beginPath();ctx.arc(t*w,y+Math.abs(t)*-2,1.3,0,7);ctx.fill()}}
+// Die Glocke: a riveted bell hung from a timber gantry over a shaft in a ring of concrete pillars, green light leaking out
 function drawBellE(){
-  const g=bell;if(!g)return;const k=g.rise,open=g.state==='open';
-  ctx.fillStyle='#2e2d29';ctx.beginPath();ctx.ellipse(g.x,g.y+30,56,20,0,0,7);ctx.fill();ctx.fillStyle='#0a0a09';ctx.beginPath();ctx.ellipse(g.x,g.y+30,42,14,0,0,7);ctx.fill();
+  const g=bell;if(!g)return;const k=g.rise,open=g.state==='open',t=g.pulse;
+  const glow=open?.65+.3*Math.sin(t*14):.18+.08*Math.sin(t*4);
+  ctx.save();ctx.translate(g.x,g.y+34);
+  ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.ellipse(6,8,112,48,0,0,7);ctx.fill();
+  ctx.fillStyle='#77746b';ctx.beginPath();ctx.ellipse(0,0,104,42,0,0,7);ctx.fill();ctx.fillStyle='#5c5a53';ctx.beginPath();ctx.ellipse(0,0,86,33,0,0,7);ctx.fill();
+  ctx.fillStyle='#050605';ctx.beginPath();ctx.ellipse(0,0,62,22,0,0,7);ctx.fill();
+  let gr=ctx.createRadialGradient(0,0,4,0,0,62);gr.addColorStop(0,`rgba(140,255,190,${.25+glow*.6})`);gr.addColorStop(1,'rgba(140,255,190,0)');ctx.fillStyle=gr;ctx.beginPath();ctx.ellipse(0,0,62,22,0,0,7);ctx.fill();
+  const pillars=[];for(let i=0;i<12;i++){const a=i/12*Math.PI*2;pillars.push([Math.cos(a)*96,Math.sin(a)*38])}
+  const pil=(x,y)=>{ctx.fillStyle='rgba(0,0,0,.35)';ctx.fillRect(x-4,y-14,11,18);ctx.fillStyle='#a39e90';ctx.fillRect(x-6,y-22,12,24);ctx.fillStyle='#c4bfb1';ctx.fillRect(x-6,y-22,12,4);ctx.strokeStyle='#4d4a43';ctx.lineWidth=1;ctx.strokeRect(x-6,y-22,12,24)};
+  for(const [x,y] of pillars)if(y<0)pil(x,y);
+  ctx.restore();
   for(const w of bellWaves){ctx.strokeStyle=`rgba(170,255,200,${.45*(1-w.age/2.4)})`;ctx.lineWidth=3;ctx.beginPath();ctx.arc(g.x,g.y,w.r,0,7);ctx.stroke()}
-  ctx.save();ctx.translate(g.x,g.y+30-k*30);const glow=open?.6+.3*Math.sin(g.pulse*14):.15+.1*Math.sin(g.pulse*4);
-  const gr=ctx.createRadialGradient?ctx.createRadialGradient(0,0,4,0,0,70):null;if(gr){gr.addColorStop(0,`rgba(190,255,215,${glow})`);gr.addColorStop(1,'rgba(190,255,215,0)');ctx.fillStyle=gr;ctx.beginPath();ctx.arc(0,0,70,0,7);ctx.fill()}
-  ctx.fillStyle=g.flash>0?'#fff':open?'#9a8f6c':'#5c574a';ctx.strokeStyle='#1b1a16';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-10,-30);ctx.quadraticCurveTo(-26,-24,-30,22);ctx.lineTo(30,22);ctx.quadraticCurveTo(26,-24,10,-30);ctx.closePath();ctx.fill();ctx.stroke();
-  if(open){ctx.fillStyle='rgba(200,255,220,.85)';ctx.fillRect(-30,14,60,6)}ctx.restore();
+  // the gantry legs and beam
+  ctx.save();ctx.translate(g.x,g.y);
+  // green haze
+  for(let i=0;i<6;i++){const a=t*.4+i*1.05,x=Math.cos(a)*46,y=30+Math.sin(a*1.3)*10;const h=ctx.createRadialGradient(x,y,2,x,y,34);h.addColorStop(0,`rgba(120,230,170,${.12+glow*.12})`);h.addColorStop(1,'rgba(120,230,170,0)');ctx.fillStyle=h;ctx.beginPath();ctx.arc(x,y,34,0,7);ctx.fill()}
+  for(const [w,c] of [[8,'#1c140b'],[5,'#6a4a2c']]){ctx.strokeStyle=c;ctx.lineWidth=w;for(const s of [-1,1]){ctx.beginPath();ctx.moveTo(s*80,52);ctx.lineTo(s*56,-64);ctx.lineTo(s*36,52);ctx.stroke();ctx.beginPath();ctx.moveTo(s*72,14);ctx.lineTo(s*44,14);ctx.stroke()}}
+  ctx.fillStyle='#6a4a2c';ctx.strokeStyle='#1c140b';ctx.lineWidth=2;ctx.fillRect(-66,-72,132,11);ctx.strokeRect(-66,-72,132,11);ctx.fillStyle='rgba(255,230,190,.18)';ctx.fillRect(-66,-72,132,3);
+  const by=36-k*44+(open?-6:0);// the bell climbs out of the shaft
+  ctx.save();ctx.beginPath();ctx.rect(-130,-140,260,178);ctx.clip();
+  ctx.strokeStyle='#2a2925';ctx.lineWidth=2;for(const s of [-1,0,1]){ctx.beginPath();ctx.moveTo(s*26,-60);ctx.lineTo(s*14,by-40);ctx.stroke()}
+  gr=ctx.createRadialGradient(0,by+10,6,0,by+10,90);gr.addColorStop(0,`rgba(170,255,205,${glow*.8})`);gr.addColorStop(1,'rgba(170,255,205,0)');ctx.fillStyle=gr;ctx.beginPath();ctx.arc(0,by+10,90,0,7);ctx.fill();
+  const body=ctx.createLinearGradient(-38,0,38,0);
+  if(g.flash>0){body.addColorStop(0,'#fff');body.addColorStop(1,'#ddd')}else{body.addColorStop(0,'#1d2023');body.addColorStop(.35,'#4c5157');body.addColorStop(.55,'#3a3e43');body.addColorStop(1,'#15171a')}
+  ctx.fillStyle=body;ctx.strokeStyle='#0c0d0e';ctx.lineWidth=2;
+  ctx.beginPath();ctx.moveTo(-13,by-44);ctx.quadraticCurveTo(-30,by-38,-33,by+2);ctx.quadraticCurveTo(-36,by+18,-40,by+24);ctx.lineTo(40,by+24);ctx.quadraticCurveTo(36,by+18,33,by+2);ctx.quadraticCurveTo(30,by-38,13,by-44);ctx.closePath();ctx.fill();ctx.stroke();
+  if(g.flash<=0){ctx.strokeStyle='rgba(200,215,230,.28)';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(-8,by-40);ctx.quadraticCurveTo(-20,by-20,-22,by+18);ctx.stroke()}
+  ctx.fillStyle='#2b2e32';ctx.beginPath();ctx.ellipse(0,by-45,13,5,0,0,7);ctx.fill();ctx.fillStyle='#16181a';ctx.fillRect(-4,by-54,8,9);
+  ctx.save();ctx.translate(0,by);rivetsE(-30,19,7);rivetsE(-14,26,9);rivetsE(12,34,11);ctx.restore();
+  ctx.strokeStyle=`rgba(190,255,215,${.35+glow*.65})`;ctx.lineWidth=open?4:2.5;ctx.beginPath();ctx.moveTo(-32,by-2);ctx.quadraticCurveTo(0,by+5,32,by-2);ctx.stroke();
+  ctx.fillStyle='#0b0c0d';ctx.beginPath();ctx.ellipse(0,by+24,40,7,0,0,7);ctx.fill();
+  if(open){ctx.fillStyle=`rgba(205,255,225,${.55+.35*Math.sin(t*14)})`;ctx.beginPath();ctx.ellipse(0,by+24,34,5,0,0,7);ctx.fill()}
+  ctx.restore();
+  // the front pillars stand before the bell
+  ctx.translate(0,34);for(const [x,y] of pillars)if(y>=0){ctx.fillStyle='rgba(0,0,0,.35)';ctx.fillRect(x-4,y-14,11,18);ctx.fillStyle='#a39e90';ctx.fillRect(x-6,y-22,12,24);ctx.fillStyle='#c4bfb1';ctx.fillRect(x-6,y-22,12,4);ctx.strokeStyle='#4d4a43';ctx.lineWidth=1;ctx.strokeRect(x-6,y-22,12,24)}
+  ctx.restore();
 }
 const e45Background=background;
 background=function(){e45Background();if(!isBonusE()||state!=='play')return;if(stage===STAGE_GOLD)drawTrainE();if(stage===STAGE_RIESE)drawBellE()};
