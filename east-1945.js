@@ -109,7 +109,7 @@ function spawnTrain(){
 const wagonY=i=>train.y+46+i*46;
 function trainTick(b,dt){
   const tr=train;tr.flash=Math.max(0,tr.flash-dt);
-  if(!tr.stopped&&!tr.gone){tr.y-=tr.speed*dt;if(Math.random()<dt*6)tr.steam.push({x:TRACK_X+rand(-3,3),y:tr.y-18,age:0})}
+  if(!tr.stopped&&!tr.gone){tr.y-=tr.speed*dt;if(Math.random()<dt*6)tr.steam.push({x:TRACK_X+rand(-3,3),y:tr.y-15,age:0})}
   for(const s of tr.steam){s.age+=dt;s.y+=dt*30;s.x+=dt*12}tr.steam=tr.steam.filter(s=>s.age<1.6);
   // the guns scratch the locomotive; the flak wagon fires at the Jak
   for(const u of bullets){if(Math.abs(u.x-TRACK_X)<14&&Math.abs(u.y-tr.y)<26&&!tr.stopped){u.y=-999;tr.chip=(tr.chip||0)+1;if(tr.chip>=14){tr.chip=0;tr.loco--;tr.flash=.12}}}
@@ -204,18 +204,51 @@ drawVehicle=function(v){
   if(v.kind==='adit'){drawAditE(v);return}
   e45DrawVehicle(v);
 };
+// camouflage blotches on an armoured plate, the same each frame
+function camoE(x,y,w,h,seed){ctx.save();ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip();
+  for(let i=0;i<7;i++){const r=Math.sin(seed*12.9+i*78.2)*43758.5,q=r-Math.floor(r),q2=(r*7.3)-Math.floor(r*7.3);
+    ctx.fillStyle=i%3===0?'#6e5a3a':i%3===1?'#2f3527':'#7c7b55';ctx.beginPath();ctx.ellipse(x+q*w,y+q2*h,4+q*5,6+q2*6,q*3,0,7);ctx.fill()}ctx.restore()}
+function plateE(x,y,w,h,base,seed,dead){ctx.fillStyle=dead?'#2b2824':base;ctx.strokeStyle='#14130f';ctx.lineWidth=1.5;ctx.fillRect(x,y,w,h);if(!dead)camoE(x,y,w,h,seed);ctx.strokeRect(x,y,w,h);
+  ctx.fillStyle='rgba(15,15,12,.7)';for(let yy=y+4;yy<y+h;yy+=6){ctx.fillRect(x+2,yy,1.4,1.4);ctx.fillRect(x+w-3.4,yy,1.4,1.4)}}
+// the stone portal the line runs into, towers either side and blossom in the trees, as in the briefing film
+function drawTunnelE(){
+  const x=TRACK_X,y=TUNNEL_Y;
+  ctx.fillStyle='#3f4a2e';ctx.beginPath();ctx.ellipse(x,y-26,120,44,0,0,7);ctx.fill();ctx.fillStyle='#5a5a4e';ctx.beginPath();ctx.ellipse(x,y-20,92,30,0,0,7);ctx.fill();
+  ctx.fillStyle='rgba(0,0,0,.35)';ctx.fillRect(x-56,y-14,116,26);
+  ctx.fillStyle='#8f8676';ctx.strokeStyle='#3c372f';ctx.lineWidth=1.5;ctx.fillRect(x-58,y-18,116,26);ctx.strokeRect(x-58,y-18,116,26);
+  ctx.strokeStyle='rgba(60,55,47,.6)';ctx.lineWidth=1;for(let yy=y-12;yy<y+8;yy+=6){ctx.beginPath();ctx.moveTo(x-58,yy);ctx.lineTo(x+58,yy);ctx.stroke()}
+  for(let i=0;i<9;i++){ctx.fillStyle='#a39a88';ctx.fillRect(x-56+i*13,y-23,8,6)}
+  for(const s of [-1,1]){const tx=x+s*62;ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.arc(tx+3,y-3,15,0,7);ctx.fill();ctx.fillStyle='#968c7a';ctx.strokeStyle='#3c372f';ctx.beginPath();ctx.arc(tx,y-6,14,0,7);ctx.fill();ctx.stroke();
+    ctx.fillStyle='#7d7465';ctx.beginPath();ctx.arc(tx,y-6,9,0,7);ctx.fill();for(let k=0;k<8;k++){const a=k/8*Math.PI*2;ctx.fillStyle='#a8a08e';ctx.fillRect(tx+Math.cos(a)*12-2,y-6+Math.sin(a)*12-2,4,4)}}
+  const gr=ctx.createLinearGradient(0,y-12,0,y+10);gr.addColorStop(0,'#000');gr.addColorStop(1,'#1a1814');ctx.fillStyle=gr;
+  ctx.beginPath();ctx.moveTo(x-22,y+8);ctx.lineTo(x-22,y-2);ctx.arc(x,y-2,22,Math.PI,0);ctx.lineTo(x+22,y+8);ctx.closePath();ctx.fill();ctx.strokeStyle='#b4ab97';ctx.lineWidth=2.5;ctx.stroke();
+  for(const [bx,by,r] of [[x-96,y+10,14],[x-84,y-4,11],[x+92,y+14,13],[x+102,y,10],[x-104,y+26,9]]){ctx.fillStyle='#3e5a2c';ctx.beginPath();ctx.arc(bx,by,r,0,7);ctx.fill();
+    ctx.fillStyle='rgba(250,235,240,.9)';for(let k=0;k<7;k++){const a=k*2.4;ctx.beginPath();ctx.arc(bx+Math.cos(a)*r*.6,by+Math.sin(a)*r*.6,2.2,0,7);ctx.fill()}}
+}
 function drawTrainE(){
   const tr=train;if(!tr)return;
-  if(stage===STAGE_GOLD){// the tunnel mouth the line runs into
-    ctx.fillStyle='#4b4a44';ctx.beginPath();ctx.ellipse(TRACK_X,TUNNEL_Y+4,46,22,0,Math.PI,0);ctx.fill();ctx.fillStyle='#070707';ctx.beginPath();ctx.ellipse(TRACK_X,TUNNEL_Y+6,30,16,0,Math.PI,0);ctx.fill()}
-  ctx.save();ctx.beginPath();ctx.rect(0,tr.gone?TUNNEL_Y+6:0,600,800);ctx.clip();
-  tr.wagons.forEach((w,i)=>{const y=wagonY(i);ctx.fillStyle='rgba(0,0,0,.35)';ctx.fillRect(TRACK_X-10,y-18,26,42);
-    ctx.fillStyle=w.hp<=0?'#2d2a26':w.kind==='flak'?'#5b604e':'#5f4a35';ctx.strokeStyle='#16140f';ctx.lineWidth=1.5;ctx.fillRect(TRACK_X-13,y-20,26,40);ctx.strokeRect(TRACK_X-13,y-20,26,40);
-    if(w.kind==='flak'&&w.hp>0){ctx.fillStyle='#22241d';ctx.beginPath();ctx.arc(TRACK_X,y,7,0,7);ctx.fill()}
-    if(w.kind==='gold'&&w.hp>0){ctx.fillStyle='#c9a24f';ctx.font='bold 12px Georgia';ctx.textAlign='center';ctx.fillText('?',TRACK_X,y+4)}});
-  ctx.fillStyle='rgba(0,0,0,.35)';ctx.fillRect(TRACK_X-11,tr.y-24,28,52);ctx.fillStyle=tr.flash>0?'#ddd':'#2f3230';ctx.strokeStyle='#0d0d0c';ctx.lineWidth=1.5;ctx.fillRect(TRACK_X-14,tr.y-26,28,52);ctx.strokeRect(TRACK_X-14,tr.y-26,28,52);
-  ctx.fillStyle='#55534c';ctx.beginPath();ctx.arc(TRACK_X,tr.y-14,6,0,7);ctx.fill();ctx.fillStyle='#8c1f17';ctx.fillRect(TRACK_X-14,tr.y-28,28,4);ctx.restore();
-  for(const s of tr.steam){ctx.fillStyle=`rgba(230,230,225,${.5*(1-s.age/1.6)})`;ctx.beginPath();ctx.arc(s.x,s.y,5+s.age*12,0,7);ctx.fill()}
+  if(stage===STAGE_GOLD)drawTunnelE();
+  const X=TRACK_X;ctx.save();ctx.beginPath();ctx.rect(0,tr.gone?TUNNEL_Y+8:0,600,800);ctx.clip();
+  tr.wagons.forEach((w,i)=>{const y=wagonY(i),dead=w.hp<=0;
+    ctx.fillStyle='rgba(0,0,0,.35)';ctx.fillRect(X-10,y-17,27,42);ctx.fillStyle='#1b1a17';ctx.fillRect(X-2,y-24,4,6);
+    plateE(X-13,y-20,26,40,w.kind==='flak'?'#59604a':'#5e5a42',i*3+1,dead);
+    if(w.kind==='flak'){ctx.fillStyle=dead?'#1d1b18':'#3a3c30';ctx.fillRect(X-9,y-13,18,26);
+      if(!dead){ctx.fillStyle='#b8a478';for(const [sx,sy] of [[-8,-11],[8,-11],[-8,11],[8,11],[-8,0],[8,0]]){ctx.beginPath();ctx.ellipse(X+sx,y+sy,3,2.2,0,0,7);ctx.fill()}
+        const a=Math.atan2(player.y-y,player.x-X);ctx.save();ctx.translate(X,y);ctx.rotate(a);ctx.fillStyle='#1f211b';ctx.beginPath();ctx.arc(0,0,6,0,7);ctx.fill();ctx.fillStyle='#14150f';for(const o of [-4,-1.5,1.5,4])ctx.fillRect(4,o-.8,13,1.6);ctx.restore()}}
+    else if(!dead){ctx.fillStyle='#4a4733';ctx.fillRect(X-1.5,y-19,3,38);ctx.fillStyle='#2a2820';ctx.fillRect(X-8,y-6,5,12);ctx.fillRect(X+3,y-6,5,12);
+      ctx.fillStyle='#c9a24f';ctx.font='bold 11px Georgia';ctx.textAlign='center';ctx.fillText('?',X,y-9)}
+    else{ctx.fillStyle='#111';ctx.fillRect(X-10,y-16,20,32);if(w.open){ctx.fillStyle='#7a5a34';ctx.strokeStyle='#2a1d10';ctx.lineWidth=1;for(const [cx,cy] of [[-7,-12],[1,-10],[-6,0],[2,3],[-5,9]]){ctx.fillRect(X+cx,y+cy,7,6);ctx.strokeRect(X+cx,y+cy,7,6)}}
+      ctx.fillStyle='rgba(40,38,35,.5)';ctx.beginPath();ctx.arc(X+4,y-6,9,0,7);ctx.fill()}});
+  // the armoured locomotive: plated boiler, stack and dome forward, cab aft, lamps on the buffer beam
+  const y=tr.y,fl=tr.flash>0;ctx.fillStyle='rgba(0,0,0,.35)';ctx.fillRect(X-11,y-24,29,56);
+  if(fl){ctx.fillStyle='#ddd';ctx.fillRect(X-14,y-26,28,54)}else{plateE(X-14,y-26,28,54,'#545a40',7,false)}
+  ctx.fillStyle=fl?'#eee':'#3b4030';ctx.strokeStyle='#14130f';ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(X-9,y-24);ctx.lineTo(X+9,y-24);ctx.lineTo(X+10,y+8);ctx.lineTo(X-10,y+8);ctx.closePath();ctx.fill();ctx.stroke();
+  ctx.fillStyle='#22251c';ctx.beginPath();ctx.arc(X,y-15,5.5,0,7);ctx.fill();ctx.fillStyle='#0a0a08';ctx.beginPath();ctx.arc(X,y-15,3.2,0,7);ctx.fill();
+  ctx.fillStyle='#4b5038';ctx.beginPath();ctx.arc(X,y-3,4.5,0,7);ctx.fill();ctx.strokeStyle='#1c1e16';ctx.stroke();
+  ctx.fillStyle=fl?'#eee':'#2c3024';ctx.fillRect(X-13,y+10,26,15);ctx.strokeStyle='#14130f';ctx.strokeRect(X-13,y+10,26,15);ctx.fillStyle='#11120e';ctx.fillRect(X-9,y+13,6,4);ctx.fillRect(X+3,y+13,6,4);
+  ctx.fillStyle='#2a1a12';ctx.fillRect(X-14,y-29,28,4);ctx.fillStyle=tr.stopped?'#4a4436':'#ffe7a0';for(const s of [-8,8]){ctx.beginPath();ctx.arc(X+s,y-27,2,0,7);ctx.fill()}
+  ctx.restore();
+  for(const s of tr.steam){const k=s.age/1.6;ctx.fillStyle=`rgba(${60+k*120},${60+k*118},${58+k*115},${.6*(1-k)})`;ctx.beginPath();ctx.arc(s.x,s.y,5+s.age*13,0,7);ctx.fill()}
 }
 // A tunnel mouth cut into a spoil heap: concrete portal, timber props, rails and a mine cart, as in the briefing film
 function drawAditE(v){
