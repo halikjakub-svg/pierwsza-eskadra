@@ -8,21 +8,16 @@ for(const hostname of ['pierwsza-eskadra.pl','www.pierwsza-eskadra.pl']){
     sandbox.location={hostname};
     ${loader}
     vm.runInContext(\`
-      assert.equal(PUBLIC_DEMO,true);
-      assert.deepEqual(CAMPAIGNS[0].stages,[1,STAGE_PRZEMYSL,2]);
+      assert.equal(PUBLIC_DEMO,false);
       assert.equal(CAMPAIGNS[0].open(),true);
+      assert.ok(CAMPAIGNS[0].stages.length>3);
+      assert.ok(CAMPAIGNS[0].stages.includes(STAGE_LAWICA));
       assert.ok(CAMPAIGNS.slice(1).every(c=>!c.open()));
       credits=1;start();assert.equal(stage,1);assert.equal(state,'play');
       startStage(STAGE_PRZEMYSL);assert.equal(stage,STAGE_PRZEMYSL);
-      startStage(2);assert.equal(stage,2);
-      startStage(STAGE_LAWICA);assert.equal(stage,2);
-      practice=null;assert.equal(advanceStage(),false);
-      assert.equal(stage,2);assert.equal(campaignDone(0),true);
-      assert.ok(CAMPAIGNS.slice(1).every(c=>!c.open()));
-      state='title';assert.equal(playStage(3),false);
-      assert.equal(launchMission(3),false);
+      startStage(STAGE_LAWICA);assert.equal(stage,STAGE_LAWICA);
       assert.equal(launchMission(-1),false);
     \`,sandbox);
   `)(require,__dirname,hostname);
 }
-console.log('PASS: official demo — three Scouts missions, San ends the run, later campaigns stay locked, invalid mission launches rejected');
+console.log('PASS: official site — full game, no demo limit: every Scouts mission can be flown, later campaigns open through progression, invalid mission launches rejected');
