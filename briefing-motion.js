@@ -4,6 +4,7 @@
 (()=>{
   const sources={1:'assets/gorlice-briefing-motion-v4.mp4',[STAGE_PRZEMYSL]:'assets/przemysl-briefing-motion-v2.mp4',2:'assets/san-briefing-motion-v2.mp4',[STAGE_LAWICA]:'assets/lawica-briefing-motion-v2.mp4',3:'assets/brody-briefing-motion-v2.mp4',[STAGE_LWOW]:'assets/lwow-briefing-motion-v2.mp4',[STAGE_WKRA]:'assets/wkra-briefing-motion-v2.mp4',[STAGE_NIEMEN]:'assets/niemen-briefing-motion-v2.mp4',[STAGE_KOMAROW]:'assets/komarow-briefing-motion-v2.mp4',[STAGE_BRZESKO]:'assets/brzesko-briefing-motion-v2.mp4',[STAGE_KRAKOW]:'assets/krakow-briefing-motion-v2.mp4',[STAGE_WARSZAWA]:'assets/warszawa-briefing-motion-v1.mp4',[STAGE_WESTERPLATTE]:'assets/westerplatte-briefing-motion-v1.mp4',[STAGE_HEL]:'assets/hel-briefing-motion-v1.mp4',[STAGE_RADOMSKO]:'assets/radomsko-briefing-motion-v1.mp4',[STAGE_WIZNA]:'assets/wizna-briefing-motion-v1.mp4',[STAGE_BZURA]:'assets/bzura-briefing-motion-v1.mp4',[STAGE_KRESY]:'assets/kresy-briefing-motion-v1.mp4',[STAGE_303A]:'assets/303-pierwszy-briefing-motion-v1.mp4',[STAGE_303B]:'assets/303-oslona-briefing-motion-v2.mp4',[STAGE_LONDYN]:'assets/londyn-briefing-motion-v2.mp4',[STAGE_DIEPPE]:'assets/dieppe-briefing-motion-v1.mp4',[STAGE_TUNIS]:'assets/tunezja-briefing-motion-v1.mp4',[STAGE_NORM]:'assets/normandia-briefing-motion-v1.mp4',[STAGE_V1]:'assets/v1-briefing-motion-v1.mp4',[STAGE_FAL]:'assets/falaise-briefing-motion-v1.mp4',[STAGE_WAW44]:'assets/warszawa44-briefing-motion-v1.mp4',[STAGE_DRESDEN]:'assets/drezno-briefing-motion-v1.mp4',[STAGE_LEGEND]:'assets/legenda-briefing-motion-v1.mp4'};
   let video=null,session=null,loadedStage=null;
+  const FILM_PATIENCE=3.5,FILM_FADE=.6;
   const failed=new Set();
   const reduced=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches;
   const active=()=>typeof briefing!=='undefined'&&briefing&&sources[briefing.n]&&briefing.page===0&&state==='play'&&!paused;
@@ -79,9 +80,17 @@
     }else if(video.paused&&!video.ended&&!document.hidden){
       video.muted=!voiced(n)||!audible();playClip(n);
     }
-    if(video.readyState<2||!video.videoWidth)return fallback;
+    // While the film loads the frame stays dark and the film fades in: no still picture jumping to another shot.
+    // On a slow connection the illustration steps in after a while, and the film then dissolves over it.
+    if(briefing.filmWait==null)briefing.filmWait=briefing.age;
+    const ready=video.readyState>=2&&video.videoWidth>0;
+    if(!ready&&briefing.filmAt==null&&briefing.age-briefing.filmWait>FILM_PATIENCE)briefing.filmStill=true;
+    if(ready&&briefing.filmAt==null)briefing.filmAt=briefing.age;
+    const shown=briefing.filmAt==null?0:clamp((briefing.age-briefing.filmAt)/FILM_FADE,0,1);
+    if(!briefing.filmStill&&shown<1){ctx.save();ctx.fillStyle='#0b1611';ctx.fillRect(r.x,r.y,r.w,r.h);ctx.restore()}
+    if(!ready)return briefing.filmStill?fallback:true;
     const k=Math.max(r.w/video.videoWidth,r.h/video.videoHeight),w=r.w/k,h=r.h/k;
-    ctx.drawImage(video,(video.videoWidth-w)/2,(video.videoHeight-h)/2,w,h,r.x,r.y,r.w,r.h);
+    ctx.save();ctx.globalAlpha*=shown;ctx.drawImage(video,(video.videoWidth-w)/2,(video.videoHeight-h)/2,w,h,r.x,r.y,r.w,r.h);ctx.restore();
     // A narrated film, once over, dims and lets the start button call the player.
     if(voiced(n)&&video.ended){
       if(briefing.filmEnd==null)briefing.filmEnd=briefing.age;

@@ -124,3 +124,16 @@ video.ended=false;s.briefing={n:4,page:0};s.drawMissionIllustration(4,r);assert.
 video.ended=false;s.briefing={n:5,page:0};s.drawMissionIllustration(5,r);assert.equal(video.loop,false);assert.equal(video.src,"assets/wkra-briefing-motion-v2.mp4");s.briefing=null;s.update(0);assert.equal(video.paused,true);
 
 video.ended=false;s.briefing={n:7,page:0};s.drawMissionIllustration(7,r);assert.equal(video.loop,false);assert.equal(video.src,"assets/niemen-briefing-motion-v2.mp4");s.briefing=null;s.update(0);assert.equal(video.paused,true);
+
+// the still picture never jumps to another shot: dark while loading, then a fade; on a slow line the still steps in
+{const fills=[],alphas=[];const c=s.ctx,of=c.fillRect,od=c.drawImage;
+ const dark=()=>fills.includes('#0b1611');
+ c.fillRect=()=>{fills.push(c.fillStyle)};c.drawImage=()=>{alphas.push(c.globalAlpha)};
+ const frame=age=>{fills.length=alphas.length=0;c.globalAlpha=1;s.briefing.age=age;return s.drawMissionIllustration(1.5,r)};
+ video.ended=false;video.readyState=0;s.briefing={n:1.5,page:0,age:0};
+ assert.equal(frame(0),true);assert.ok(dark(),'dark while the film loads');assert.equal(alphas.length,0);
+ video.readyState=2;frame(1);assert.equal(alphas[0],0);frame(1.3);assert.ok(Math.abs(alphas[0]-.5)<.01);frame(1.7);assert.equal(alphas[0],1);assert.ok(!dark());
+ video.readyState=0;s.briefing={n:1.5,page:0,age:0};frame(0);frame(4);assert.ok(!dark(),'a slow line shows the illustration');
+ video.readyState=2;frame(5);assert.ok(!dark(),'and the film dissolves over it');
+ c.fillRect=of;c.drawImage=od;s.briefing=null;s.update(0)}
+console.log('PASS: the film fades in from the dark, or over the illustration on a slow line');
