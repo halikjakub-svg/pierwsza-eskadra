@@ -24,6 +24,16 @@ function saveMissionBest(id,total,killsCount){
   missionRecords[id]={score:value,kills:killsCount};
   try{localStorage.setItem(MISSION_RECORDS_KEY,JSON.stringify(missionRecords))}catch{}
 }
+// The campaign result is the sum of the best missions. It stands in the player's own list as
+// "SUMA", next to the single flights, and is worked out anew each time, never stored.
+function campaignSum(i){return campaignMissions(i).reduce((sum,s)=>sum+(missionRecords[s]?missionRecords[s].score:0),0)}
+function dropSums(){for(const l of recordLists)for(let k=l.length-1;k>=0;k--)if(l[k].sum)l.splice(k,1)}
+function showSums(){dropSums();recordLists.forEach((l,i)=>{const score=campaignSum(i);if(score>0){l.push({name:'SUMA',score,sum:true});l.sort((a,b)=>b.score-a.score)}})}
+if(typeof recordLists!=='undefined'&&typeof campaignMissions==='function'){
+  const sumSaveRecord=saveRecord;saveRecord=function(){dropSums();try{return sumSaveRecord()}finally{showSums()}};
+  const sumSaveBest=saveMissionBest;saveMissionBest=function(id,total,count){sumSaveBest(id,total,count);showSums()};
+  showSums();
+}
 const missionRecordContinueTally=continueTally;
 continueTally=function(){
   const f=finale,eligible=f&&f.phase==='tally'&&state==='play'&&f.age>=1.6&&!missionRecordSaved;
@@ -35,5 +45,5 @@ continueTally=function(){
 };
 function missionRecordsHtml(i){
   const c=CAMPAIGNS[i];
-  return `<section class="mission-records"><h5>REKORDY ETAPÓW · ${esc(c.name)}</h5><p>Twoje najlepsze ukończone loty w tej przeglądarce. Punkty etapu z premią końcową; także z treningu.</p><table><thead><tr><th scope="col">Misja</th><th scope="col">Punkty</th><th scope="col">Zestrz.</th></tr></thead><tbody>${c.stages.map((s,k)=>{const r=missionRecords[s],name=(STAGE_INFO[s]||{}).title||String(s);return `<tr><th scope="row"><small>MISJA ${String(k+1).padStart(2,'0')}</small>${esc(name)}</th><td>${r?r.score.toLocaleString('pl-PL'):'—'}</td><td>${r?r.kills:'—'}</td></tr>`}).join('')}</tbody></table><p>Nowe rekordy zapisują się od teraz — wcześniejsze wyniki etapów nie były przechowywane.</p></section>`;
+  return `<section class="mission-records"><h5>REKORDY ETAPÓW · ${esc(c.name)}</h5><p>Twoje najlepsze ukończone loty w tej przeglądarce. Punkty etapu z premią końcową; także z treningu.</p><table><thead><tr><th scope="col">Misja</th><th scope="col">Punkty</th><th scope="col">Zestrz.</th></tr></thead><tbody>${c.stages.map((s,k)=>{const r=missionRecords[s],name=(STAGE_INFO[s]||{}).title||String(s);return `<tr><th scope="row"><small>MISJA ${String(k+1).padStart(2,'0')}</small>${esc(name)}</th><td>${r?r.score.toLocaleString('pl-PL'):'—'}</td><td>${r?r.kills:'—'}</td></tr>`}).join('')}</tbody>${typeof campaignMissions==='function'?`<tfoot><tr><th scope="row">SUMA · WYNIK KAMPANII</th><td>${campaignSum(i)?campaignSum(i).toLocaleString('pl-PL'):'—'}</td><td></td></tr></tfoot>`:''}</table><p>Wynik kampanii to suma najlepszych misji, więc możesz je latać po kolei albo pojedynczo. Każda poprawiona misja podnosi go także w tablicy wszystkich graczy.</p></section>`;
 }

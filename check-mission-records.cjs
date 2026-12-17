@@ -23,7 +23,12 @@ assert.equal(JSON.parse(storage.get('gunbus1915.missionRecords.v1'))[3].score,25
 run('score=90000;startStage(4);score=95000;state="continue";arcadeAction();score+=700;finale={phase:"tally",age:2,rows:[["BONUS",50]]};continueTally()');
 assert.equal(JSON.parse(storage.get('gunbus1915.missionRecords.v1'))[4].score,750,'a continue does not turn the mission record into 0');
 // the squadron board finds missions whose number the database has rounded to two decimals
-{const src=fs.readFileSync('stage-board.js','utf8'),key=vm.runInNewContext('('+src.match(/const stageKey=(.*);/)[1]+')');
+{const src=fs.readFileSync('leaderboard.js','utf8'),key=vm.runInNewContext('('+src.match(/const stageKey=(.*);/)[1]+')');
 const db={10.125:'10.13',11.375:'11.38',20.375:'20.38',20.625:'20.63',20.8125:'20.81',20.875:'20.88',20.9375:'20.94',20.96875:'20.97',20.984375:'20.98',20.9921875:'20.99',22.875:'22.88',22.9375:'22.94',22.96875:'22.97',22.984375:'22.98',1.5:'1.50',20.25:'20.25'};
 for(const [s,v] of Object.entries(db))assert.equal(key(s),key(v),s);assert.equal(new Set(Object.keys(db).map(key)).size,Object.keys(db).length,'no two missions share a key')}
+// the campaign ranking: the sum of a pilot's best missions, one row a pilot, an older better flight still counts
+{const src=fs.readFileSync('leaderboard.js','utf8').replace(/\r\n/g,'\n'),box={CAMPAIGNS:[{stages:[1,20.625],bonus:[20.9921875]}]};vm.createContext(box);
+vm.runInContext(src.slice(src.indexOf('const stageKey'),src.indexOf('// The pilot')),box);
+const out=JSON.parse(vm.runInContext(`JSON.stringify(campaignRanking(0,[{name:'OLD',score:900},{name:'ABC',score:50},{name:'ABC',score:40}],[{stage:'1.00',name:'ABC',score:100},{stage:1,name:'ABC',score:70},{stage:20.63,name:'ABC',score:200},{stage:20.99,name:'ABC',score:5},{stage:98,name:'TST',score:9999}]))`,box));
+assert.deepEqual(out,[{name:'OLD',score:900},{name:'ABC',score:305}])}
 console.log('Mission records: tally, campaign baseline, deduplication and best preservation OK');

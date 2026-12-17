@@ -19,7 +19,7 @@ const SERVICE_KEY='gunbus1915.service';
 let serviceTotal=0,serviceSeen=0,serviceSaved=0,promotion=null,promotedThisFlight=null;
 try{const v=localStorage.getItem(SERVICE_KEY);
   if(v!==null)serviceTotal=Math.max(0,+v||0);
-  else{serviceTotal=recordLists.reduce((t,l)=>t+l.reduce((a,r)=>a+r.score,0),0);localStorage.setItem(SERVICE_KEY,String(serviceTotal))}}catch{}
+  else{serviceTotal=recordLists.reduce((t,l)=>t+l.reduce((a,r)=>a+(r.sum?0:r.score),0),0);localStorage.setItem(SERVICE_KEY,String(serviceTotal))}}catch{}
 serviceSaved=serviceTotal;
 const rankOf=t=>{let k=0;for(let i=0;i<RANKS.length;i++)if(t>=RANKS[i][1])k=i;return k};
 const rankInfo=(t=serviceTotal)=>{const k=rankOf(t),next=RANKS[k+1];return{k,name:RANKS[k][0],from:RANKS[k][1],next:next?next[1]:null,nextName:next?next[0]:null,part:next?(t-RANKS[k][1])/(next[1]-RANKS[k][1]):1}};

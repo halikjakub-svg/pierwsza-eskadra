@@ -2,8 +2,6 @@
 // Shared mission bests ("Rekord eskadry"). Each new personal best of a mission waits in a queue
 // until the pilot has a nick (leaderboard.js keeps it), then goes to Supabase in one batch.
 // The stage records table shows, under each mission, the best entry of all players.
-// The database keeps stage numbers to two decimals (20.625 comes back as 20.63), so look them up that way.
-const stageKey=s=>String(Math.round(+s*100)/100);
 let stageBest=null;   // {"1.5":{name,score,kills}}, null until loaded
 (()=>{
   const QUEUE='gunbus1915.stageBoard.queue',SEEDED='gunbus1915.stageBoard.seeded',headers={apikey:WORLD_KEY};
@@ -29,7 +27,7 @@ let stageBest=null;   // {"1.5":{name,score,kills}}, null until loaded
     try{
       const rows=ids.slice(0,60).map(id=>({stage:+id,score:q[id].score,kills:q[id].kills}));
       const r=await fetch(`${WORLD_URL}/rpc/submit_stages`,{method:'POST',headers:{...headers,'Content-Type':'application/json'},body:JSON.stringify({p_name:name,p_rows:rows})});
-      if(r.ok||r.status===400){const left=queue();for(const x of rows){const k=String(x.stage);if(left[k]&&left[k].score===x.score&&left[k].kills===x.kills)delete left[k]}keepQueue(left);fetchedAt=0}
+      if(r.ok||r.status===400){const left=queue();for(const x of rows){const k=String(x.stage);if(left[k]&&left[k].score===x.score&&left[k].kills===x.kills)delete left[k]}keepQueue(left);fetchedAt=0;if(typeof worldStale==='function')worldStale()}
     }catch{}finally{sending=false}
   };
   const localBest=saveMissionBest;

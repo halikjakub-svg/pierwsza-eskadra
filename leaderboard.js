@@ -1,11 +1,24 @@
 'use strict';
 // Shared record list for all players (Supabase). The local lists in recordLists stay as they are;
-// this adds worldLists[campaign] = the ten best scores anyone has posted, and posts each saved
+// this adds worldLists[campaign] = the ten best pilots, and posts each saved
 // record. Without a connection the game simply keeps its local records.
 const WORLD_URL='https://vyszvexhoahjuxumeawq.supabase.co/rest/v1',WORLD_KEY='sb_publishable_1zXDOmniLnIEbbV8vCfmvA_b3HtGw_-';
 // null: not asked yet, false: no connection, []: nobody has posted yet
 const worldLists=CAMPAIGNS.map(()=>null);
 let worldStamp=0;
+// The database keeps stage numbers to two decimals (20.625 comes back as 20.63), so look them up that way.
+const stageKey=s=>String(Math.round(+s*100)/100);
+// A campaign's missions, bonus ones included even before this player has opened them.
+const campaignMissions=i=>{const c=CAMPAIGNS[i],extra=[...(c.bonus||[]),...(typeof west45!=='undefined'&&c===west45?[STAGE_LEGEND]:[])];return [...new Set([...c.stages,...extra])]};
+// The campaign result of each pilot: the sum of their best scores over its missions. A single
+// flight that scored more (say, from before mission bests were kept) still counts. One row a pilot.
+function campaignRanking(i,flights,missions){
+  const own=new Set(campaignMissions(i).map(stageKey)),best={},sum={};
+  for(const x of missions){const k=stageKey(x.stage);if(!own.has(k))continue;const b=best[x.name]=best[x.name]||{};b[k]=Math.max(b[k]||0,x.score)}
+  for(const n in best)sum[n]=Object.values(best[n]).reduce((a,v)=>a+v,0);
+  for(const x of flights)sum[x.name]=Math.max(sum[x.name]||0,x.score);
+  return Object.entries(sum).map(([name,score])=>({name,score})).filter(r=>r.score>0).sort((a,b)=>b.score-a.score).slice(0,10);
+}
 // The pilot's nick: the last one saved with a record. It fills the letters of the next entry
 // and signs the mission bests sent by stage-board.js.
 const PILOT_NICK='gunbus1915.pilotNick';
@@ -14,12 +27,25 @@ function pilotNick(){try{const n=localStorage.getItem(PILOT_NICK);return validNi
   const PENDING='gunbus1915.world.pending',headers={apikey:WORLD_KEY};
   const fetched=CAMPAIGNS.map(()=>0);
   const online=()=>typeof fetch==='function'&&!(typeof navigator!=='undefined'&&navigator.onLine===false);
+  const good=rows=>(Array.isArray(rows)?rows:[]).filter(x=>x&&validNick(x.name)&&Number.isFinite(x.score));
+  // Every pilot's mission results, best first, shared by all the campaign lists for a few seconds.
+  let missionsAt=0,missionsAsk=null;
+  async function askMissions(){
+    const all=[];
+    for(let from=0;from<10000;from+=1000){
+      const r=await fetch(`${WORLD_URL}/stage_scores?select=stage,name,score&order=score.desc,id.asc&limit=1000&offset=${from}`,{headers});
+      if(!r.ok)throw r.status;const rows=await r.json();all.push(...good(rows));if(!Array.isArray(rows)||rows.length<1000)break;
+    }
+    return all;
+  }
+  function missions(){if(!missionsAsk||Date.now()-missionsAt>20000){missionsAt=Date.now();missionsAsk=askMissions();missionsAsk.catch(()=>{missionsAsk=null})}return missionsAsk}
+  worldStale=function(){missionsAsk=null;CAMPAIGNS.forEach((_,i)=>{fetched[i]=0});worldStamp++};
   async function load(i){
     if(!online())return;fetched[i]=Date.now();
     try{
-      const r=await fetch(`${WORLD_URL}/scores?select=name,score&campaign=eq.${i}&order=score.desc,created_at.asc&limit=10`,{headers});
-      if(!r.ok)throw r.status;const rows=await r.json();
-      worldLists[i]=Array.isArray(rows)?rows.filter(x=>x&&validNick(x.name)&&Number.isFinite(x.score)):[];worldStamp++;
+      const [r,flown]=await Promise.all([fetch(`${WORLD_URL}/scores?select=name,score&campaign=eq.${i}&order=score.desc,created_at.asc&limit=1000`,{headers}),missions()]);
+      if(!r.ok)throw r.status;
+      worldLists[i]=campaignRanking(i,good(await r.json()),flown);worldStamp++;
     }catch{if(!worldLists[i]){worldLists[i]=false;worldStamp++}}
   }
   // Fresh enough for a minute; the records page asks for this on every draw.
@@ -54,13 +80,14 @@ function pilotNick(){try{const n=localStorage.getItem(PILOT_NICK);return validNi
   flush();
 })();
 function worldRefresh(){}
+function worldStale(){}
 // The shared list as HTML (one campaign): rows like the local lists, the player's own nick in gold.
 function worldListHtml(i,empty){
   worldRefresh(i);const w=worldLists[i];
   if(w===null)return '<p class="wl-note">Wczytuję tablicę…</p>';
   if(w===false)return '<p class="wl-note">Brak połączenia z tablicą — wyniki zapiszą się, gdy wróci internet.</p>';
   if(!w.length)return `<p class="wl-note">${empty}</p>`;
-  const mine=new Set((recordLists[i]||[]).map(r=>r.name));
+  const mine=new Set((recordLists[i]||[]).filter(r=>!r.sum).map(r=>r.name));mine.add(pilotNick());
   return `<ol>${w.map((r,q)=>`<li class="${mine.has(r.name)?'me':''}"><span>${q+1}. ${esc(r.name)}</span><em>${String(r.score).padStart(7,'0')}</em></li>`).join('')}</ol>`;
 }
 const worldSign=()=>worldStamp+':'+Math.floor(Date.now()/60000);
