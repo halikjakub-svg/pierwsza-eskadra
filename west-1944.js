@@ -29,6 +29,15 @@ Object.assign(aircraftCatalog,{
   'mustang-iii':{name:'North American Mustang III',wingspanMeters:11.28,lengthMeters:9.83,art:'assets/mustang-topdown-v1.png',service:'Royal Air Force',verification:'Generated plan view of the type; markings and invasion stripes are an artistic interpretation'},
   'halifax':{name:'Handley Page Halifax',wingspanMeters:31.75,lengthMeters:21.36,art:'assets/halifax-topdown-v1.png',service:'Royal Air Force',verification:'Generated plan view of the type; markings left out'},
   'v-1':{name:'Fieseler Fi 103 (V-1)',wingspanMeters:5.37,lengthMeters:8.32,art:'assets/v1-topdown-v1.png',service:'Germany',verification:'Generated plan view of the type'}});
+// Top-down art for ground vehicles, shared by the West and East campaigns (the same style as the 1939 convoys).
+// Each loads on first use; until it has, the old shapes below stand in.
+const ARMOUR_ART={tank:'panzer4',tiger:'tiger',panther:'panther',t34:'t34',sherman:'sherman',truck:'lorry',flak:'flak-halftrack',cart:'horse-wagon'},
+  ARMOUR_W={tank:19,tiger:22,panther:21,t34:20,sherman:18,truck:12,flak:13,cart:14},armourArt={};
+for(const k in ARMOUR_ART){armourArt[k]=artSprite('assets/'+ARMOUR_ART[k]+'-topdown-v1.png',true);spriteSources['av_'+k]=()=>[armourArt[k].sprite,ARMOUR_W[k]]}
+function drawArmour(kind,x,y,rot,o){if(!ARMOUR_ART[kind])return false;const b=bakedFor('av_'+kind);if(!b)return false;drawBaked(b,x,y,rot,o);return true}
+// a burnt-out vehicle: its own outline, blackened, still smoking for a while
+function drawWreck44(w){if(!drawArmour(w.kind,w.x,w.y,w.rot||0,{dark:.74,shadow:false})){ctx.fillStyle=w.kind==='t34'?'rgba(30,36,22,.8)':'rgba(25,22,18,.75)';ctx.fillRect(w.x-8,w.y-10,16,20)}
+  if(w.age<14){const a=(t*.7+w.x)%1;ctx.fillStyle=`rgba(40,38,36,${.3*(1-a)})`;ctx.beginPath();ctx.arc(w.x+a*20,w.y-a*50,5+a*12,0,7);ctx.fill();if(w.age<6)drawBlob(BLOB.fire,w.x,w.y,5+Math.sin(t*30+w.x)*1.5,.8,true)}}
 const mustangArt=artSprite(aircraftCatalog['mustang-iii'].art),halifaxArt=artSprite(aircraftCatalog['halifax'].art),v1Art=artSprite(aircraftCatalog['v-1'].art);
 spriteSources.mustang=()=>mustangArt.sprite?[mustangArt.sprite,68]:spriteSources.foe();
 spriteSources.halifax=()=>halifaxArt.sprite?[halifaxArt.sprite,150]:spriteSources.foe();
@@ -76,7 +85,7 @@ function spawnColumn44(road,n,kinds){
 }
 function vehicleDown(v,how){
   if(v.dead)return;v.dead=true;const pts=VEH_PTS[v.kind]||200;score+=pts*(double>0?2:1);burst(v.x,v.y,v.armored?30:18);
-  wrecks44.push({x:v.x,y:v.y,age:0,kind:v.kind});  label(v.x,v.y-14,({truck:'CIĘŻARÓWKA',flak:'FLAK',tank:'CZOŁG',tiger:'TIGER',cart:'WÓZ'})[v.kind]+' +'+pts,'#ffba70');
+  wrecks44.push({x:v.x,y:v.y,age:0,kind:v.kind,rot:v.rot});  label(v.x,v.y-14,({truck:'CIĘŻARÓWKA',flak:'FLAK',tank:'CZOŁG',tiger:'TIGER',cart:'WÓZ'})[v.kind]+' +'+pts,'#ffba70');
   if(v.kind==='flak'&&Math.random()<.5)item(v.x,v.y,'ammo');
 }
 function vehiclesTick(dt){
@@ -342,12 +351,13 @@ drawFoe=function(e){
 // ---------- drawing on the ground layer
 function drawVehicle(v){
   const hx=v.assault&&hill44?HILL.x-v.x:v.lane!==undefined?Math.sin(v.turn||0):v.vx,hy=v.assault&&hill44?HILL.y-v.y:v.lane!==undefined?Math.cos(v.turn||0):v.vy+20;
-  ctx.save();ctx.translate(v.x,v.y);ctx.rotate(Math.atan2(hy,hx)+Math.PI/2);
+  v.rot=Math.atan2(hy,hx)+Math.PI/2;if(drawArmour(v.kind,v.x,v.y,v.rot,{flash:v.flash>0?.7:0,shadow:[3,4]}))return;
+  ctx.save();ctx.translate(v.x,v.y);ctx.rotate(v.rot);
   const fl=v.flash>0;ctx.fillStyle='rgba(0,0,0,.35)';ctx.fillRect(-7,-10,19,27);ctx.strokeStyle='#15140f';ctx.lineWidth=1.5;
   if(v.kind==='truck'||v.kind==='flak'){ctx.fillStyle=fl?'#ddd':'#7a7452';ctx.fillRect(-7,-12,14,24);ctx.strokeRect(-7,-12,14,24);ctx.fillStyle=fl?'#eee':'#47473a';ctx.fillRect(-7,6,14,7);
     if(v.kind==='flak'){ctx.fillStyle='#2d2d26';ctx.beginPath();ctx.arc(0,-3,5,0,7);ctx.fill();ctx.fillRect(-1,-15,2,12)}}
   else if(v.kind==='cart'){ctx.fillStyle='#6b5233';ctx.fillRect(-6,-8,12,16);ctx.fillStyle='#3d2f1f';ctx.fillRect(-2,8,4,10)}
-  else{const big=v.kind==='tiger';ctx.fillStyle=fl?'#ddd':big?'#7d7656':'#77714f';ctx.fillRect(big?-11:-9,big?-15:-13,big?22:18,big?30:26);ctx.strokeRect(big?-11:-9,big?-15:-13,big?22:18,big?30:26);ctx.fillStyle='#2e2d24';ctx.fillRect(big?-11:-9,big?-15:-13,3,big?30:26);ctx.fillRect(big?8:6,big?-15:-13,3,big?30:26);
+  else{const big=v.kind==='tiger'||v.kind==='panther';ctx.fillStyle=fl?'#ddd':big?'#7d7656':'#77714f';ctx.fillRect(big?-11:-9,big?-15:-13,big?22:18,big?30:26);ctx.strokeRect(big?-11:-9,big?-15:-13,big?22:18,big?30:26);ctx.fillStyle='#2e2d24';ctx.fillRect(big?-11:-9,big?-15:-13,3,big?30:26);ctx.fillRect(big?8:6,big?-15:-13,3,big?30:26);
     ctx.fillStyle=big?'#4a4939':'#4f4d38';ctx.beginPath();ctx.arc(0,1,big?7:6,0,7);ctx.fill();ctx.fillRect(-1.5,big?-24:-21,3,big?20:17)}
   ctx.restore();
 }
@@ -355,13 +365,13 @@ function drawHill(){
   if(!hill44)return;const x=HILL.x,y=HILL.y;ctx.save();
   ctx.strokeStyle='rgba(225,189,109,.55)';ctx.lineWidth=2;ctx.setLineDash&&ctx.setLineDash([6,5]);ctx.beginPath();ctx.ellipse(x,y,150,46,0,0,7);ctx.stroke();ctx.setLineDash&&ctx.setLineDash([]);
   // the division's Shermans and Cromwells dug in on the hill
-  for(const [dx,dy] of [[-90,8],[-40,-14],[10,10],[60,-10],[105,6]]){ctx.save();ctx.translate(x+dx,y+dy);ctx.fillStyle=hill44.flash>0?'#e8dcc0':'#4f5a3a';ctx.fillRect(-8,-11,16,22);ctx.fillStyle='#33402a';ctx.beginPath();ctx.arc(0,2,5,0,7);ctx.fill();ctx.fillRect(-1.3,-18,2.6,14);ctx.restore()}
+  for(const [dx,dy] of [[-90,8],[-40,-14],[10,10],[60,-10],[105,6]]){if(drawArmour('sherman',x+dx,y+dy,0,{flash:hill44.flash>0?.6:0,shadow:[3,4]}))continue;ctx.save();ctx.translate(x+dx,y+dy);ctx.fillStyle=hill44.flash>0?'#e8dcc0':'#4f5a3a';ctx.fillRect(-8,-11,16,22);ctx.fillStyle='#33402a';ctx.beginPath();ctx.arc(0,2,5,0,7);ctx.fill();ctx.fillRect(-1.3,-18,2.6,14);ctx.restore()}
   ctx.fillStyle='#e1bd6d';ctx.font='bold 11px Georgia';ctx.textAlign='center';ctx.fillText('MACZUGA · WZG. 262',x,y+40);ctx.restore();
 }
 const w44Background=background;
 background=function(){
   w44Background();if(!is44()||state!=='play')return;
-  for(const w of wrecks44){ctx.fillStyle='rgba(25,22,18,.75)';ctx.fillRect(w.x-8,w.y-10,16,20);if(w.age<14){const a=(t*.7+w.x)%1;ctx.fillStyle=`rgba(40,38,36,${.3*(1-a)})`;ctx.beginPath();ctx.arc(w.x+a*20,w.y-a*50,5+a*12,0,7);ctx.fill()}}
+  for(const w of wrecks44)drawWreck44(w);
   if(stage===STAGE_FAL)drawHill();
   for(const v of vehicles)drawVehicle(v);
   if(stage===STAGE_V1){ // the barrage balloons on their cables

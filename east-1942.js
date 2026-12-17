@@ -245,7 +245,7 @@ detonate=function(x,y,radius,damageBoss,source){e42Detonate(x,y,radius,damageBos
   if(!isEast()||stage===STAGE_STAL)return;for(const v of vehicles)if(!v.dead&&Math.hypot(v.x-x,v.y-y)<(radius||60)+10){const heavy=v.kind==='tiger'||v.kind==='panther';v.hp-=heavy?1:2;v.flash=.15;if(v.hp<=0)vehicleDown(v,'bomb');else label(v.x,v.y-20,(v.kind==='panther'?'PANTERA':'TIGER')+' TRAFIONY · JESZCZE RAZ!','#ffe09a')}};
 const e42VehDown=vehicleDown;
 vehicleDown=function(v,how){if(v.dead)return;if(v.armored&&v.enemyE){eastKills.armour++;if(stage===STAGE_KURSK&&Math.random()<.4)item(v.x,v.y,'ammo')}
-  if(v.kind==='panther'||v.kind==='nest'){v.dead=true;const pts=VEH_PTS[v.kind];score+=pts*(double>0?2:1);burst(v.x,v.y,v.kind==='nest'?14:30);wrecks44.push({x:v.x,y:v.y,age:0,kind:v.kind});label(v.x,v.y-14,(v.kind==='nest'?'GNIAZDO KM':'PANTERA')+' +'+pts,'#ffba70');return}
+  if(v.kind==='panther'||v.kind==='nest'){v.dead=true;const pts=VEH_PTS[v.kind];score+=pts*(double>0?2:1);burst(v.x,v.y,v.kind==='nest'?14:30);wrecks44.push({x:v.x,y:v.y,age:0,kind:v.kind,rot:v.rot});label(v.x,v.y-14,(v.kind==='nest'?'GNIAZDO KM':'PANTERA')+' +'+pts,'#ffba70');return}
   e42VehDown(v,how)};
 const e42Down=downFoe;
 downFoe=function(e){e42Down(e);
@@ -264,13 +264,13 @@ drawFoe=function(e){
 // ---------- the ground layer
 const e42DrawVehicle=drawVehicle;
 drawVehicle=function(v){
-  if(v.kind==='panther'){e42DrawVehicle(Object.assign({},v,{kind:'tiger'}));return}
   if(v.kind==='nest'){ctx.save();ctx.translate(v.x,v.y);ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.ellipse(3,4,15,10,0,0,7);ctx.fill();
     ctx.fillStyle=v.flash>0?'#ddd':'#6e6448';ctx.strokeStyle='#15140f';ctx.lineWidth=1.5;ctx.beginPath();ctx.ellipse(0,0,14,9,0,0,7);ctx.fill();ctx.stroke();
     ctx.fillStyle='#2b291f';ctx.fillRect(-1.2,4,2.4,12);ctx.restore();return}
   e42DrawVehicle(v);
 };
 function drawT34(a){
+  if(drawArmour('t34',a.x,a.y,0,{flash:a.flash>0?.7:0,shadow:[3,4]})){if(a.name){ctx.font='bold 10px Georgia';ctx.textAlign='center';ctx.fillStyle='#ffe09a';ctx.fillText('„'+a.name+'”',a.x,a.y+30)}return}
   ctx.save();ctx.translate(a.x,a.y);ctx.fillStyle='rgba(0,0,0,.35)';ctx.fillRect(-7,-9,19,27);
   ctx.fillStyle=a.flash>0?'#e8dcc0':'#4d5b33';ctx.strokeStyle='#14170e';ctx.lineWidth=1.5;ctx.fillRect(-9,-13,18,26);ctx.strokeRect(-9,-13,18,26);
   ctx.fillStyle='#2c3320';ctx.fillRect(-9,-13,3,26);ctx.fillRect(6,-13,3,26);ctx.fillStyle='#3c4828';ctx.beginPath();ctx.arc(0,-1,6,0,7);ctx.fill();
@@ -280,7 +280,7 @@ function drawT34(a){
 const e42Background=background;
 background=function(){
   e42Background();if(!isEast()||state!=='play')return;
-  for(const w of wrecks44){ctx.fillStyle=w.kind==='t34'?'rgba(30,36,22,.8)':'rgba(25,22,18,.75)';ctx.fillRect(w.x-8,w.y-10,16,20);if(w.age<14){const a=(t*.7+w.x)%1;ctx.fillStyle=`rgba(40,38,36,${.3*(1-a)})`;ctx.beginPath();ctx.arc(w.x+a*20,w.y-a*50,5+a*12,0,7);ctx.fill()}}
+  for(const w of wrecks44)drawWreck44(w);
   if(stage===STAGE_KURSK||stage===STAGE_STUD){ctx.strokeStyle='rgba(225,189,109,.4)';ctx.lineWidth=2;ctx.setLineDash&&ctx.setLineDash([10,8]);ctx.beginPath();ctx.moveTo(0,LINE_Y);ctx.lineTo(600,LINE_Y);ctx.stroke();ctx.setLineDash&&ctx.setLineDash([]);
     ctx.font='10px monospace';ctx.textAlign='left';ctx.fillStyle='rgba(225,189,109,.75)';ctx.fillText(stage===STAGE_KURSK?'LINIA OBRONY':'PRZYCZÓŁEK',8,LINE_Y-6)}
   if(stage===STAGE_LENINO){
