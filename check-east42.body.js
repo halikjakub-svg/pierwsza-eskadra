@@ -1,7 +1,7 @@
 // Assertions for check-east42.cjs; runs inside the game sandbox. east-1942.js.
 const calm=()=>{invul=999;hp=5};
 const go=n=>{finale=null;boss=null;credits=1;start();startStage(n);briefing=null;intro=null;calm();foes=[];shots=[]};
-const EC=CAMPAIGNS.find(c=>c.id==='1942');assert.ok(EC);assert.deepEqual(EC.stages,[STAGE_MOS,STAGE_STAL,STAGE_KURSK,STAGE_LENINO,STAGE_STUD]);
+const EC=CAMPAIGNS.find(c=>c.id==='1942');assert.ok(EC);assert.deepEqual(EC.stages,[STAGE_MOS,STAGE_STAL,STAGE_KURSK,STAGE_LENINO,STAGE_STUD,STAGE_CZER]);
 for(const s of EC.stages)assert.ok(BRIEFS[s]&&GOALS[s]&&SITS[s]&&BRIEF_VOICES[s]&&STAGE_INFO[s]&&THEATRES[BRIEFS[s].map],'briefing for '+s);
 // --- Moscow: the night, the lights, flares, balloons, the ram
 go(STAGE_MOS);assert.equal(currentBattle.player,'jak-1');assert.equal(lamps41.length,MOS_LAMPS);assert.equal(ammo,MOS_FLARES);assert.equal(nextStageId(STAGE_MOS),STAGE_STAL);assert.equal(EC.first,STAGE_MOS);
@@ -17,6 +17,17 @@ foes=[];invul=0;evade=0;hp=3;hull=100;shield=0;const r=spawnHe41(player.x,player
 foes=[];invul=0;hp=3;hull=100;balloons41=[{x:player.x,y:player.y,a:0}];update(1/60);assert.equal(balloons41.length,0);assert.ok(hull<100||hp<3,'a balloon hurts');
 calm();t=46;bossSpawned=true;spawnBoss();assert.equal(boss.kind,'raid41');let lead=false;for(let i=0;i<60*120&&!finale;i++){update(1/60);calm();for(const e of foes)if(e.role==='raid41'&&e.y>100){lead=lead||e.lead;e.hp=0}if(i%40===0)draw()}
 assert.ok(finale&&finale.phase==='tally'&&lead,'Moscow ends after the leader');draw()}
+// --- Czerniaków: silence against height, sacks without parachutes
+go(STAGE_CZER);assert.equal(currentBattle.player,'po-2');assert.equal(nextStageId(STAGE_STUD),STAGE_CZER);assert.equal(EC.last,STAGE_CZER);
+{const step=n=>{for(let i=0;i<n;i++){update(1/60);calm()}};
+assert.equal(altC,CZ_TOP);assert.equal(loopState(),'PRACUJE');keys.x=true;update(1/60);assert.ok(glideC,'X cuts the engine');step(60*3);assert.ok(altC<CZ_SAFE,'and the Po-2 sinks');
+step(60*4);assert.ok(!glideC,'over the roofs the engine starts by itself');step(60*6);assert.equal(altC,CZ_TOP);
+signsC=[];lamps41=[];const drop=(alt,dx)=>{altC=alt;signsC=[];const a=ammo;bombCooldown=0;const s=sightC();signsC.push({x:s.x+dx,y:s.y,cheer:0});keys.b=true;update(1/60);keys.b=false;assert.equal(ammo,a-1);assert.equal(dropped.length,0);step(60)};
+const lampless=()=>{player.x=300;player.y=600};lampless();drop(80,5);assert.equal(savedC,1,'a low sack arrives');lampless();drop(140,5);assert.equal(brokenC,1,'a high one bursts');lampless();drop(80,120);assert.equal(lostC,1,'off the cross it is lost');draw();
+lamps41=[];player.x=300;player.y=500;glideC=false;const l=addLampC(160,560);l.sx=20;l.sy=300;for(let i=0;i<60*4;i++){player.x=300;player.y=500;altC=CZ_TOP;update(1/60);calm()}assert.ok(light41(300,500)>.45,'a lamp finds the engine by its sound');
+altC=CZ_TOP;glideC=true;player.x=480;player.y=700;l.sx=160;l.sy=400;l.alert=0;for(let i=0;i<60;i++){player.x=480;player.y=700;update(1/60);calm()}assert.ok(Math.hypot(l.sx-480,l.sy-700)>120,'but not a glider');
+lamps41=[l];l.x=player.x;l.y=player.y-100;l.hp=1;keys[' ']=true;step(90);keys[' ']=false;assert.equal(lampsOutC,1,'the observer shoots a lamp out');assert.equal(bullets.length,0,'and nothing fires forward');assert.ok(gunsCold()||gunTargetC());
+t=46;bossSpawned=true;spawnBoss();assert.equal(boss.kind,'czerniakow');for(let i=0;i<60*120&&!finale;i++){update(1/60);calm();for(const z of signsC)if(z.final&&z.burn<CZ_BURN-2)z.hit=true;if(i%50===0)draw()}assert.ok(finale&&finale.phase==='tally');draw()}
 // --- Stalingrad
 go(STAGE_STAL);assert.equal(currentBattle.player,'jak-1');
 player.x=500;const j=spawnJu52(80);for(let i=0;i<60*20;i++){update(1/60);calm();if(j.hp<=0)break}assert.equal(delivered42,1,'a Ju 52 that leaves the top has delivered');

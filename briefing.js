@@ -155,6 +155,7 @@ missionIllustrationFiles[STAGE_FAL]='assets/falaise-briefing-v1.webp';
 missionIllustrationFiles[STAGE_WAW44]='assets/warszawa44-briefing-v1.webp';
 missionIllustrationFiles[STAGE_DRESDEN]='assets/drezno-briefing-v1.webp';
 missionIllustrationFiles[STAGE_LEGEND]='assets/antarktyda-briefing-v1.webp';
+missionIllustrationFiles[STAGE_CZER]='assets/czerniakow-briefing-v1.webp';
 missionIllustrationFiles[STAGE_MOS]='assets/moskwa-briefing-v1.webp';
 missionIllustrationFiles[STAGE_STAL]='assets/stalingrad-briefing-v1.webp';
 missionIllustrationFiles[STAGE_KURSK]='assets/kursk-briefing-v1.webp';
@@ -424,11 +425,15 @@ BRIEFS[STAGE_STUD]={map:'east',at:[21.43,51.62],foe:[[[20.9,51.8],[21.35,51.65]]
 GOALS[STAGE_STUD]=['BROŃ STUDZIANEK','Stukasy nurkują na T-34 — zestrzel je przed zrzutem','Pantery idą od lasu: bomby (B), każda potrzebuje dwóch','Chroń załogę „Wiarusa”'];
 SITS[STAGE_STUD]=['Sierpień 1944, przyczółek warecko-magnuszewski. Upał, piach i dym.','Polskie T-34 bronią wsi Studzianki, nad nimi krąży Jak-1.'];
 BRIEF_VOICES[STAGE_STUD]=VO+'e42-studzianki.mp3';
+BRIEFS[STAGE_CZER]={map:'east',at:[21.04,52.23],foe:[[[20.6,52.15],[20.98,52.22]]],own:[[[21.5,52.2],[21.08,52.23]]],lines:['Wrzesień 1944 r. Na Czerniakowie powstańcy i żołnierze 1 Armii WP bronią skrawka brzegu.','Od 13 do 22 września polski 2 Pułk Nocnych Bombowców „Kraków” zrzuca im żywność i broń.','Spadochronów nie ma. Worki lecą z wysokości od 100 do zaledwie 20 metrów.','Przyczółek pada 23 września. Wielu wziętych do niewoli Niemcy mordują.'],game:'W grze: szybowanie bez silnika nad celem, krzyże z ognisk i liczby są umowne.'};
+GOALS[STAGE_CZER]=['ZRZUĆ WORKI DLA CZERNIAKOWA','X wyłącza silnik: reflektory cię nie słyszą, ale tracisz wysokość','B zrzuca worek — poniżej 100 m, wyżej się rozbije','Ponowne X włącza silnik i nabierasz wysokości'];
+SITS[STAGE_CZER]=['Wrzesień 1944, noc nad Wisłą. Za rzeką płonie Czerniaków.','Z Pragi startuje drewniany Po-2. W kabinie obserwatora worki z żywnością i amunicją.'];
+BRIEF_VOICES[STAGE_CZER]=VO+'e44-czerniakow.mp3';
 // Goals and titles are written in capitals; the side panels show them in sentence case. Lowering the
 // whole line also lowered names ("stacji słotwina"), so names, abbreviations and Roman numerals come back.
 const PROPER_WORDS=new Set(('górę cmentarną sanem brodami lwowa wkrą komarowem grodnem frankfurcie kraków krakowa warszawę warszawy warszawa radomskiem bzurze bzura '+
   'słotwina słotwiny brzesko londyn londynem londynu blenheimy maczugi mierieję mieriei studzianek studzianki anglię dieppe skalskiego normandia falaise drezno '+
-  'moskwa moskwę kreml stalingrad kursk lenino gorlice brody lwów komarów niemnem przemyśl ławica radomsko kresy wisłą wisłę szaniec szańcu szańca prochorowka trigubowa trigubowej wiarusa wiarus').split(' '));
+  'czerniaków czerniakowa moskwa moskwę kreml stalingrad kursk lenino gorlice brody lwów komarów niemnem przemyśl ławica radomsko kresy wisłą wisłę szaniec szańcu szańca prochorowka trigubowa trigubowej wiarusa wiarus').split(' '));
 function plSentence(s,everyWord){
   const lower=String(s||'').toLocaleLowerCase('pl');
   return lower.replace(/[^\s]+/g,(w,at)=>{const bare=w.replace(/[.,:;!?„”"()]/g,'');

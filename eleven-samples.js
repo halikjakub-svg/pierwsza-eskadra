@@ -50,7 +50,7 @@ sound=function(freq,dur=.08,type='square',vol=.025){
 blastSound=function(x=300,strength=1){if(!playSample('explosion',.34*strength,1))syntheticBlast(x,strength)};
 arcadeTick=function(dt){sampleTick(dt);const active=sampleAudio.enabled&&state==='play'&&!paused&&!muted&&!document.hidden;
   gunAudioClock=Math.max(0,gunAudioClock-dt);
-  const firing=active&&(keys[' ']||pointer)&&(typeof finale==='undefined'||!finale);
+  const firing=active&&(keys[' ']||pointer)&&(typeof finale==='undefined'||!finale)&&!(typeof gunsCold==='function'&&gunsCold());
   if(firing&&gunAudioClock<=0){gunRound();gunAudioClock=.105}
   if(!firing)gunAudioClock=0;
   const moving=keys.w||keys.a||keys.s||keys.d||keys.arrowup||keys.arrowdown||keys.arrowleft||keys.arrowright||pointer;

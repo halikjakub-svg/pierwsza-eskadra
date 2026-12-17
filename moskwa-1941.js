@@ -143,16 +143,21 @@ drawFoe=function(e){
 };
 // ---------- the night: lamps, beams, flares and fires over the streets, balloons above them
 function glow41(x,y,r,color,a){if(!ctx.createRadialGradient)return;const g=ctx.createRadialGradient(x,y,0,x,y,r);if(!g)return;g.addColorStop(0,`rgba(${color},${a})`);g.addColorStop(.55,`rgba(${color},${a*.5})`);g.addColorStop(1,`rgba(${color},0)`);ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill()}
-const mosBackground=background;
-background=function(){
-  mosBackground();if(!onMos()||state!=='play')return;
+function drawLamps41(){
   ctx.save();ctx.globalCompositeOperation='lighter';
-  for(const f of fires41)glow41(f.x,f.y,52+6*Math.sin(t*9+f.x),'255,120,40',.5);
   for(const l of lamps41){
     const dx=l.sx-l.x,dy=l.sy-l.y,len=Math.hypot(dx,dy)||1,nx=-dy/len,ny=dx/len,w=MOS_SPOT*.8,warm=l.hold?'225,236,255':'170,195,235',k=l.hold?.34:.22;
     const g=ctx.createLinearGradient?ctx.createLinearGradient(l.x,l.y,l.sx,l.sy):null;if(g){g.addColorStop(0,`rgba(${warm},${k*1.5})`);g.addColorStop(1,`rgba(${warm},${k*.45})`);ctx.fillStyle=g}else ctx.fillStyle=`rgba(${warm},${k})`;
     ctx.beginPath();ctx.moveTo(l.x-nx*4,l.y-ny*4);ctx.lineTo(l.sx-nx*w,l.sy-ny*w);ctx.lineTo(l.sx+nx*w,l.sy+ny*w);ctx.lineTo(l.x+nx*4,l.y+ny*4);ctx.fill();
     glow41(l.sx,l.sy,MOS_SPOT*1.15,warm,k*1.7);glow41(l.x,l.y,16,'235,242,255',.9)}
+  ctx.restore();
+}
+const mosBackground=background;
+background=function(){
+  mosBackground();if(!onMos()||state!=='play')return;
+  ctx.save();ctx.globalCompositeOperation='lighter';
+  for(const f of fires41)glow41(f.x,f.y,52+6*Math.sin(t*9+f.x),'255,120,40',.5);
+  drawLamps41();
   glow41(player.x,player.y,62,'150,180,225',.3); // a little moonlight, so the Jak is never lost
   for(const f of flares41)glow41(f.x,f.y,MOS_FLARE,'255,226,170',.42*Math.min(1,f.life));
   ctx.restore();

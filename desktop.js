@@ -58,6 +58,8 @@ const AIRCRAFT_NOTES={
   // https://eng.yakovlev.ru/about/history-and-progress/
   'jak-1':'Radziecki jednomiejscowy myśliwiec z II wojny światowej. Służył do walki powietrznej i osłony samolotów szturmowych.',
   // https://airandspace.si.edu/stories/editorial/stalins-ilyushin-il-2-shturmovik
+  // https://muzeumlotnictwa.pl/
+  'po-2':'Radziecki dwumiejscowy dwupłat z drewna i płótna. Służył do szkolenia, łączności i nocnych lotów na bardzo małej wysokości.',
   'il-2':'Radziecki opancerzony samolot szturmowy. Wspierał wojska lądowe, atakując czołgi, kolumny pojazdów i piechotę.'
 };
 const currentAircraftNote=()=>AIRCRAFT_NOTES[currentBattle.player]||'';
@@ -84,7 +86,7 @@ const CAMPAIGN_ATLASES={
   '1915':{...CAMPAIGN_ATLAS,labels:ATLAS_LABELS},
   '1939':{src:'assets/campaign-atlas-1939-v2.webp',west:17,east:27,south:48,north:56,labels:[[22,85],[49,37],[12,33],[31,16],[24.5,53],[46,85],[65,28],[26,40],[84,82.5]],offsets:[[0,0],[0,0],[-3,3],[3,-3],[0,0],[0,0],[0,0],[0,0],[0,0]]},
   '1940':{src:'assets/campaign-atlas-1940-v1.jpg',west:-6,east:24,south:46,north:56,labels:[[12,23],[45,54],[12,59],[45,67],[81,94],[9,85.5],[38,27],[30,88],[86,50],[67,62]],offsets:[[-4,-8],[4,2],[-5,2],[5,0],[0,0],[-5,0],[10,-7],[4,4],[0,0],[0,0]]},
-  '1942':{src:'assets/campaign-atlas-1942-v1.jpg',west:18,east:48,south:46,north:57,labels:[[65,24],[83,88],[65,64],[47,13],[14,40]]}
+  '1942':{src:'assets/campaign-atlas-1942-v1.jpg',west:18,east:48,south:46,north:57,labels:[[65,24],[83,88],[65,64],[47,13],[29,49],[14,28]]}
 };
 // legends sit in a framed inset on the atlas (Riese and the gold train lie west of the East atlas);
 // they show locked until the campaign is done, then join the campaign's own list
@@ -348,10 +350,10 @@ body.dfly #lpanel{grid-column:1;justify-self:end;align-items:center;text-align:c
       <div class="rk"><span>${insigniaSvg(rankInfo().k)}</span><div><small>STOPIEŃ</small><b>${esc(rankInfo().name)}</b></div></div><hr>
       <div class="lbl">ŻYCIA</div><div class="hearts">${Array.from({length:Math.max(3,lives)},(_,j)=>`<span class="${j<lives?'':'x'}">${lifeIcon()}</span>`).join('')}</div><div class="aircraft-name">${esc(aircraftCatalog[currentBattle.player]?.name||'Samolot misji')}</div><p class="aircraft-note">${esc(currentAircraftNote())}</p>`;
     rp.innerHTML=`<div class="bscore"><small>WYNIK</small><b>${String(score).padStart(7,'0').replace(/(d)(?=(d{3})+$)/g,'$1 ')}</b></div>
-      <div class="rows"><div><span>${D_ICON.bomb}</span>${stage===STAGE_MOS?'FLARY':'BOMBY'}<b>${ammo}</b></div>${rk?`<div><span>${D_ICON.rocket}</span>RAKIETY<b>${rockets}</b></div>`:''}<div><span>${D_ICON.loop}</span>UNIK<b class="g">${loops>0?'GOTOWY ×'+loops:'BRAK'}</b></div></div>
+      <div class="rows"><div><span>${D_ICON.bomb}</span>${bombWord()}<b>${ammo}</b></div>${rk?`<div><span>${D_ICON.rocket}</span>RAKIETY<b>${rockets}</b></div>`:''}<div><span>${D_ICON.loop}</span>${loopWord()}<b class="g">${loopState()||(loops>0?'GOTOWY ×'+loops:'BRAK')}</b></div></div>
       <details class="ctl"${ctlOpen?' open':''}><summary>STEROWANIE</summary>
       <div class="k"><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / <kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd></span><em>— Ruch</em></div>
-      <div class="k"><span><kbd>SPACJA</kbd></span><em>— Ogień</em></div><div class="k"><span><kbd>B</kbd></span><em>— Bomba</em></div><div class="k"><span><kbd>X</kbd></span><em>— Unik</em></div>
+      <div class="k"><span><kbd>SPACJA</kbd></span><em>— Ogień</em></div><div class="k"><span><kbd>B</kbd></span><em>— ${onCzer()?'Worek':'Bomba'}</em></div><div class="k"><span><kbd>X</kbd></span><em>— ${onCzer()?'Silnik':'Unik'}</em></div>
       ${rk?'<div class="k"><span><kbd>R</kbd></span><em>— Rakiety</em></div>':''}<div class="k"><span><kbd>ESC</kbd> <kbd>P</kbd></span><em>— Pauza</em></div></details>`;
     const d=rp.querySelector('details');if(d)d.addEventListener('toggle',()=>{ctlOpen=d.open});
   }
@@ -370,10 +372,10 @@ body.dfly #lpanel{grid-column:1;justify-self:end;align-items:center;text-align:c
     const evadeOn=typeof evade!=='undefined'&&evade>0,rk=typeof rocketsOff!=='undefined'&&!rocketsOff&&typeof rockets!=='undefined';
     rp.innerHTML=`<div class="ctl"><h6>STEROWANIE</h6>
       <div class="k"><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / <kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd></span><em>— Ruch</em></div>
-      <div class="k"><span><kbd>SPACJA</kbd></span><em>— Ogień</em></div><div class="k"><span><kbd>B</kbd></span><em>— Bomba</em></div><div class="k"><span><kbd>X</kbd></span><em>— Unik</em></div>
+      <div class="k"><span><kbd>SPACJA</kbd></span><em>— Ogień</em></div><div class="k"><span><kbd>B</kbd></span><em>— ${onCzer()?'Worek':'Bomba'}</em></div><div class="k"><span><kbd>X</kbd></span><em>— ${onCzer()?'Silnik':'Unik'}</em></div>
       ${rk?'<div class="k"><span><kbd>R</kbd></span><em>— Rakiety</em></div>':''}<div class="k"><span><kbd>ESC</kbd> <kbd>P</kbd></span><em>— Pauza</em></div></div>
-      <div class="cards"><div class="card ${ammo>0?'':'empty'}"><div class="h"><span>${D_ICON.bomb}</span>${stage===STAGE_MOS?'FLARY':'BOMBY'}</div><b>${ammo}</b></div>
-      <div class="card ${loops>0||evadeOn?'':'empty'}"><div class="h"><span>${D_ICON.loop}</span>UNIK</div><div class="ring">${ring(evadeOn?clamp(evade/LOOP_TIME,0,1):loops>0?1:0)}<b>${loops}</b></div><small>${evadeOn?(heavyPlane()?'KORKOCIĄG':'W PĘTLI'):loops>0?'GOTOWY':'BRAK'}</small></div>
+      <div class="cards"><div class="card ${ammo>0?'':'empty'}"><div class="h"><span>${D_ICON.bomb}</span>${bombWord()}</div><b>${ammo}</b></div>
+      <div class="card ${loops>0||evadeOn?'':'empty'}"><div class="h"><span>${D_ICON.loop}</span>${loopWord()}</div><div class="ring">${ring(loopState()?altC/CZ_TOP:evadeOn?clamp(evade/LOOP_TIME,0,1):loops>0?1:0)}<b>${loopState()?Math.round(altC/10)*10:loops}</b></div><small>${loopState()?loopState()+' · m':evadeOn?(heavyPlane()?'KORKOCIĄG':'W PĘTLI'):loops>0?'GOTOWY':'BRAK'}</small></div>
       ${rk?`<div class="card ${rockets>0?'':'empty'}"><div class="h"><span>${D_ICON.rocket}</span>RAKIETY</div><b>${rockets}</b></div>`:''}</div>${factCard()}`;
   }
 
