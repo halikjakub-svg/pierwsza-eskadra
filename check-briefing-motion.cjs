@@ -1,7 +1,7 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
 let plays=0,stops=0,draws=0,loads=0,dims=0;
 const video={paused:true,ended:false,readyState:2,videoWidth:1280,videoHeight:720,setAttribute(){},addEventListener(){},play(){plays++;this.paused=false;return Promise.resolve()},pause(){stops++;this.paused=true}};
-const s={STAGE_BRZESKO:39,STAGE_KOMAROW:6,STAGE_PRZEMYSL:1.5,STAGE_KRAKOW:8.5,STAGE_WARSZAWA:9.5,STAGE_WESTERPLATTE:9.75,STAGE_HEL:10.125,STAGE_RADOMSKO:10.5,STAGE_WIZNA:11.375,STAGE_BZURA:11.5,STAGE_KRESY:12.5,STAGE_303A:20.25,STAGE_NORM:20.8125,STAGE_V1:20.875,STAGE_FAL:20.9375,STAGE_WAW44:20.96875,STAGE_DRESDEN:20.984375,STAGE_LEGEND:20.9921875,STAGE_TUNIS:20.75,STAGE_DIEPPE:20.625,STAGE_303B:20.375,STAGE_LONDYN:20.5,STAGE_LAWICA:2.5,STAGE_LWOW:4,STAGE_WKRA:5,STAGE_NIEMEN:7,briefing:{n:2,page:0},state:'play',paused:false,document:{hidden:false,createElement(){loads++;return video},addEventListener(){}},drawMissionIllustration(){return true},update(){},clamp:(v,a,b)=>Math.min(b,Math.max(a,v)),ctx:{drawImage(){draws++},save(){},restore(){},fillRect(){dims++}}};
+const s={STAGE_BRZESKO:39,STAGE_KOMAROW:6,STAGE_PRZEMYSL:1.5,STAGE_KRAKOW:8.5,STAGE_WARSZAWA:9.5,STAGE_WESTERPLATTE:9.75,STAGE_HEL:10.125,STAGE_RADOMSKO:10.5,STAGE_WIZNA:11.375,STAGE_BZURA:11.5,STAGE_KRESY:12.5,STAGE_303A:20.25,STAGE_NORM:20.8125,STAGE_V1:20.875,STAGE_FAL:20.9375,STAGE_WAW44:20.96875,STAGE_DRESDEN:20.984375,STAGE_LEGEND:20.9921875,STAGE_CZER:22.90625,STAGE_MOS:22.125,STAGE_TUNIS:20.75,STAGE_DIEPPE:20.625,STAGE_303B:20.375,STAGE_LONDYN:20.5,STAGE_LAWICA:2.5,STAGE_LWOW:4,STAGE_WKRA:5,STAGE_NIEMEN:7,briefing:{n:2,page:0},state:'play',paused:false,document:{hidden:false,createElement(){loads++;return video},addEventListener(){}},drawMissionIllustration(){return true},update(){},clamp:(v,a,b)=>Math.min(b,Math.max(a,v)),ctx:{drawImage(){draws++},save(){},restore(){},fillRect(){dims++}}};
 vm.createContext(s);vm.runInContext(fs.readFileSync(__dirname+'/briefing-motion.js','utf8'),s);
 const r={x:0,y:0,w:572,h:400};
 s.drawMissionIllustration(99,r);assert.equal(loads,0);
@@ -87,6 +87,14 @@ video.ended=false;s.briefing={n:20.75,page:0,age:0};s.drawMissionIllustration(20
 assert.equal(video.loop,false);assert.equal(video.src,'assets/tunezja-briefing-motion-v1.mp4');
 s.briefing=null;s.update(0);assert.equal(video.paused,true);
 console.log('PASS: Tunisia plays its narrated film once and stops on briefing exit');
+video.ended=false;s.briefing={n:22.125,page:0,age:0};s.drawMissionIllustration(22.125,r);
+assert.equal(video.loop,false);assert.equal(video.src,'assets/moskwa-briefing-motion-v1.mp4');
+s.briefing=null;s.update(0);assert.equal(video.paused,true);
+console.log('PASS: Moskwa plays its narrated film once and stops on briefing exit');
+video.ended=false;s.briefing={n:22.90625,page:0,age:0};s.drawMissionIllustration(22.90625,r);
+assert.equal(video.loop,false);assert.equal(video.src,'assets/czerniakow-briefing-motion-v1.mp4');
+s.briefing=null;s.update(0);assert.equal(video.paused,true);
+console.log('PASS: Czerniakow plays its narrated film once and stops on briefing exit');
 video.ended=false;s.briefing={n:20.9921875,page:0,age:0};s.drawMissionIllustration(20.9921875,r);
 assert.equal(video.loop,false);assert.equal(video.src,'assets/legenda-briefing-motion-v1.mp4');
 s.briefing=null;s.update(0);assert.equal(video.paused,true);
