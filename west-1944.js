@@ -27,7 +27,7 @@ let vehicles=[],reached=0,wrecks44=[],v1s={shot:0,tipped:0,london:0,balloon:0},h
 const newGroup44=n=>{const id='g44_'+(++group44);groups[id]={remaining:n,missed:false};return id};
 Object.assign(aircraftCatalog,{
   'mustang-iii':{name:'North American Mustang III',wingspanMeters:11.28,lengthMeters:9.83,art:'assets/mustang-topdown-v1.png',service:'Royal Air Force',verification:'Generated plan view of the type; markings and invasion stripes are an artistic interpretation'},
-  'halifax':{name:'Handley Page Halifax',wingspanMeters:31.75,lengthMeters:21.36,art:'assets/halifax-topdown-v1.png',service:'Royal Air Force',verification:'Generated plan view of the type; markings left out'},
+  'halifax':{name:'Handley Page Halifax',wingspanMeters:31.75,lengthMeters:21.36,art:'assets/halifax-topdown-v2.png',service:'Royal Air Force',verification:'Generated plan view of the type; markings left out'},
   'v-1':{name:'Fieseler Fi 103 (V-1)',wingspanMeters:5.37,lengthMeters:8.32,art:'assets/v1-topdown-v1.png',service:'Germany',verification:'Generated plan view of the type'}});
 // Top-down art for ground vehicles, shared by the West and East campaigns (the same style as the 1939 convoys).
 // Each loads on first use; until it has, the old shapes below stand in.

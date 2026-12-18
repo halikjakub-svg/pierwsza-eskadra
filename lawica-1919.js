@@ -23,7 +23,7 @@ STAGE_INFO[STAGE_LAWICA]={roman:'IV',title:'ŁAWICA',date:'9 STYCZNIA 1919',sub:
 ['V','VI','VII','VIII','IX'].forEach((roman,i)=>{if(STAGE_INFO[i+3])STAGE_INFO[i+3].roman=roman});
 ZONES_1920[STAGE_LAWICA]=[[0,'ZA LINIĄ FRONTU','WSIE POD ŚNIEGIEM'],[16,'LASY NAD ODRĄ','TOR KOLEJOWY · MOST'],[34,'FRANKFURT NAD ODRĄ','LOTNISKO · SCENERIA INSPIROWANA TERENEM']];
 scenes1920[STAGE_LAWICA]=paintedScene('assets/lawica-oder-v1.jpg',-150,null);
-const lawFieldArt=artSprite('assets/frankfurt-airfield-v1.png'),lvgArt=artSprite(aircraftCatalog['lvg-cv'].art),fokkerArt=artSprite(aircraftCatalog['fokker-dvii'].art);
+const lawFieldArt=artSprite('assets/frankfurt-airfield-v2.png'),lvgArt=artSprite(aircraftCatalog['lvg-cv'].art),fokkerArt=artSprite(aircraftCatalog['fokker-dvii'].art);
 function lawTop(){const s=scenes1920[STAGE_LAWICA];return H-s.height+Math.min(t,45)*s.speed}
 function lawFieldY(){return LF_Y+lawTop()}
 // The Fokker is drawn at 1.2x true scale and lightened: at 43 px in its dark lozenge it vanished over the forest.
@@ -181,6 +181,9 @@ function drawAirfield(){
     if(h.doors>0){ctx.fillStyle='#0d0b08';ctx.globalAlpha=clamp(h.doors,0,1)*.85;ctx.fillRect(x-26,y+LF_HH-22,52,20);ctx.globalAlpha=1}
     if(h.muzzle>0)drawBlob(BLOB.flash,x-30,y+LF_HH,7,.9,true);
     if(lawField&&h.hp<HANGAR_HP*.5)drawBlob(BLOB.fire,x+22,y-6,9+Math.sin(t*31+h.dx)*2,.85,true)});
+  // stove pipes on the end hangars: the mechanics keep warm in January
+  if(sprite)for(const [i,px,py] of [[0,295,150],[2,970,135]]){if(b.hangars[i].hp<=0)continue;const k=LF_SPAN/1100,x=LF_X+(px-550)*k,y=fy+(py-358.5)*k;
+    for(let j=0;j<6;j++){const f=(t*.28+j/6+i*.31)%1;ctx.fillStyle=`rgba(150,150,154,${.5*(1-f)*Math.min(1,f*5)})`;ctx.beginPath();ctx.arc(x+f*24+Math.sin(t+j)*2*f,y-f*20,2+f*7,0,7);ctx.fill()}}
   for(const p of b.parked){const x=LF_X+p.dx,y=fy+p.dy;drawFieldPlane(x,y,p.rot,{scale:.82,shadow:[3,4],flash:p.flash>0?.7:0});
     if(lawField&&boss===lawField){ctx.strokeStyle='#ff8a4a';ctx.globalAlpha=.4+.2*Math.sin(t*5+p.dx);ctx.lineWidth=1.3;ctx.beginPath();ctx.arc(x,y,17,0,7);ctx.stroke();ctx.globalAlpha=1}}
   if(b.wreck){drawBlob(BLOB.smoke,b.wreck.x+4,b.wreck.y-8,20,.7);drawBlob(BLOB.fire,b.wreck.x,b.wreck.y,10+Math.sin(t*33)*2.5,.9,true)}

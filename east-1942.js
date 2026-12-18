@@ -26,7 +26,7 @@ Object.assign(VEH_PTS,{panther:1000,nest:300});
 Object.assign(aircraftCatalog,{
   'jak-1':{name:'Jakowlew Jak-1',wingspanMeters:10.0,lengthMeters:8.48,art:'assets/jak1-topdown-v1.png',service:'Soviet Air Force / 1 Pułk Lotnictwa Myśliwskiego „Warszawa”',verification:'Generated plan view of the type; markings left out'},
   'il-2':{name:'Iljuszyn Ił-2',wingspanMeters:14.6,lengthMeters:11.6,art:'assets/il2-topdown-v1.png',service:'Soviet Air Force',verification:'Generated plan view of the type; markings left out'},
-  'ju-52':{name:'Junkers Ju 52/3m',wingspanMeters:29.25,lengthMeters:18.9,art:'assets/ju52-topdown-v1.png',service:'Germany',verification:'Generated plan view of the type; winter wash, markings left out'}});
+  'ju-52':{name:'Junkers Ju 52/3m',wingspanMeters:29.25,lengthMeters:18.9,art:'assets/ju52-topdown-v2.png',service:'Germany',verification:'Generated plan view of the type; winter wash, markings left out'}});
 const jakArt=artSprite(aircraftCatalog['jak-1'].art),il2Art=artSprite(aircraftCatalog['il-2'].art),ju52Art=artSprite(aircraftCatalog['ju-52'].art);
 spriteSources.jak=()=>jakArt.sprite?[jakArt.sprite,60]:spriteSources.foe();
 spriteSources.il2=()=>il2Art.sprite?[il2Art.sprite,76]:spriteSources.foe();

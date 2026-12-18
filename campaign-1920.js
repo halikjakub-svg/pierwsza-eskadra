@@ -8,9 +8,9 @@
 
 const STAGE_LWOW=4,STAGE_WKRA=5;
 Object.assign(aircraftCatalog,{
-  'nieuport-24bis':{name:'Nieuport 24bis',wingspanMeters:8.21,lengthMeters:5.87,art:'assets/nieuport-24bis-topdown-v1.png',service:'Soviet Russia',verification:'Generated plan view of the type; plain red stars, no identified aircraft'},
-  'sopwith-strutter':{name:'Sopwith 1½ Strutter',wingspanMeters:10.21,lengthMeters:7.7,art:'assets/sopwith-strutter-topdown-v1.png',service:'Soviet Russia',verification:'Generated plan view of the type; plain red stars, no identified aircraft'},
-  'spad-vii':{name:'SPAD VII',wingspanMeters:7.82,lengthMeters:6.08,art:'assets/spad-vii-topdown-v1.png',service:'Soviet Russia',verification:'Generated plan view of the type; the red leader markings and the three-aircraft ace flight are invented'}
+  'nieuport-24bis':{name:'Nieuport 24bis',wingspanMeters:8.21,lengthMeters:5.87,art:'assets/nieuport-24bis-topdown-v2.png',service:'Soviet Russia',verification:'Generated plan view of the type; plain red stars, no identified aircraft'},
+  'sopwith-strutter':{name:'Sopwith 1½ Strutter',wingspanMeters:10.21,lengthMeters:7.7,art:'assets/sopwith-strutter-topdown-v2.png',service:'Soviet Russia',verification:'Generated plan view of the type; plain red stars, no identified aircraft'},
+  'spad-vii':{name:'SPAD VII',wingspanMeters:7.82,lengthMeters:6.08,art:'assets/spad-vii-topdown-v2.png',service:'Soviet Russia',verification:'Generated plan view of the type; the red leader markings and the three-aircraft ace flight are invented'}
 });
 battles[2].id='brody-1920';battles[2].finale='Linia kolejowa pod Brodami';
 battles.push(
@@ -48,7 +48,7 @@ zoneInfo=function(){
 // ---------- aircraft of the Red Air Fleet
 function artSprite(src,lazy=false){const o={sprite:null},im=new Image();let started=false,sprite=null;im.onload=()=>{sprite={image:im,x:0,y:0,w:im.naturalWidth,h:im.naturalHeight};if(!lazy)o.sprite=sprite};im.onerror=()=>{sprite=null;if(!lazy)o.sprite=null};o.load=()=>{if(!started){started=true;im.src=src}return o};if(lazy)Object.defineProperty(o,'sprite',{get(){o.load();return sprite}});else o.load();return o}
 const nieuportArt=artSprite(aircraftCatalog['nieuport-24bis'].art),strutterArt=artSprite(aircraftCatalog['sopwith-strutter'].art),
-  spadArt=artSprite(aircraftCatalog['spad-vii'].art),redMurometsArt=artSprite('assets/muromets-red-star-v1.png');
+  spadArt=artSprite(aircraftCatalog['spad-vii'].art),redMurometsArt=artSprite('assets/muromets-red-star-v2.png');
 const foe1920=spriteSources.foe,muromets1920=spriteSources.muromets;
 spriteSources.foe=()=>{
   if(stage===STAGE_LWOW&&strutterArt.sprite)return [strutterArt.sprite,aircraftPixelSpan('sopwith-strutter')];

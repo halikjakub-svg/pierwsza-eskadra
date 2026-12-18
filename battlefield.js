@@ -23,11 +23,28 @@ function timberDugout(){
 }
 function drawMaxim(aim=0){ctx.save();ctx.rotate(aim);ellipseDetail(0,5,15,12,'#2b332688');ctx.fillStyle='#394536';ctx.fillRect(-7,-8,14,13);ctx.fillStyle='#57634a';ctx.fillRect(-8,1,16,6);ctx.fillStyle='#253026';ctx.fillRect(-2,3,4,22);ctx.fillStyle='#707c61';ctx.fillRect(-3,6,6,12);for(const xx of [-7,7])ellipseDetail(xx,-3,2.4,5,'#292d24');crate(11,-5,7);ctx.restore()}
 function firingCue(g){if(g.flash>0){ctx.save();ctx.rotate(g.aim||0);ellipseDetail(0,26,8,5,'#ffe7a4');ctx.restore()}else if(g.fire<.55){ctx.strokeStyle='#e7b36b';ctx.lineWidth=1;ctx.beginPath();ctx.arc(0,0,19,-.1,Math.PI+.1);ctx.stroke()}}
+// A zigzag fire trench seen from above: the thrown-up parapet, the dark cut with its duckboards,
+// a line of sandbags on the enemy side and the helmets of the men inside.
+const FIRE_TRENCH_LINE=[[-50,-2],[-34,-11],[-18,-2],[-4,-11],[10,-2],[26,-11],[42,-2],[52,-8]];
+function fireTrenchPath(dy=0){ctx.beginPath();FIRE_TRENCH_LINE.forEach(([x,y],i)=>i?ctx.lineTo(x,y+dy):ctx.moveTo(x,y+dy))}
+function drawFireTrench(g){
+  ctx.lineJoin='round';ctx.lineCap='round';
+  fireTrenchPath(3);ctx.strokeStyle='#1d221852';ctx.lineWidth=17;ctx.stroke();
+  fireTrenchPath();ctx.strokeStyle='#8f7a55';ctx.lineWidth=15;ctx.stroke();
+  fireTrenchPath();ctx.strokeStyle='#5d4c33';ctx.lineWidth=9;ctx.stroke();
+  fireTrenchPath(1);ctx.strokeStyle='#241e15';ctx.lineWidth=6;ctx.stroke();
+  ctx.setLineDash([2,2.5]);fireTrenchPath(1);ctx.strokeStyle='#7a6444';ctx.lineWidth=2;ctx.stroke();ctx.setLineDash([]);
+  for(let i=0;i<FIRE_TRENCH_LINE.length-1;i++){const [x0,y0]=FIRE_TRENCH_LINE[i],[x1,y1]=FIRE_TRENCH_LINE[i+1];
+    for(let k=0;k<3;k++){const f=(k+.5)/3,x=x0+(x1-x0)*f,y=y0+(y1-y0)*f+7.5;ctx.fillStyle=(i+k)%2?'#b4a078':'#9b8662';ctx.beginPath();ctx.roundRect(x-3,y-1.8,6,3.6,1.4);ctx.fill()}}
+  for(const [j,i] of [1,3,5,6].entries()){const [x0,y0]=FIRE_TRENCH_LINE[i],[x1,y1]=FIRE_TRENCH_LINE[i+1];
+    const bob=Math.sin(t*2.2+j*1.9+g.x)*.6,x=(x0+x1)/2+Math.sin(t*.7+j)*1.5,y=(y0+y1)/2+1+bob;
+    ctx.fillStyle='#2f3326';ctx.beginPath();ctx.arc(x,y,2.4,0,7);ctx.fill();ctx.fillStyle='#5b6249';ctx.beginPath();ctx.arc(x-.6,y-.6,1.3,0,7);ctx.fill()}
+}
 function drawGroundTarget(g){ctx.save();ctx.translate(g.x,g.y);
   if(g.dead){ellipseDetail(0,0,34,25,'#232a20aa');ellipseDetail(0,0,21,14,'#26291e');for(let i=0;i<9;i++){ctx.save();ctx.translate(Math.sin(i*17)*25,Math.cos(i*13)*18);ctx.rotate(i);ctx.fillStyle=i%2?'#8a795b':'#4d4838';ctx.fillRect(-4,-2,8,4);ctx.restore()}ctx.restore();return}
   ellipseDetail(3,5,39,29,'#25301c55');
   if(g.kind==='bunker'||g.kind==='dugout'){timberDugout();if(g.kind==='bunker')drawMaxim(g.aim||0);firingCue(g)}
-  else if(g.kind==='mg'){ctx.fillStyle='#473f2c';ctx.beginPath();ctx.moveTo(-44,-4);ctx.lineTo(-19,4);ctx.lineTo(-15,24);ctx.lineTo(5,24);ctx.lineTo(10,4);ctx.lineTo(44,-5);ctx.lineTo(42,-15);ctx.lineTo(5,-6);ctx.lineTo(-22,-7);ctx.closePath();ctx.fill();ctx.strokeStyle='#a58b5e';ctx.lineWidth=2;ctx.stroke();for(let x=-35;x<40;x+=8){ctx.strokeStyle='#806b48';ctx.beginPath();ctx.moveTo(x,-9);ctx.lineTo(x+2,1);ctx.stroke()}sandbags(0,0,25,19);drawMaxim(g.aim||0);firingCue(g)}
+  else if(g.kind==='mg'){drawFireTrench(g);sandbags(0,0,25,19);drawMaxim(g.aim||0);firingCue(g)}
   else if(g.kind==='gun'){sandbags(0,0,34,27);artillery(0,-2,(g.aim||0)+Math.PI);crate(29,12,10);firingCue(g)}
   else{ctx.fillStyle='#b1a17f';ctx.fillRect(-24,-19,48,38);ctx.fillStyle='#48392b';ctx.fillRect(-26,-21,52,39);ctx.fillStyle='#8e6243';ctx.beginPath();ctx.moveTo(-27,-22);ctx.lineTo(0,-29);ctx.lineTo(27,-22);ctx.lineTo(27,13);ctx.lineTo(0,20);ctx.lineTo(-27,13);ctx.closePath();ctx.fill();ctx.fillStyle='#a37851';ctx.beginPath();ctx.moveTo(-27,-22);ctx.lineTo(0,-29);ctx.lineTo(0,20);ctx.lineTo(-27,13);ctx.closePath();ctx.fill();ctx.strokeStyle='#573f30';ctx.lineWidth=1;for(let yy=-17;yy<15;yy+=5){ctx.beginPath();ctx.moveTo(-25,yy);ctx.lineTo(0,yy-6);ctx.lineTo(25,yy);ctx.stroke()}crate(29,0,9);crate(31,13,9);crate(-36,10,8)}
   // Restrained amber corner marks distinguish destructible props from scenery.

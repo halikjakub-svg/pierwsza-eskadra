@@ -13,7 +13,7 @@
 const STAGE_WARSZAWA=9.5,HE_HP=86,HE_SLOTS=[[300,150],[185,192],[415,192],[75,238],[525,238]],BREAK_GAP=8,BREAK_WARN=1.3,BREAK_SPEED=165,BREAK_COST=800,RAID_COST=400,RAIDER_HP=10,WAW_BONUS=6000;
 let wawCity=WAW_BONUS,raidClock=9,raidersSent=0,raidersThrough=0;
 Object.assign(aircraftCatalog,{
-  'he-111':{name:'Heinkel He 111',wingspanMeters:22.6,lengthMeters:16.4,art:'assets/he-111-topdown-v1.png',service:'Germany',verification:'Generated plan view of the type; drawn at 0.72x true scale so that a formation of five fits the screen'},
+  'he-111':{name:'Heinkel He 111',wingspanMeters:22.6,lengthMeters:16.4,art:'assets/he-111-topdown-v2.png',service:'Germany',verification:'Generated plan view of the type; drawn at 0.72x true scale so that a formation of five fits the screen'},
   'bf-110':{name:'Messerschmitt Bf 110',wingspanMeters:16.25,lengthMeters:12.1,art:'assets/bf-110-topdown-v1.png',service:'Germany',verification:'Generated plan view of the type; drawn at 0.7x true scale so that formations fit the screen'}});
 battles[STAGE_WARSZAWA-1]={id:'warszawa-1939',date:'1939-09-01',player:'pzl-p11c',boss:'he-111',finale:'Warszawa',bossEntrySeconds:45,
   balance:{bossHealth:HE_HP*5,bombDamage:0,weakpointDamage:0,targetBossSeconds:[35,50]}};

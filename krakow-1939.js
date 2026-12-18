@@ -19,7 +19,7 @@ let campaign39=false,diveClock=7,diversSent=0,diveBombs=[],sticks=[];
 Object.assign(aircraftCatalog,{
   'pzl-p11c':{name:'PZL P.11c',wingspanMeters:10.72,lengthMeters:7.55,art:'assets/pzl-p11c-topdown-v1.png',service:'Poland',verification:'Generated plan view of the type; no identified aircraft'},
   'ju-87b':{name:'Junkers Ju 87 B',wingspanMeters:13.8,lengthMeters:11.1,art:'assets/ju-87b-topdown-v1.png',service:'Germany',verification:'Generated plan view of the type; drawn at 0.8x true scale so that formations fit the screen'},
-  'do-17':{name:'Dornier Do 17',wingspanMeters:18,lengthMeters:15.8,art:'assets/do-17-topdown-v1.png',service:'Germany',verification:'Generated plan view of the type; variant details are an artistic interpretation'}});
+  'do-17':{name:'Dornier Do 17',wingspanMeters:18,lengthMeters:15.8,art:'assets/do-17-topdown-v2.png',service:'Germany',verification:'Generated plan view of the type; variant details are an artistic interpretation'}});
 battles[STAGE_KRAKOW-1]={id:'krakow-1939',date:'1939-09-01',player:'pzl-p11c',boss:'do-17',finale:'Lotnisko Rakowice',bossEntrySeconds:45,
   balance:{bossHealth:DO_HP*3,bombDamage:0,weakpointDamage:0,targetBossSeconds:[30,45]}};
 STAGE_INFO[STAGE_KRAKOW]={roman:'I',title:'KRAKÓW',date:'1 WRZEŚNIA 1939',sub:'WOJNA OBRONNA 1939 · ALARM W BALICACH · NALOT NA RAKOWICE'};

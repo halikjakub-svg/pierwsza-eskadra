@@ -16,7 +16,7 @@ const newGroup42=n=>{const id='g42_'+(++group42);groups[id]={remaining:n,missed:
 Object.assign(aircraftCatalog,{
   'spitfire-ix':{name:'Supermarine Spitfire',wingspanMeters:11.23,lengthMeters:9.47,art:'assets/spitfire-topdown-v1.png',service:'Royal Air Force',verification:'Generated plan view of the type; markings are an artistic interpretation'},
   'fw-190':{name:'Focke-Wulf Fw 190',wingspanMeters:10.51,lengthMeters:8.95,art:'assets/fw-190-topdown-v1.png',service:'Germany',verification:'Generated plan view of the type; markings left out'},
-  'do-217':{name:'Dornier Do 217',wingspanMeters:19,lengthMeters:17.3,art:'assets/do-217-topdown-v1.png',service:'Germany',verification:'Generated plan view of the type; markings left out'}});
+  'do-217':{name:'Dornier Do 217',wingspanMeters:19,lengthMeters:17.3,art:'assets/do-217-topdown-v2.png',service:'Germany',verification:'Generated plan view of the type; markings left out'}});
 const spitArt=artSprite(aircraftCatalog['spitfire-ix'].art),fw190Art=artSprite(aircraftCatalog['fw-190'].art),do217Art=artSprite(aircraftCatalog['do-217'].art);
 spriteSources.do217=()=>do217Art.sprite?[do217Art.sprite,aircraftPixelSpan('do-217')*.8]:spriteSources.do17();
 spriteSources.ju87=()=>stukaArt.sprite?[stukaArt.sprite,aircraftPixelSpan('ju-87b')*.8]:spriteSources.foe();

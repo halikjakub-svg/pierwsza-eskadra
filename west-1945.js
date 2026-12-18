@@ -19,7 +19,7 @@ const FLAK_PTS=400,FLAK_R=34,FLAK_SALVO=3.6,FLAK_WARN=1.05,FLAK_HIT=26;
 let flak45=[],fbClock=3,flakHit=0;
 let marks45=[],bombs45=[],onMark=0,offMark=0,smClock=9,homeLeg=null,foos=[],uboat=null,jam45=0,wakeClock=6,legendSightings=0;
 Object.assign(aircraftCatalog,{
-  'lancaster':{name:'Avro Lancaster',wingspanMeters:31.09,lengthMeters:21.11,art:'assets/lancaster-topdown-v1.png',service:'Royal Air Force',verification:'Generated plan view of the type; markings left out'}});
+  'lancaster':{name:'Avro Lancaster',wingspanMeters:31.09,lengthMeters:21.11,art:'assets/lancaster-topdown-v2.png',service:'Royal Air Force',verification:'Generated plan view of the type; markings left out'}});
 const lancArt=artSprite(aircraftCatalog['lancaster'].art),ubootArt=artSprite('assets/uboot-topdown-v1.png');
 spriteSources.lancaster=()=>lancArt.sprite?[lancArt.sprite,150]:spriteSources.foe();
 spriteSources.uboot=()=>ubootArt.sprite?[ubootArt.sprite,24]:spriteSources.foe();

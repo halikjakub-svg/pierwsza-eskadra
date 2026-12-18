@@ -14,7 +14,7 @@
 const STAGE_KRESY=12.5,KR_TRACK=300,KR_STATION=[360,580],KR_SB_HP=20,KR_RUN_SPEED=74,KR_STATION_BONUS=700,KR_STATION_MAX=6;
 let krBombs=[],krSent=0;
 Object.assign(aircraftCatalog,{
-  'sb':{name:'Tupolew SB',wingspanMeters:20.3,lengthMeters:12.6,art:'assets/sb-topdown-v1.png',service:'Soviet Union',verification:'Generated plan view of the type; drawn at 0.7x true scale so that a formation of three fits the screen'},
+  'sb':{name:'Tupolew SB',wingspanMeters:20.3,lengthMeters:12.6,art:'assets/sb-topdown-v2.png',service:'Soviet Union',verification:'Generated plan view of the type; drawn at 0.7x true scale so that a formation of three fits the screen'},
   'i-16':{name:'Polikarpow I-16',wingspanMeters:9.0,lengthMeters:6.1,art:'assets/i-16-topdown-v1.png',service:'Soviet Union',verification:'Generated plan view of the type; variant details are an artistic interpretation'},
   'i-153':{name:'Polikarpow I-153',wingspanMeters:10.0,lengthMeters:6.2,art:'assets/i-153-topdown-v1.png',service:'Soviet Union',verification:'Generated plan view of the type; variant details are an artistic interpretation'},
   'r-5':{name:'Polikarpow R-5',wingspanMeters:15.5,lengthMeters:10.6,art:'assets/r-5-topdown-v1.png',service:'Soviet Union',verification:'Generated plan view of the type; drawn at 0.8x true scale'}});

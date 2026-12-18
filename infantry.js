@@ -75,14 +75,47 @@ function drawRiders(){
   ctx.save();ctx.beginPath();ctx.rect(0,fieldTop(),W,800-fieldTop());ctx.clip();
   const {w,h}=riderArt;
   for(const m of troops){if(!m.mounted||m.y<60||m.y>790)continue;
-    const down=m.state==='down',set=m.tone<.5?riderArt.frames:riderArt.dark,frame=down?2:Math.floor(m.phase/1.5708)%4;
+    const down=m.state==='down',set=m.tone<.5?riderArt.frames:riderArt.dark,frame=Math.floor(m.phase/1.5708)%4;
+    // Unhorsed: the rider lies where he fell, the horse gallops off without him.
+    if(down){drawFallenRider(m);drawLooseHorse(m);continue}
     ctx.save();ctx.translate(m.x,m.y);
-    if(!down){ctx.globalAlpha=.3;ctx.fillStyle='#0b100a';ctx.beginPath();ctx.ellipse(4,6,h*.42,w*.3,m.heading,0,7);ctx.fill();ctx.globalAlpha=1}
-    // A fallen horse lies on its side: the dark set, flattened and still.
-    ctx.rotate(m.heading+Math.PI/2);if(down){ctx.globalAlpha=.8;ctx.scale(1.25,.8)}
-    ctx.drawImage((down?riderArt.dark:set)[frame<0?0:frame],-w/2,-h/2,w,h);ctx.restore()}
+    ctx.globalAlpha=.3;ctx.fillStyle='#0b100a';ctx.beginPath();ctx.ellipse(4,6,h*.42,w*.3,m.heading,0,7);ctx.fill();ctx.globalAlpha=1;
+    ctx.rotate(m.heading+Math.PI/2);
+    ctx.drawImage(set[frame<0?0:frame],-w/2,-h/2,w,h);
+    // every fifth man carries a lance with a red pennant; the others a sabre that catches the light
+    if(m.tone*10%2<.4){ctx.strokeStyle='#4a3a28';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(3,2);ctx.lineTo(7,-h*.62);ctx.stroke();
+      ctx.fillStyle='#c8322b';ctx.beginPath();ctx.moveTo(7,-h*.62);ctx.lineTo(13+Math.sin(t*14+m.phase)*1.5,-h*.58);ctx.lineTo(7,-h*.52);ctx.fill()}
+    else if(Math.sin(t*3+m.phase*2)>.6){ctx.strokeStyle='#e9eef0';ctx.lineWidth=1.1;ctx.beginPath();ctx.moveTo(4,-1);ctx.lineTo(10,-8);ctx.stroke()}
+    ctx.restore()}
   ctx.restore();
 }
+function drawFallenRider(m){
+  const x=m.fx??m.x,y=m.fy??m.y,a=m.fallA??0;ctx.save();ctx.translate(x,y);ctx.rotate(a);
+  ctx.fillStyle='#10140c55';ctx.beginPath();ctx.ellipse(1.5,1.5,7,3,0,0,7);ctx.fill();
+  ctx.fillStyle=m.tone<.5?'#5b5642':'#4a4536';ctx.beginPath();ctx.ellipse(0,0,6,2.6,0,0,7);ctx.fill();
+  ctx.fillStyle='#d1b291';ctx.beginPath();ctx.arc(6.6,0,1.7,0,7);ctx.fill();ctx.fillStyle='#6c6a5c';ctx.beginPath();ctx.arc(7.4,0,1.4,-1.6,1.6);ctx.fill();
+  ctx.strokeStyle='#c9d0d2';ctx.lineWidth=.9;ctx.beginPath();ctx.moveTo(-2,3.5);ctx.lineTo(-9,6);ctx.stroke();ctx.restore();
+}
+function drawLooseHorse(m){
+  if(m.x<-40||m.x>640)return;const a=Math.atan2(m.by??1,m.bx??0),g=Math.sin(m.phase*1.6),coat=m.tone<.5?'#6b4529':'#3a2e24';
+  ctx.save();ctx.translate(m.x,m.y);ctx.fillStyle='#0b100a44';ctx.beginPath();ctx.ellipse(4,6,14,6,a,0,7);ctx.fill();ctx.rotate(a);
+  ctx.strokeStyle=coat;ctx.lineWidth=2.2;ctx.lineCap='round';ctx.beginPath();
+  for(const [lx,sy] of [[7,1],[7,-1],[-7,1],[-7,-1]]){const sw=(lx>0?g:-g)*4;ctx.moveTo(lx,sy*3.5);ctx.lineTo(lx+sw,sy*6.5)}ctx.stroke();
+  ctx.fillStyle=coat;ctx.beginPath();ctx.ellipse(0,0,11,4.6,0,0,7);ctx.fill();ctx.beginPath();ctx.ellipse(13,0,5,2.4,g*.15,0,7);ctx.fill();
+  ctx.fillStyle='#1d1712';ctx.beginPath();ctx.ellipse(-12,0,4,1.4,g*.4,0,7);ctx.fill();ctx.fillRect(9,-1.2,6,2.4);
+  ctx.fillStyle='#6a4b2c';ctx.fillRect(-3,-4,6,8);ctx.strokeStyle='#2b2016';ctx.lineWidth=.8;ctx.beginPath();ctx.moveTo(0,-4.2);ctx.lineTo(0,-7+g);ctx.moveTo(0,4.2);ctx.lineTo(0,7-g);ctx.stroke();
+  ctx.restore();
+}
+// A downed horseman keeps moving in a sense: his horse bolts and leaves the field.
+const unhorseUpdate=update;
+update=function(dt){
+  unhorseUpdate(dt);
+  if(state!=='play'||!player)return;const drift=environmentDelta(t,dt);
+  for(const m of troops){if(!m.mounted||m.state!=='down')continue;
+    if(!m.unhorsed){m.unhorsed=true;m.fx=m.x;m.fy=m.y;m.fallA=rand(0,6.28);const a=m.heading,sp=rand(70,95);m.bx=Math.cos(a)*sp;m.by=Math.sin(a)*sp}
+    else m.fy+=drift;
+    m.x+=m.bx*dt;m.y+=m.by*dt;m.phase+=dt*16}
+};
 // One closed oval as its own subpath.
 function oval(path,x,y,rx,ry,rot){path.moveTo(x+rx*Math.cos(rot),y+rx*Math.sin(rot));path.ellipse(x,y,rx,ry,rot,0,7)}
 function drawTroops(){

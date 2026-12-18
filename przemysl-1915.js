@@ -131,10 +131,47 @@ function drawCart(x,y,ang,c){
   // Bright ring: it tightens and turns white-hot as the trolley nears its battery — the moment to fire.
   const hot=c.k>.72;ctx.strokeStyle=hot?'#fff0b8':'#ff8a4a';ctx.globalAlpha=hot?.6+.4*Math.sin(t*22):.55;ctx.lineWidth=hot?2.2:1.4;ctx.beginPath();ctx.arc(x,y,hot?13:17-c.k*5,0,7);ctx.stroke();ctx.globalAlpha=1;
 }
+// The fort's shadow, blurred once and kept.
+let przShadeCanvas=null;
+function przShade(sprite,w,h){
+  if(przShadeCanvas&&przShadeCanvas.src===sprite)return przShadeCanvas.c;
+  if(typeof document==='undefined'||!document.createElement)return null;
+  const c=document.createElement('canvas');c.width=Math.ceil(w+20);c.height=Math.ceil(h+20);const g=c.getContext&&c.getContext('2d');if(!g||!g.drawImage)return null;
+  g.filter='blur(6px)';g.drawImage(sprite.image,10,10,w,h);g.filter='none';g.globalCompositeOperation='source-in';g.fillStyle='#0c100b';g.fillRect(0,0,c.width,c.height);
+  przShadeCanvas={src:sprite,c};return c;
+}
+// Wire entanglement: crossed stakes with the wire strung between them, two rows staggered.
+function przWire(y){
+  for(const row of [0,1]){const yy=y+row*9,off=row*9;ctx.strokeStyle='#2a2620dd';ctx.lineWidth=1.1;ctx.beginPath();
+    for(let x=PF_X-200+off;x<=PF_X+200;x+=18){const w=Math.sin(x*.7)*2;ctx.moveTo(x-3,yy-3+w);ctx.lineTo(x+3,yy+3+w);ctx.moveTo(x+3,yy-3+w);ctx.lineTo(x-3,yy+3+w)}ctx.stroke();
+    ctx.strokeStyle='#3a362eaa';ctx.beginPath();for(let x=PF_X-200+off;x<=PF_X+200;x+=6)ctx.lineTo(x,yy+Math.sin(x*.9+row)*2.2);ctx.stroke()}
+}
+// The barrack chimneys still smoke — the garrison is at home.
+function przSmoke(fy){for(const [i,dx] of [-73,-31,31,73].entries()){const x=PF_X+dx,y=fy-100;
+  for(let k=0;k<6;k++){const f=(t*.3+k/6+i*.29)%1;ctx.fillStyle=`rgba(170,168,166,${.5*(1-f)*Math.min(1,f*5)})`;ctx.beginPath();ctx.arc(x+f*26+Math.sin(t+k)*2*f,y-f*22,2.4+f*8,0,7);ctx.fill()}}}
+// Russian colours over the barracks: the fortress has been in Russian hands since March.
+function przFlag(fy){const x=PF_X,y=fy-112;ctx.fillStyle='#3a2f22';ctx.fillRect(x-1,y-2,2,14);
+  for(const [j,c] of ['#f2efe6','#2b4f9e','#c4362f'].entries()){ctx.fillStyle=c;ctx.beginPath();for(let k=0;k<=8;k++){const fx=x+1+k*2.2,wave=Math.sin(t*7-k*.8)*1.4*k/8;ctx.lineTo(fx,y+j*2.6+wave)}for(let k=8;k>=0;k--){const fx=x+1+k*2.2,wave=Math.sin(t*7-k*.8)*1.4*k/8;ctx.lineTo(fx,y+(j+1)*2.6+wave)}ctx.fill()}}
+// An armoured gun cupola: a riveted steel dome in a concrete ring, lit from the top left.
+function przCupola(x,y,g){
+  ellipseDetail(x+4,y+5,20,18,'#10150f70');
+  ctx.fillStyle='#8d8a7e';ctx.beginPath();ctx.arc(x,y,19,0,7);ctx.fill();ctx.strokeStyle='#5f5c52';ctx.lineWidth=1.5;ctx.stroke();
+  ctx.save();ctx.translate(x,y);ctx.rotate(g.aim);const recoil=g.muzzle>0?-4:0;
+  ctx.fillStyle='#24271f';ctx.fillRect(8+recoil,-3.2,26,6.4);ctx.fillStyle='#3b3f33';ctx.fillRect(30+recoil,-4.2,6,8.4);ctx.fillStyle='#4a4f42';ctx.fillRect(8+recoil,-3.2,26,1.6);ctx.restore();
+  const gr=ctx.createRadialGradient?ctx.createRadialGradient(x-5,y-6,2,x,y,15):null;
+  if(gr){gr.addColorStop(0,g.flash>0?'#fff4d6':'#a9b0a0');gr.addColorStop(.55,g.flash>0?'#e9dcb8':'#5b6253');gr.addColorStop(1,'#2a2e25');ctx.fillStyle=gr}else ctx.fillStyle='#50564a';
+  ctx.beginPath();ctx.arc(x,y,15,0,7);ctx.fill();ctx.strokeStyle='#1f221b';ctx.lineWidth=1.2;ctx.stroke();
+  for(let k=0;k<12;k++){const a=k/12*Math.PI*2;ellipseDetail(x+Math.cos(a)*12.5,y+Math.sin(a)*12.5,.9,.9,'#23261f')}
+  ctx.fillStyle='#2b2f25';ctx.beginPath();ctx.arc(x+Math.cos(g.aim)*6,y+Math.sin(g.aim)*6,3,0,7);ctx.fill();
+}
 function drawPrzFort(){
   const fy=przFortY();if(fy<-150||stage!==STAGE_PRZEMYSL)return;
   const sprite=przFortArt.sprite,b=przFort&&(boss===przFort||przFort.dying<=0)?przFort:null,mx=PF_X+PF_MAG[0],my=fy+PF_MAG[1];
-  if(sprite){const w=PF_SPAN,h=w*sprite.h/sprite.w;ctx.drawImage(sprite.image,PF_X-w/2,fy-h/2,w,h)}
+  // the earthworks stand above the plain: a broad shadow first, then a belt of wire on the approach
+  if(sprite){const w=PF_SPAN,h=w*sprite.h/sprite.w;
+    const shade=przShade(sprite,w,h);if(shade){ctx.save();ctx.globalAlpha=.34;ctx.drawImage(shade,PF_X-w/2+12-10,fy-h/2+16-10,w+20,h+20);ctx.restore()}
+    ctx.drawImage(sprite.image,PF_X-w/2,fy-h/2,w,h);
+    przWire(fy+h/2+18);przSmoke(fy);przFlag(fy)}
   else{ctx.fillStyle='#5f6a45';ctx.beginPath();ctx.moveTo(PF_X-180,fy-80);ctx.lineTo(PF_X+180,fy-80);ctx.lineTo(PF_X+160,fy+70);ctx.lineTo(PF_X,fy+100);ctx.lineTo(PF_X-160,fy+70);ctx.closePath();ctx.fill();ctx.fillStyle='#8f8a78';ctx.fillRect(PF_X-140,fy-60,280,130)}
   // Magazine: brick block, sealed until the batteries are out.
   const mag=b?b.mag:{hp:1,flash:0,muzzle:0},open=b&&b.open;
@@ -146,10 +183,7 @@ function drawPrzFort(){
   // Batteries: a gun under an armoured hood in each pit.
   PF_GUNS.forEach(([dx,dy],i)=>{const g=b?b.guns[i]:{hp:1,flash:0,aim:Math.PI/2,muzzle:0,salvo:0},x=PF_X+dx,y=fy+dy;
     if(g.hp<=0){ellipseDetail(x,y,19,16,'#14110ccc');drawBlob(BLOB.smoke,x,y,14,.8);if(boss)drawBlob(BLOB.fire,x,y+2,6+Math.sin(t*36+dx)*1.5,.9,true);return}
-    ellipseDetail(x+2,y+3,19,17,'#10150f66');
-    ctx.save();ctx.translate(x,y);ctx.rotate(g.aim);ctx.fillStyle='#1b1d16';ctx.fillRect(4,-2.8,25,5.6);ctx.fillStyle='#2b2f24';ctx.fillRect(25,-3.6,5,7.2);ctx.restore();
-    ellipseDetail(x,y,15,15,g.flash>0?'#f1e6c4':'#50564a');ellipseDetail(x-3,y-3,9,9,'#6b7264');ctx.strokeStyle='#2c3028';ctx.lineWidth=1;ctx.beginPath();ctx.arc(x,y,15,0,7);ctx.stroke();
-    for(let k=0;k<6;k++)ellipseDetail(x+Math.cos(k*1.047)*11.5,y+Math.sin(k*1.047)*11.5,1.1,1.1,'#2c3028');
+    przCupola(x,y,g);
     if(g.muzzle>0)drawBlob(BLOB.flash,x+Math.cos(g.aim)*31,y+Math.sin(g.aim)*31,13,.95,true)});
 }
 const przBoss=spawnBoss,przTick=tickBoss,przBattery=drawBattery,przDetonate=detonate;
