@@ -66,6 +66,7 @@ const IMAGE_ASSETS={
   "assets/supply-train-v1.png": "assets/optimized/supply-train-v1-c75b0531a3.webp",
   "assets/tally-icons-v1.png": "assets/optimized/tally-icons-v1-c690666955.webp",
   "assets/uboot-topdown-v1.png": "assets/optimized/uboot-topdown-v1-702ee7b0ff.webp",
+  "assets/ui-icons-v1.png": "assets/optimized/ui-icons-v1-f13eff90ff.webp",
   "assets/v1-topdown-v1.png": "assets/optimized/v1-topdown-v1-60d62ff9ce.webp"
 };
 const imageAsset=src=>IMAGE_ASSETS[src]||src;
