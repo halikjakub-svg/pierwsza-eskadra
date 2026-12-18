@@ -16,7 +16,7 @@ for(let i=0;i<3*60;i++){invul=9;update(1/60)}ground=[{x:300,y:400,kind:'depot',d
 // weapons: the canister cycles S, W, Z; W adds two angled streams, Z sets aircraft alight
 items=[];item(100,100,'rapid');assert.equal(items[0].type,'weapon');assert.equal(weaponLetter(items[0]),'S');items[0].life=12-1.6;assert.equal(weaponLetter(items[0]),'W');drawItem(items[0]);
 items[0].x=player.x;items[0].y=player.y;update(0);assert.equal(weaponMode,'wide');assert.equal(items.length,0);
-bullets=[];fireClock=0;keys[' ']=true;update(1/60);keys[' ']=false;assert.equal(bullets.length,4);assert.ok(bullets.some(b=>b.vx===-150)&&bullets.some(b=>b.vx===150));
+bullets=[];fireClock=0;keys[' ']=true;update(1/60);keys[' ']=false;assert.equal(bullets.length,4);assert.ok(bullets.some(b=>b.vx===-215)&&bullets.some(b=>b.vx===215));
 weaponMode='fire';weaponClock=9;bullets=[];groups.z={remaining:9,missed:true};foes=[{x:300,y:300,hp:4,age:0,fire:99,group:'z',speed:0,move:()=>{}}];bullets.push({x:300,y:309});update(1/60);
 assert.equal(foes[0].hp,3);assert.ok(foes[0].burn>0);for(let i=0;i<150&&foes.length;i++){invul=9;update(1/60)}assert.equal(foes.length,0,'burns down');draw();
 item(100,100,'rapid');items[items.length-1].x=player.x;items[items.length-1].y=player.y;rapid=0;update(0);assert.ok(rapid>0,'S is the old rapid fire');

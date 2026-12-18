@@ -3,6 +3,7 @@
 // desktop and phone). Newest first; add a line at the top with every visible change.
 // Loaded after ui-medals.js (uiMedal) and before nothing in particular: pages call updatesHtml().
 const GAME_UPDATES=[
+  ['18.12.2026','rocket','Znajdzki broni','Litera S, W albo Z nie zmienia się już tuż przed zebraniem. Rozrzut leci szerzej i świeci na śniegu.'],
   ['18.12.2026','brief','Zakładka Historia','Jak było naprawdę w każdej misji: fakty, ciekawostki i to, co w grze jest fikcją.'],
   ['18.12.2026','cup','Rangi w rekordach','Przy nicku na wspólnej tablicy widać pagon i stopień pilota. Nowe mosiężne ikonki w całej grze.'],
   ['18.12.2026','star','Raport po locie','Nowa tablica podsumowania z medalami 3D: zestrzelenia, cele, premie.'],

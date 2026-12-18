@@ -10,7 +10,7 @@
 const STREAK_WINDOW=2.5,PRECISION_WINDOW=1.5,FLAK_FUSE=.8,FLAK_RADIUS=40,WEAPON_TIME=10;
 const WEAPON_LETTERS=['S','W','Z'],WEAPON_COLOR={S:'#6d3a25',W:'#2c4a66',Z:'#7c2a1c'},WEAPON_NAME={wide:'ROZRZUT',fire:'ZAPALAJĄCE'};
 let streak={chain:0,mult:1,clock:0},weaponMode='',weaponClock=0,sinceLoop=99,flak=[],tachankaClock=6,precisionFlash=0;
-function resetPlus(){streak={chain:0,mult:1,clock:0};weaponMode='';weaponClock=0;sinceLoop=99;flak=[];tachankaClock=6;precisionFlash=0}
+function resetPlus(){streak={chain:0,mult:1,clock:0};weaponMode='';weaponBanner=null;weaponClock=0;sinceLoop=99;flak=[];tachankaClock=6;precisionFlash=0}
 const plusStart=start,plusStage=startStage;
 start=function(){const before=credits;plusStart();if(credits<before)resetPlus()};
 startStage=function(n){plusStage(n);flak=[];tachankaClock=6;sinceLoop=99};
@@ -36,12 +36,16 @@ detonate=function(x,y,radius,damageBoss=false,source='bomb'){
 // ---------- 3. weapon pickups: the canister cycles S / W / Z while it falls
 const plusItem=item;
 item=function(x,y,type){plusItem(x,y,type);const i=items[items.length-1];if(i&&i.type==='rapid')i.type='weapon'};
-function weaponLetter(i){return WEAPON_LETTERS[Math.floor((12-i.life)/1.5)%3]}
+// The letter cycles S, W, Z every 1.5 s, but freezes once the plane is close: you get the letter you flew at.
+const WEAPON_LOCK=95;let weaponBanner=null;
+function weaponLetter(i){if(i.lock)return i.lock;const l=WEAPON_LETTERS[Math.floor((12-i.life)/1.5)%3];
+  if(player&&state==='play'&&i.life>0&&Math.hypot(i.x-player.x,i.y-player.y)<WEAPON_LOCK)i.lock=l;return l}
 function takeWeapons(){
   for(const i of items){if(i.type!=='weapon'||i.life<=0||Math.hypot(i.x-player.x,i.y+55/60-player.y)>=32)continue;
     const letter=weaponLetter(i);
-    if(letter==='S'){i.type='rapid';continue} // the base game handles the rapid-fire pickup
-    gainPower(i);weaponMode=letter==='W'?'wide':'fire';weaponClock=WEAPON_TIME;label(i.x,i.y,letter==='W'?'ROZRZUT · 3 WIĄZKI':'POCISKI ZAPALAJĄCE');i.type='taken';i.life=0}
+    if(letter==='S'){i.type='rapid';weaponBanner={text:'SZYBKI OGIEŃ',sub:'więcej pocisków na sekundę',color:'#ffe09a',age:0};continue} // the base game handles the rapid-fire pickup
+    gainPower(i);weaponMode=letter==='W'?'wide':'fire';weaponClock=WEAPON_TIME;label(i.x,i.y,letter==='W'?'ROZRZUT · 3 WIĄZKI':'POCISKI ZAPALAJĄCE');i.type='taken';i.life=0;
+    weaponBanner=letter==='W'?{text:'ROZRZUT',sub:'3 wiązki przez '+WEAPON_TIME+' s',color:'#bfe0ff',age:0}:{text:'POCISKI ZAPALAJĄCE',sub:'trafiony wróg płonie · '+WEAPON_TIME+' s',color:'#ffb27a',age:0}}
 }
 const plusDrawItem=drawItem;
 drawItem=function(i){
@@ -49,7 +53,8 @@ drawItem=function(i){
   plusDrawItem({...i,type:'ammo'});const letter=weaponLetter(i),x=i.x+Math.sin(t*2.2+i.x)*2;
   ctx.save();if(i.life<3&&Math.floor(i.life*8)%2)ctx.globalAlpha=.45;
   ellipseDetail(x,i.y,9.5,9.5,WEAPON_COLOR[letter]);ctx.strokeStyle='#ffe2a6';ctx.lineWidth=1.2;ctx.beginPath();ctx.arc(x,i.y,9.5,0,7);ctx.stroke();
-  ctx.fillStyle='#ffe9bd';ctx.font='bold 12px Georgia';ctx.textAlign='center';ctx.fillText(letter,x,i.y+4.3);ctx.restore();
+  ctx.fillStyle='#ffe9bd';ctx.font='bold 12px Georgia';ctx.textAlign='center';ctx.fillText(letter,x,i.y+4.3);
+  if(i.lock){ctx.strokeStyle='#ffd36b';ctx.lineWidth=1.6;ctx.globalAlpha=.6+.4*Math.sin(t*14);ctx.beginPath();ctx.arc(x,i.y,13.5,0,7);ctx.stroke()}ctx.restore();
 };
 
 // ---------- 4. telegraphed flak and readable enemy rounds
@@ -73,6 +78,8 @@ drawProjectiles=function(){
   for(const s of shots)if(!s.shell)drawBlob(BLOB.smoke,s.x,s.y,10,.6);
   plusProjectiles();
   if(weaponMode==='fire')for(const b of bullets)if(!b.burn)drawBlob(BLOB.fire,b.x,b.y+6,6,.7,true);
+  // the spread's side rounds carry a pale blue glow so they read over snow as well as forest
+  ctx.save();ctx.globalCompositeOperation='lighter';for(const b of bullets)if(b.wide){const g=ctx.createRadialGradient(b.x,b.y+3,0,b.x,b.y+3,8);g.addColorStop(0,'#cfe8ffcc');g.addColorStop(1,'#cfe8ff00');ctx.fillStyle=g;ctx.fillRect(b.x-8,b.y-5,16,16)}ctx.restore();
 };
 
 // ---------- 5. archetypes
@@ -139,8 +146,8 @@ update=function(dt){
   for(const b of dropped)if(!b.seen){b.seen=true;b.precise=sinceLoop<PRECISION_WINDOW}
   precisionFlash=Math.max(0,precisionFlash-dt);
   // weapon modes
-  weaponClock=Math.max(0,weaponClock-dt);if(weaponClock<=0)weaponMode='';
-  if(weaponMode==='wide')for(const b of bullets.slice()){if(b.seen)continue;b.seen=true;bullets.push({x:b.x,y:b.y,vx:b.x<player.x?-150:150,seen:true})}
+  weaponClock=Math.max(0,weaponClock-dt);if(weaponClock<=0)weaponMode='';if(weaponBanner&&(weaponBanner.age+=dt)>1.9)weaponBanner=null;
+  if(weaponMode==='wide')for(const b of bullets.slice()){if(b.seen)continue;b.seen=true;bullets.push({x:b.x,y:b.y,vx:b.x<player.x?-215:215,seen:true,wide:true})}
   for(const e of foes){
     if(weaponMode==='fire'&&e.hp>0&&e.hp<e.hpBefore){if(e.burnHit)e.burnHit=false;else e.burn=e.kind==='balloon'?4.5:2.4}
     if(!(e.burn>0))continue;e.burn-=dt;e.burnTick=(e.burnTick||0)-dt;
@@ -161,6 +168,9 @@ draw=function(){
   let y=152;ctx.textAlign='left';
   if(streak.mult>1){ctx.fillStyle='#0f1a14c8';ctx.beginPath();ctx.roundRect(10,y-16,96,30,4);ctx.fill();ctx.fillStyle='#ffe09a';ctx.font='bold 15px Georgia';ctx.fillText('SERIA ×'+streak.mult,18,y+1);
     ctx.fillStyle='#3a4034';ctx.fillRect(18,y+6,80,3);ctx.fillStyle='#e4bc6c';ctx.fillRect(18,y+6,80*clamp(streak.clock/STREAK_WINDOW,0,1),3);y+=36}
+  if(weaponBanner){const wb=weaponBanner,a=clamp(Math.min(wb.age/.15,(1.9-wb.age)/.4),0,1);ctx.globalAlpha=a;ctx.textAlign='center';
+    ctx.fillStyle='#0f1a14d0';ctx.beginPath();ctx.roundRect(W/2-150,236,300,54,8);ctx.fill();ctx.strokeStyle=wb.color;ctx.lineWidth=1.2;ctx.stroke();
+    ctx.fillStyle=wb.color;ctx.font='bold 22px Georgia';ctx.fillText(wb.text,W/2,260);ctx.fillStyle='#e8dfc7';ctx.font='12px Georgia';ctx.fillText(wb.sub,W/2,280);ctx.globalAlpha=1;ctx.textAlign='left'}
   if(weaponMode){ctx.fillStyle='#0f1a14c8';ctx.beginPath();ctx.roundRect(10,y-16,128,24,4);ctx.fill();ctx.fillStyle=weaponMode==='fire'?'#ffb27a':'#bfe0ff';ctx.font='bold 11px monospace';ctx.fillText(WEAPON_NAME[weaponMode]+' '+Math.ceil(weaponClock)+'s',18,y)}
   ctx.restore();
 };
