@@ -114,7 +114,7 @@ if(typeof document!=='undefined'&&document.body&&document.body.appendChild&&type
     }else if(homeTab==='camps'){
       page=`<h3 class="cond">KAMPANIE</h3><p class="sub">Wybierz kampanię. Zamknięte otwierają się po ukończeniu poprzedniej.</p>`+CAMPAIGNS.map((cc,j)=>{const o=cc.open(),nn=cc.stages.length,dd=campaignDone(j)?nn:clearedCount(j);
         return `<button class="cc ${j===i?'on':''} ${o?'':'lock'}" data-camp="${j}" style="background-image:url(${HERO[cc.id]||cc.bg})"><div class="ct"><b class="cond">${esc(cc.name)}</b><i class="cond">${esc(cc.years)} · ${nn} ${stageWord(nn).toLowerCase()}</i></div>
-          <div class="st cond">${o?`<div class="segs">${Array.from({length:nn},(_,q)=>`<i class="${q<dd?'d':''}"></i>`).join('')}</div>${campaignDone(j)?'UKOŃCZONA ✓':dd+' / '+nn}`:`<span>${ICON.lock}</span>${esc(cc.key)}`}</div></button>`}).join('');
+          <div class="st cond">${o?`<div class="segs">${Array.from({length:nn},(_,q)=>`<i class="${q<dd?'d':''}"></i>`).join('')}</div>${campaignDone(j)?'UKOŃCZONA ✓':dd+' / '+nn}`:`<span>${ICON.lock}</span>${esc(cc.key)}`}</div></button>`}).join('')+(typeof updatesHtml==='function'?updatesHtml(true):'');
     }else if(homeTab==='hist'&&typeof historyPageHtml==='function'){page=historyPageHtml(true)}else if(homeTab==='hangar'){page=hangarHtml()}else if(homeTab==='ctl'){
       page=`<h3 class="cond">STEROWANIE</h3><div style="padding:0 12px">${controlsPage(true)}</div>`;
     }else{

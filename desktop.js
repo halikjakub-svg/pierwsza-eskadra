@@ -304,7 +304,7 @@ body.dfly #lpanel{grid-column:1;justify-self:end;align-items:center;text-align:c
           <span class="sep"></span><div class="best"><span>${D_ICON.cup}</span>TWÓJ NAJLEPSZY WYNIK: <b>${(recordLists[i][0]?plN(recordLists[i][0].score):'—')}</b></div></div></div>`;
     }else if(deskTab==='camps'){
       body=`<div class="box"><div class="grid3">${CAMPAIGNS.map((cc,j)=>{const o=cc.open(),nn=cc.stages.length,dd=campaignDone(j)?nn:clearedCount(j);
-        return `<button class="big ${j===i?'on':''} ${o?'':'lock'}" data-camp="${j}" data-then="play" style="background-image:url(${HERO[cc.id]||cc.bg})"><div><b>${esc(cc.name)}</b><i>${esc(cc.years)} · ${nn} ${stageWord(nn).toLowerCase()}</i><p>${o?(campaignDone(j)?'UKOŃCZONA ✓':dd+' / '+nn+' misji ukończonych'):'🔒 '+esc(cc.key)}</p></div></button>`}).join('')}</div></div>`;
+        return `<button class="big ${j===i?'on':''} ${o?'':'lock'}" data-camp="${j}" data-then="play" style="background-image:url(${HERO[cc.id]||cc.bg})"><div><b>${esc(cc.name)}</b><i>${esc(cc.years)} · ${nn} ${stageWord(nn).toLowerCase()}</i><p>${o?(campaignDone(j)?'UKOŃCZONA ✓':dd+' / '+nn+' misji ukończonych'):'🔒 '+esc(cc.key)}</p></div></button>`}).join('')}</div>${typeof updatesHtml==='function'?updatesHtml(false):''}</div>`;
     }else if(deskTab==='hist'&&typeof historyPageHtml==='function'){body=historyPageHtml(false)}else if(deskTab==='hangar'){body=hangarHtml()}else if(deskTab==='ctl'){
       body=`<div class="box">${controlsPage(false)}</div>`;
     }else{
