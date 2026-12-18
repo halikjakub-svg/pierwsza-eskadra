@@ -21,7 +21,7 @@ function introFilm(){
 }
 // Runs every frame: the film plays only while its title scene is on screen.
 function introFilmSync(){
-  if(introVideo&&(!intro||intro.video!==introVideo||intro.noFilm)){introVideo.pause();introVideo=null}
+  if(introVideo&&(!intro||intro.video!==introVideo||intro.noFilm)){const v=introVideo;introVideo=null;v.pause();if(v.removeAttribute){v.removeAttribute('src');try{v.load()}catch(e){}}}
   if(introVideo&&!introOn()&&!introVideo.paused)introVideo.pause();
 }
 const ease=x=>x<0?0:x>1?1:x*x*(3-2*x);

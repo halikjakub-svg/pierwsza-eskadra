@@ -9,6 +9,9 @@
   const reduced=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches;
   const active=()=>typeof briefing!=='undefined'&&briefing&&sources[briefing.n]&&briefing.page===0&&state==='play'&&!paused;
   const stop=()=>{if(video&&!video.paused)video.pause()};
+  // A film that is done with lets go of its decoder: a paused <video> keeps its frames and buffers, and over a
+  // campaign of eleven briefings they piled up until the game itself stuttered.
+  const release=()=>{if(!video)return;const v=video;video=null;loadedStage=null;session=null;v.pause();if(v.removeAttribute){v.removeAttribute('src');try{v.load()}catch(e){}}};
   // Narrated films: the second at which the voice starts inside the film's own mix.
   const narrated={1:2,[STAGE_PRZEMYSL]:2,2:2,[STAGE_LAWICA]:2,3:2,[STAGE_LWOW]:2,[STAGE_WKRA]:2,[STAGE_KOMAROW]:2,[STAGE_NIEMEN]:2,[STAGE_KRAKOW]:2,[STAGE_WARSZAWA]:2,[STAGE_WESTERPLATTE]:2,[STAGE_HEL]:2,[STAGE_RADOMSKO]:1,[STAGE_BRZESKO]:2,[STAGE_WIZNA]:2,[STAGE_BZURA]:1.5,[STAGE_KRESY]:1.5,[STAGE_303A]:1,[STAGE_303B]:2,[STAGE_LONDYN]:2,[STAGE_DIEPPE]:2,[STAGE_TUNIS]:2,[STAGE_NORM]:2,[STAGE_V1]:2,[STAGE_FAL]:2,[STAGE_WAW44]:2,[STAGE_DRESDEN]:2,[STAGE_LEGEND]:2,[STAGE_CZER]:1.3,[STAGE_MOS]:2,[STAGE_STAL]:2,[STAGE_KURSK]:1.6,[STAGE_LENINO]:2,[STAGE_STUD]:2,[STAGE_WOLF]:2,[STAGE_RIESE]:2,[STAGE_GOLD]:2};
   const voiced=n=>n!=null&&n in narrated;
@@ -47,7 +50,8 @@
     const tick=arcadeTick;
     arcadeTick=function(dt){
       tick(dt);
-      if(!active()||loadedStage!==briefing.n||document.hidden)stop();
+      if(video&&(typeof briefing==='undefined'||!briefing))release();
+      else if(!active()||loadedStage!==briefing.n||document.hidden)stop();
       else if(voiced(loadedStage))video.muted=!audible();
     };
   }
@@ -55,7 +59,7 @@
     const advance=endBrief;
     endBrief=function(all){
       const changed=advance(all);
-      if(changed){stop();stopVoice()}
+      if(changed){release();stopVoice()}
       return changed;
     };
   }
@@ -64,7 +68,7 @@
     const fallback=originalArt(n,r);
     if(!sources[n]||!active()||document.hidden||reduced||failed.has(n))return fallback;
     if(!video||loadedStage!==n){
-      stop();loadedStage=n;
+      release();loadedStage=n;
       video=document.createElement('video');
       video.muted=true;video.defaultMuted=true;video.playsInline=true;video.loop=!voiced(n)&&n!==STAGE_KOMAROW&&n!==STAGE_KRAKOW;
       video.setAttribute('playsinline','');video.preload='auto';
