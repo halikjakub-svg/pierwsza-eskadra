@@ -258,7 +258,7 @@ function spawnBalloon(){const id='balloon'+balloonsSent,x=[95,340,515][balloonsS
   foes.push({kind:'balloon',x,base:x,y:-55,hp:7,age:0,fire:Infinity,group:id,speed:0,move:(e,dt)=>{e.y+=Math.max(30*dt,environmentDelta(t,dt));e.x=e.base+Math.sin(e.age*.5)*6}})}
 // ---------- the mission tally in pictures: each row becomes a tile with an icon, a number and its points
 const TALLY_KINDS=[[/V-1/,'v1'],[/U-BOOT/,'sub'],[/ZESTRZEL|STUKAS|HEINKEL|NALOT/,'kill'],[/JU 52|BOMBOWC/,'foe'],[/KADŁUB/,'hull'],[/ŻYCIA/,'life'],[/BOMBY|PTAB|ZRZUT NA/,'bomb'],[/RAKIET/,'rocket'],
-  [/T-34|WIARUS/,'t34'],[/PANTER|TIGER|PANCERZ|KOLUMN|PRZEJECHAŁO|PRZEŁAMANI/,'tank'],[/CELE NAZIEMNE|PRECYZ/,'target'],[/PIECHOTA|URATOWANI|OKOPY|MACZUGA/,'man'],
+  [/T-34|WIARUS/,'t34'],[/PANTER|TIGER|PANCERZ|KOLUMN|PRZEJECHAŁO|PRZEŁAMANI/,'tank'],[/CELE NAZIEMNE|PRECYZ/,'target'],[/OKOPY/,'trench'],[/PIECHOTA|URATOWANI|MACZUGA/,'man'],
   [/BUNKR|GNIAZD/,'bunker'],[/SZTOLN/,'adit'],[/POCIĄG|WAGON/,'train'],[/ZŁOTO|BURSZTYN|SKRZYN|ZASOBNIK|ZRZUTY|KOCIOŁ|DOTARŁO|ZAOPATRZ/,'crate'],
   [/DZWON/,'bell'],[/V-1|LONDYN/,'v1'],[/U-BOOT/,'sub'],[/FOO|LEGEND|NIEWYJAŚ/,'mystery'],[/CZYSTY|BEZ TRAFIENIA|WRACA/,'star']];
 const tallyKind=name=>{for(const [re,k] of TALLY_KINDS)if(re.test(name))return k;return 'star'};
@@ -266,7 +266,25 @@ function tallyValue(name,points){
   const m=name.match(/\d+\s*\/\s*\d+|\d+\s*%|×\s*\d+/);if(m)return m[0].replace(/\s+/g,'');
   if(/NIE |NIGDY|NIEWYJAŚ|POLEG|ZNIKNĄŁ|NIE WIADOMO|TRAFION/.test(name))return /POLEG|TRAFION/.test(name)?'✗':'?';return '✓';
 }
+// Brass medallions (assets/tally-icons-v1.png, a 5×4 sheet of 128 px cells) stand in for the
+// line drawings once the sheet has loaded; the line drawings stay as the fallback.
+const TALLY_ART_ORDER=['kill','foe','life','hull','bomb','rocket','tank','t34','target','man','trench','bunker','adit','train','crate','bell','v1','sub','mystery','star'];
+const tallyArt=(()=>{if(typeof Image==='undefined')return null;const im=new Image();im.src='assets/tally-icons-v1.png';return im})();
+function tallyMedal(kind,x,y,s,bad){
+  const i=TALLY_ART_ORDER.indexOf(kind);if(i<0||!tallyArt||!tallyArt.complete||!tallyArt.naturalWidth)return false;
+  const c=tallyArt.naturalWidth/5,r=s*.62;
+  ctx.save();ctx.fillStyle='#0008';ctx.beginPath();ctx.ellipse(x+2,y+3.5,r,r*.96,0,0,7);ctx.fill();
+  ctx.drawImage(tallyArt,(i%5)*c,Math.floor(i/5)*c,c,c,x-r,y-r,r*2,r*2);
+  if(bad){ctx.strokeStyle='#e0634a';ctx.lineWidth=2.2;ctx.beginPath();ctx.arc(x,y,r-1,0,7);ctx.stroke();ctx.beginPath();ctx.moveTo(x-r*.6,y+r*.6);ctx.lineTo(x+r*.6,y-r*.6);ctx.stroke()}
+  ctx.restore();return true;
+}
+// a short caption for a tile: the row's name without its number, trimmed to the first words
+function tallyLabel(name){
+  let t=name.replace(/\d+\s*\/\s*\d+|\d+\s*%|×\s*\d+/g,'').replace(/\s*[—·].*$/,'').replace(/\s+/g,' ').trim();
+  if(t.length>19)t=t.split(' ').reduce((a,w)=>(a+' '+w).trim().length<=19?(a+' '+w).trim():a,'');return t;
+}
 function tallyIcon(kind,x,y,s,col){
+  if(tallyMedal(kind,x,y,s,col==='#e08a70'))return;
   ctx.save();ctx.translate(x,y);ctx.scale(s/32,s/32);ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle=col;ctx.fillStyle=col;ctx.lineWidth=2.4;
   const P=(pts,fill)=>{ctx.beginPath();pts.forEach(([px,py],i)=>i?ctx.lineTo(px,py):ctx.moveTo(px,py));ctx.closePath();fill?ctx.fill():ctx.stroke()};
   const plane=(c)=>{ctx.fillStyle=c;P([[0,-14],[2.5,-6],[15,-2],[15,2],[2.5,1],[1.5,9],[6,12],[6,14],[-6,14],[-6,12],[-1.5,9],[-2.5,1],[-15,2],[-15,-2],[-2.5,-6]],true)};
@@ -402,7 +420,7 @@ draw=function(){
   keyCap(452,768,26,'X',typeof loopState==='function'&&loopState()?'SILNIK':'PĘTLA ×'+loops);
   if(touchUsed){touchButton(...TOUCH.bomb,typeof onCzer==='function'&&onCzer()?'WOREK':'BOMBA',ammo,ammo<=0);const cut=typeof loopState==='function'&&loopState();if(cut)touchButton(...TOUCH.loop,'SILNIK',cut==='CISZA'?'○':'●',false,altC/CZ_TOP);else touchButton(...TOUCH.loop,'UNIK',loops,loops<=0,evade>0?1-clamp(evade/LOOP_TIME,0,1):1)}
   if(finale&&finale.phase==='tally'){const f=finale,n=f.rows.length,step=n>7?.24:.34;
-    const cols=n<=3?n:n<=4?4:n<=6?3:4,tw=Math.floor(392/cols),th=94,gr=Math.ceil(n/cols),ph=118+gr*th+96,py=Math.round(clamp(420-ph/2,96,760-ph));
+    const cols=n<=3?n:n<=4?4:n<=6?3:4,tw=Math.floor(392/cols),th=108,gr=Math.ceil(n/cols),ph=118+gr*th+96,py=Math.round(clamp(420-ph/2,96,760-ph));
     ctx.globalAlpha=clamp(f.age/.4,0,1);ctx.fillStyle='#101d18ee';ctx.fillRect(80,py,440,ph);ctx.strokeStyle='#b69a5a88';ctx.lineWidth=1;ctx.strokeRect(80.5,py+.5,439,ph-1);
     const earned=typeof stageStats!=='undefined'&&typeof medalImg==='function'&&stageStats?.flightMedals||[];
     const info=typeof STAGE_INFO!=='undefined'&&STAGE_INFO[stage];
@@ -428,10 +446,14 @@ draw=function(){
     let total=0;
     f.rows.forEach(([name,points],i)=>{if(f.age<.5+i*step)return;const progress=clamp((f.age-.5-i*step)/step,0,1);total+=Math.round(points*(1-(1-progress)**3));const r=Math.floor(i/cols),c=i%cols,inRow=Math.min(cols,n-r*cols),x0=300-inRow*tw/2+c*tw,y0=py+118+r*th,cx=x0+tw/2;
       const pop=clamp((f.age-.5-i*step)/.18,0,1),val=tallyValue(name,points),bad=val==='✗'||(/LONDYN TRAFIONY|PRZEŁAMANI|PRZEJECHAŁO|W RĘKACH|DOTARŁO/.test(name)&&!/^×?0$/.test(val));
-      ctx.fillStyle='#ffffff0d';ctx.fillRect(x0+5,y0+3,tw-10,th-8);ctx.globalAlpha=clamp(f.age/.4,0,1)*pop;
-      tallyIcon(tallyKind(name),cx,y0+28,30*(.7+.3*pop),bad?'#e08a70':'#e1ddc9');
-      ctx.font='bold 17px monospace';ctx.textAlign='center';ctx.fillStyle=bad?'#f0a27d':'#f4ecd6';ctx.fillText(val,cx,y0+64);
-      ctx.font='12px monospace';ctx.fillStyle=points?'#ffe09a':'#6f7d6c';ctx.fillText(points?'+'+points.toLocaleString('pl-PL'):'·',cx,y0+81);ctx.globalAlpha=clamp(f.age/.4,0,1)});
+      // a raised plate: lit top edge, dark bottom edge
+      const tg=ctx.createLinearGradient?ctx.createLinearGradient(0,y0+3,0,y0+th-5):null;if(tg){tg.addColorStop(0,'#ffffff17');tg.addColorStop(1,'#ffffff05');ctx.fillStyle=tg}else ctx.fillStyle='#ffffff0d';
+      ctx.fillRect(x0+5,y0+3,tw-10,th-8);ctx.fillStyle='#ffffff1c';ctx.fillRect(x0+5,y0+3,tw-10,1);ctx.fillStyle='#0000004d';ctx.fillRect(x0+5,y0+th-6,tw-10,1);
+      ctx.globalAlpha=clamp(f.age/.4,0,1)*pop;
+      tallyIcon(tallyKind(name),cx,y0+31,41*(.7+.3*pop+.12*Math.sin(Math.min(1,pop)*Math.PI)),bad?'#e08a70':'#e1ddc9');
+      ctx.font='bold 9px Arial';ctx.textAlign='center';ctx.fillStyle='#b9b48f';ctx.fillText(tallyLabel(name),cx,y0+62,tw-16);
+      ctx.font='bold 17px monospace';ctx.fillStyle=bad?'#f0a27d':'#f4ecd6';ctx.fillText(val,cx,y0+81);
+      ctx.font='12px monospace';ctx.fillStyle=points?'#ffe09a':'#6f7d6c';ctx.fillText(points?'+'+points.toLocaleString('pl-PL'):'·',cx,y0+97);ctx.globalAlpha=clamp(f.age/.4,0,1)});
     const ly=py+118+gr*th+6;
     ctx.fillStyle='#b69a5a88';ctx.fillRect(106,ly,388,1);
     ctx.textAlign='left';ctx.font='bold 15px Arial';ctx.fillStyle='#e7cc8b';ctx.fillText('PREMIA ZA LOT',106,ly+33);

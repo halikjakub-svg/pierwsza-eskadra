@@ -64,6 +64,7 @@ const IMAGE_ASSETS={
   "assets/spad-vii-topdown-v2.png": "assets/optimized/spad-vii-topdown-v2-625ade0b06.webp",
   "assets/spitfire-topdown-v1.png": "assets/optimized/spitfire-topdown-v1-7aefda8a9b.webp",
   "assets/supply-train-v1.png": "assets/optimized/supply-train-v1-c75b0531a3.webp",
+  "assets/tally-icons-v1.png": "assets/optimized/tally-icons-v1-c690666955.webp",
   "assets/uboot-topdown-v1.png": "assets/optimized/uboot-topdown-v1-702ee7b0ff.webp",
   "assets/v1-topdown-v1.png": "assets/optimized/v1-topdown-v1-60d62ff9ce.webp"
 };
