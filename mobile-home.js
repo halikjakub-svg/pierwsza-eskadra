@@ -110,12 +110,12 @@ if(typeof document!=='undefined'&&document.body&&document.body.appendChild&&type
       page=`<div class="hero" style="background-image:url(${HERO[c.id]||c.bg})"><div class="title"><b>PIERWSZA<br>ESKADRA</b><div class="wings"><i></i><i></i></div></div><button class="gear" data-act="settings" aria-label="Ustawienia">${ICON.gear}</button></div>
         <div class="card">${over}<div class="camp cond">${esc(c.name)}</div><div class="years cond">${esc(c.years)}</div>
         <div class="prog"><div class="segs">${segs}</div><div class="count cond">${done} / ${n} MISJI</div></div><hr>${body}
-        <div class="links cond"><button data-tab="camps">Zmień kampanię</button>${open?`<button data-act="map"><span>${ICON.map}</span>Mapa misji</button>`:''}</div></div>`;
+        <div class="links cond"><button data-tab="camps">Zmień kampanię</button>${open?`<button data-act="map"><span>${ICON.map}</span>Mapa misji</button>`:''}${typeof histCard==='function'&&histCard(s)?`<button data-tab="hist" data-hist-go="${s}">Jak było naprawdę?</button>`:''}</div></div>`;
     }else if(homeTab==='camps'){
       page=`<h3 class="cond">KAMPANIE</h3><p class="sub">Wybierz kampanię. Zamknięte otwierają się po ukończeniu poprzedniej.</p>`+CAMPAIGNS.map((cc,j)=>{const o=cc.open(),nn=cc.stages.length,dd=campaignDone(j)?nn:clearedCount(j);
         return `<button class="cc ${j===i?'on':''} ${o?'':'lock'}" data-camp="${j}" style="background-image:url(${HERO[cc.id]||cc.bg})"><div class="ct"><b class="cond">${esc(cc.name)}</b><i class="cond">${esc(cc.years)} · ${nn} ${stageWord(nn).toLowerCase()}</i></div>
           <div class="st cond">${o?`<div class="segs">${Array.from({length:nn},(_,q)=>`<i class="${q<dd?'d':''}"></i>`).join('')}</div>${campaignDone(j)?'UKOŃCZONA ✓':dd+' / '+nn}`:`<span>${ICON.lock}</span>${esc(cc.key)}`}</div></button>`}).join('');
-    }else if(homeTab==='hangar'){page=hangarHtml()}else if(homeTab==='ctl'){
+    }else if(homeTab==='hist'&&typeof historyPageHtml==='function'){page=historyPageHtml(true)}else if(homeTab==='hangar'){page=hangarHtml()}else if(homeTab==='ctl'){
       page=`<h3 class="cond">STEROWANIE</h3><div style="padding:0 12px">${controlsPage(true)}</div>`;
     }else{
       const list=recordLists[i]||[];
