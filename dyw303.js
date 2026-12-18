@@ -159,7 +159,8 @@ drawFoe=function(e){
 const d3Draw=draw;
 draw=function(){
   d3Draw();
-  if(!is303()||state!=='play'||!friends.length)return;
+  // the after-flight report covers the field: the escorted planes stay under it, not on top of the tiles
+  if(!is303()||state!=='play'||!friends.length||typeof finale!=='undefined'&&finale&&finale.phase==='tally')return;
   for(const f of friends){
     if(f.hp<=0)continue;const b=bakedFor(f.kind==='blenheim'?'blenheim':'player');
     if(b)drawBaked(b,f.x,f.y,0,{scale:f.kind==='blenheim'?1.25:.9,flash:f.flash>0?.6:0,shadow:[10,15],prop:f.kind==='blenheim'?0:9});

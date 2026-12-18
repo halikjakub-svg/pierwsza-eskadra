@@ -93,16 +93,29 @@ burst=function(x,y,n=18){
 // not at night. They drift with the map, graze, and bolt from a nearby blast; they are never targets.
 const HERD_SHEEP=()=>typeof STAGE_RIESE!=='undefined'&&(stage===STAGE_RIESE||stage===STAGE_GOLD)||typeof STAGE_KRESY!=='undefined'&&stage===STAGE_KRESY;
 const herds={stage:-1,last:0,clock:1,beasts:[]};
+// The screen is never read with getImageData: Chrome counts such readbacks and moves a canvas read often
+// enough off the graphics card for good, and the whole game then crawled (the sea of Dieppe, with no meadow,
+// asked the most). Instead one small patch is copied into a probe canvas made for reading, once per try.
+const herdProbe={c:null,g:null,d:null,x:0,y:0,w:0,h:0};
+function herdSample(x0,y0,x1,y1){
+  herdProbe.d=null;if(typeof document==='undefined'||!document.createElement)return false;
+  try{if(!herdProbe.c){const c=document.createElement('canvas');const g=c.getContext&&c.getContext('2d',{willReadFrequently:true});if(!g)return false;herdProbe.c=c;herdProbe.g=g}
+    const m=ctx.getTransform(),ax=Math.floor(m.a*x0+m.e)-5,ay=Math.floor(m.d*y0+m.f)-5,w=Math.ceil(m.a*(x1-x0))+11,h=Math.ceil(m.d*(y1-y0))+11;
+    if(herdProbe.c.width<w)herdProbe.c.width=w;if(herdProbe.c.height<h)herdProbe.c.height=h;
+    herdProbe.g.clearRect(0,0,w,h);herdProbe.g.drawImage(ctx.canvas,ax,ay,w,h,0,0,w,h);
+    Object.assign(herdProbe,{d:herdProbe.g.getImageData(0,0,w,h).data,x:ax,y:ay,w,h,m});return true}catch{return false}
+}
 function meadowAt(x,y){
-  try{const m=ctx.getTransform(),px=Math.round(m.a*x+m.c*y+m.e),py=Math.round(m.b*x+m.d*y+m.f);
-    const d=ctx.getImageData(px-5,py-5,10,10).data;let r=0,g=0,b=0,l=0,l2=0;
-    for(let i=0;i<d.length;i+=4){r+=d[i];g+=d[i+1];b+=d[i+2];const v=(d[i]+d[i+1]+d[i+2])/3;l+=v;l2+=v*v}
-    const n=d.length/4;r/=n;g/=n;b/=n;l/=n;const sd=Math.sqrt(Math.max(0,l2/n-l*l));
-    // grass or stubble: mid-bright, warm or green, not grey, not red roofs, not sand, and even in tone
-    return l>68&&l<170&&r<178&&b<g*.78&&g>r*.85&&sd<16}catch{return false}
+  const p=herdProbe;if(!p.d)return false;const m=p.m,px=Math.round(m.a*x+m.c*y+m.e)-p.x,py=Math.round(m.b*x+m.d*y+m.f)-p.y;
+  if(px<5||py<5||px+5>p.w||py+5>p.h)return false;let r=0,g=0,b=0,l=0,l2=0,n=0;
+  for(let yy=py-5;yy<py+5;yy++)for(let xx=px-5;xx<px+5;xx++){const i=(yy*p.w+xx)*4,R=p.d[i],G=p.d[i+1],B=p.d[i+2];r+=R;g+=G;b+=B;const v=(R+G+B)/3;l+=v;l2+=v*v;n++}
+  r/=n;g/=n;b/=n;l/=n;const sd=Math.sqrt(Math.max(0,l2/n-l*l));
+  // grass or stubble: mid-bright, warm or green, not grey, not red roofs, not sand, and even in tone
+  return l>68&&l<170&&r<178&&b<g*.78&&g>r*.85&&sd<16
 }
 function herdSpawn(){
   const top=Math.max(fieldTop()+30,112),x=rand(70,530),y=top+rand(0,16),sheep=HERD_SHEEP(),spread=sheep?30:24;
+  if(!herdSample(x-spread,y-4,x+spread,y+14))return;
   if(![[0,0],[-spread,4],[spread,-4],[0,14]].every(([dx,dy])=>meadowAt(x+dx,y+dy)))return;
   if(herds.beasts.some(c=>Math.hypot(c.x-x,c.y-y)<120))return;
   const n=sheep?rand(6,10)|0:rand(3,6)|0,a0=rand(0,6.28);
