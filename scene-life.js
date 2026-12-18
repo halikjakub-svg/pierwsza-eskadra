@@ -86,3 +86,59 @@ burst=function(x,y,n=18){
     if(d<90&&d>0){const sp=40+(90-d)*.6;c.vx=dx/d*sp;c.vy=dy/d*sp;c.run=1.6;c.a=Math.atan2(dy,dx)}}
   if(n>=24)for(const d of sceneLife.derricks)if(d.hp>0&&Math.hypot(d.sx-x,d.sy-y)<34)derrickIgnite(d);
 };
+
+// ---------- herds everywhere else: cows on the meadows, sheep in the mountains
+// No hand-placed list here: as fresh ground scrolls in at the top, the painted map is sampled and a
+// herd is set down only where it is meadow green — never on water, sand, snow, roads or roofs, and
+// not at night. They drift with the map, graze, and bolt from a nearby blast; they are never targets.
+const HERD_SHEEP=()=>typeof STAGE_RIESE!=='undefined'&&(stage===STAGE_RIESE||stage===STAGE_GOLD)||typeof STAGE_KRESY!=='undefined'&&stage===STAGE_KRESY;
+const herds={stage:-1,last:0,clock:1,beasts:[]};
+function meadowAt(x,y){
+  try{const m=ctx.getTransform(),px=Math.round(m.a*x+m.c*y+m.e),py=Math.round(m.b*x+m.d*y+m.f);
+    const d=ctx.getImageData(px-5,py-5,10,10).data;let r=0,g=0,b=0,l=0,l2=0;
+    for(let i=0;i<d.length;i+=4){r+=d[i];g+=d[i+1];b+=d[i+2];const v=(d[i]+d[i+1]+d[i+2])/3;l+=v;l2+=v*v}
+    const n=d.length/4;r/=n;g/=n;b/=n;l/=n;const sd=Math.sqrt(Math.max(0,l2/n-l*l));
+    // grass or stubble: mid-bright, warm or green, not grey, not red roofs, not sand, and even in tone
+    return l>68&&l<170&&r<178&&b<g*.78&&g>r*.85&&sd<16}catch{return false}
+}
+function herdSpawn(){
+  const top=Math.max(fieldTop()+30,112),x=rand(70,530),y=top+rand(0,16),sheep=HERD_SHEEP(),spread=sheep?30:24;
+  if(![[0,0],[-spread,4],[spread,-4],[0,14]].every(([dx,dy])=>meadowAt(x+dx,y+dy)))return;
+  if(herds.beasts.some(c=>Math.hypot(c.x-x,c.y-y)<120))return;
+  const n=sheep?rand(6,10)|0:rand(3,6)|0,a0=rand(0,6.28);
+  const herd=[],gap=sheep?7:11;
+  for(let i=0;i<n;i++)for(let k=0;k<8;k++){const bx=x+rand(-spread,spread),by=y+rand(-8,16);
+    if(herd.every(o=>Math.hypot(o.x-bx,o.y-by)>gap)){herd.push({x:bx,y:by,a:a0+rand(-1.2,1.2),phase:rand(0,9),run:0,vx:0,vy:0,born:t,sheep});break}}
+  herds.beasts.push(...herd);
+}
+function drawSheep(c){
+  ctx.save();ctx.translate(c.x,c.y);ctx.rotate(c.a);
+  const head=c.run>0?0:Math.sin(t*1.9+c.phase)*.3;
+  ctx.fillStyle='#1d221850';ctx.beginPath();ctx.ellipse(1,1.2,3.6,2.3,0,0,7);ctx.fill();
+  ctx.fillStyle=c.phase%3>2.4?'#5a4d40':'#ece6d6';for(const [dx,dy,r] of [[-1.4,-.6,1.7],[-1.2,.8,1.6],[.6,-.7,1.7],[.8,.8,1.6],[-.3,0,1.9]]){ctx.beginPath();ctx.arc(dx,dy,r,0,7);ctx.fill()}
+  ctx.save();ctx.translate(2.8,0);ctx.rotate(head);ctx.fillStyle='#2e2924';ctx.beginPath();ctx.ellipse(1,0,1.4,.95,0,0,7);ctx.fill();ctx.restore();
+  ctx.restore();
+}
+const herdBackground=background;
+background=function(){
+  herdBackground();
+  if(state!=='play'||!player||SCENE_LIFE[stage]){return}
+  if(herds.stage!==stage||t<herds.last){herds.stage=stage;herds.beasts=[];herds.clock=1}
+  const dt=clamp(t-herds.last,0,.1);herds.last=t;
+  const drift=environmentDelta(t,dt);
+  herds.clock-=dt;if(herds.clock<=0){herds.clock=rand(.9,1.6);if(drift>0&&t<40&&!boss&&herds.beasts.length<18)herdSpawn()}
+  ctx.save();ctx.beginPath();ctx.rect(0,fieldTop(),W,H-fieldTop());ctx.clip();
+  for(const c of herds.beasts){c.y+=drift;
+    if(c.run>0){c.run-=dt;c.x+=c.vx*dt;c.y+=c.vy*dt;c.vx*=1-dt*1.2;c.vy*=1-dt*1.2}
+    else c.a+=Math.sin(t*.4+c.phase)*dt*.15;
+    c.sx=c.x;c.sy=c.y;
+    ctx.globalAlpha=clamp((t-c.born)*.9,0,1);if(c.sheep)drawSheep(c);else drawCow(c,c.x,c.y)}
+  ctx.globalAlpha=1;ctx.restore();
+  herds.beasts=herds.beasts.filter(c=>c.y<H+20&&c.x>-30&&c.x<W+30);
+};
+const herdBurst=burst;
+burst=function(x,y,n=18){
+  herdBurst(x,y,n);
+  for(const c of herds.beasts){const dx=c.x-x,dy=c.y-y,d=Math.hypot(dx,dy);
+    if(d<90&&d>0){const sp=40+(90-d)*.6;c.vx=dx/d*sp;c.vy=dy/d*sp;c.run=1.6;c.a=Math.atan2(dy,dx)}}
+};
