@@ -353,7 +353,7 @@ body.dfly #lpanel{grid-column:1;justify-self:end;align-items:center;text-align:c
       <div class="rows"><div><span>${D_ICON.bomb}</span>${bombWord()}<b>${ammo}</b></div>${rk?`<div><span>${D_ICON.rocket}</span>RAKIETY<b>${rockets}</b></div>`:''}<div><span>${D_ICON.loop}</span>${loopWord()}<b class="g">${loopState()||(loops>0?'GOTOWY ×'+loops:'BRAK')}</b></div></div>
       <details class="ctl"${ctlOpen?' open':''}><summary>STEROWANIE</summary>
       <div class="k"><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / <kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd></span><em>— Ruch</em></div>
-      <div class="k"><span><kbd>SPACJA</kbd></span><em>— Ogień</em></div><div class="k"><span><kbd>B</kbd></span><em>— ${onCzer()?'Worek':'Bomba'}</em></div><div class="k"><span><kbd>X</kbd></span><em>— ${onCzer()?'Silnik':'Unik'}</em></div>
+      <div class="k"><span><kbd>SPACJA</kbd></span><em>— Ogień</em></div><div class="k"><span><kbd>B</kbd></span><em>— ${onCzer()?'Worek':typeof STAGE_MOS!=='undefined'&&stage===STAGE_MOS?'Flara':'Bomba'}</em></div><div class="k"><span><kbd>X</kbd></span><em>— ${onCzer()?'Silnik':'Unik'}</em></div>
       ${rk?'<div class="k"><span><kbd>R</kbd></span><em>— Rakiety</em></div>':''}<div class="k"><span><kbd>ESC</kbd> <kbd>P</kbd></span><em>— Pauza</em></div></details>`;
     const d=rp.querySelector('details');if(d)d.addEventListener('toggle',()=>{ctlOpen=d.open});
   }
@@ -372,7 +372,7 @@ body.dfly #lpanel{grid-column:1;justify-self:end;align-items:center;text-align:c
     const evadeOn=typeof evade!=='undefined'&&evade>0,rk=typeof rocketsOff!=='undefined'&&!rocketsOff&&typeof rockets!=='undefined';
     rp.innerHTML=`<div class="ctl"><h6>STEROWANIE</h6>
       <div class="k"><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / <kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd></span><em>— Ruch</em></div>
-      <div class="k"><span><kbd>SPACJA</kbd></span><em>— Ogień</em></div><div class="k"><span><kbd>B</kbd></span><em>— ${onCzer()?'Worek':'Bomba'}</em></div><div class="k"><span><kbd>X</kbd></span><em>— ${onCzer()?'Silnik':'Unik'}</em></div>
+      <div class="k"><span><kbd>SPACJA</kbd></span><em>— Ogień</em></div><div class="k"><span><kbd>B</kbd></span><em>— ${onCzer()?'Worek':typeof STAGE_MOS!=='undefined'&&stage===STAGE_MOS?'Flara':'Bomba'}</em></div><div class="k"><span><kbd>X</kbd></span><em>— ${onCzer()?'Silnik':'Unik'}</em></div>
       ${rk?'<div class="k"><span><kbd>R</kbd></span><em>— Rakiety</em></div>':''}<div class="k"><span><kbd>ESC</kbd> <kbd>P</kbd></span><em>— Pauza</em></div></div>
       <div class="cards"><div class="card ${ammo>0?'':'empty'}"><div class="h"><span>${D_ICON.bomb}</span>${bombWord()}</div><b>${ammo}</b></div>
       <div class="card ${loops>0||evadeOn?'':'empty'}"><div class="h"><span>${D_ICON.loop}</span>${loopWord()}</div><div class="ring">${ring(loopState()?altC/CZ_TOP:evadeOn?clamp(evade/LOOP_TIME,0,1):loops>0?1:0)}<b>${loopState()?Math.round(altC/10)*10:loops}</b></div><small>${loopState()?loopState()+' · m':evadeOn?(heavyPlane()?'KORKOCIĄG':'W PĘTLI'):loops>0?'GOTOWY':'BRAK'}</small></div>

@@ -418,7 +418,7 @@ draw=function(){
   ctx.save();ctx.beginPath();ctx.rect(0,fieldTop(),W,800-fieldTop());ctx.clip();drawFx();ctx.restore();
   if(hitFlash>0){const g=ctx.createRadialGradient?.(300,420,230,300,420,520);if(g){g.addColorStop(0,'#a8201800');g.addColorStop(1,'#a82018');ctx.globalAlpha=hitFlash*1.4;ctx.fillStyle=g;ctx.fillRect(0,fieldTop(),W,800-fieldTop());ctx.globalAlpha=1}}
   keyCap(452,768,26,'X',typeof loopState==='function'&&loopState()?'SILNIK':'PĘTLA ×'+loops);
-  if(touchUsed){touchButton(...TOUCH.bomb,typeof onCzer==='function'&&onCzer()?'WOREK':'BOMBA',ammo,ammo<=0);const cut=typeof loopState==='function'&&loopState();if(cut)touchButton(...TOUCH.loop,'SILNIK',cut==='CISZA'?'○':'●',false,altC/CZ_TOP);else touchButton(...TOUCH.loop,'UNIK',loops,loops<=0,evade>0?1-clamp(evade/LOOP_TIME,0,1):1)}
+  if(touchUsed){touchButton(...TOUCH.bomb,typeof onCzer==='function'&&onCzer()?'WOREK':typeof STAGE_MOS!=='undefined'&&stage===STAGE_MOS?'FLARA':'BOMBA',ammo,ammo<=0);const cut=typeof loopState==='function'&&loopState();if(cut)touchButton(...TOUCH.loop,'SILNIK',cut==='CISZA'?'○':'●',false,altC/CZ_TOP);else touchButton(...TOUCH.loop,'UNIK',loops,loops<=0,evade>0?1-clamp(evade/LOOP_TIME,0,1):1)}
   if(finale&&finale.phase==='tally'){const f=finale,n=f.rows.length,step=n>7?.24:.34;
     const cols=n<=3?n:n<=4?4:n<=6?3:4,tw=Math.floor(392/cols),th=108,gr=Math.ceil(n/cols),ph=118+gr*th+96,py=Math.round(clamp(420-ph/2,96,760-ph));
     ctx.globalAlpha=clamp(f.age/.4,0,1);ctx.fillStyle='#101d18ee';ctx.fillRect(80,py,440,ph);ctx.strokeStyle='#b69a5a88';ctx.lineWidth=1;ctx.strokeRect(80.5,py+.5,439,ph-1);
