@@ -3,6 +3,7 @@
 // desktop and phone). Newest first; add a line at the top with every visible change.
 // Loaded after ui-medals.js (uiMedal) and before nothing in particular: pages call updatesHtml().
 const GAME_UPDATES=[
+  ['19.12.2026','map','Rozbite stanowiska','Po trafieniu zostaje osmalony dół z rozrzuconymi workami, żarem i dymem, który po chwili się rozwiewa.'],
   ['18.12.2026','loop','Koniec z lagiem nad Dieppe','Szukanie łąk dla krów nie spowalnia już całej gry. Blenheimy nie wchodzą na tablicę raportu po locie.'],
   ['18.12.2026','loop','Płynniej w długich kampaniach','Filmy z odpraw nie zostają już w pamięci po starcie misji, więc gra nie zwalnia z każdą kolejną planszą.'],
   ['18.12.2026','rocket','Znajdzki broni','Litera S, W albo Z nie zmienia się już tuż przed zebraniem. Rozrzut leci szerzej i świeci na śniegu.'],

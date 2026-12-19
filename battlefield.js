@@ -40,8 +40,26 @@ function drawFireTrench(g){
     const bob=Math.sin(t*2.2+j*1.9+g.x)*.6,x=(x0+x1)/2+Math.sin(t*.7+j)*1.5,y=(y0+y1)/2+1+bob;
     ctx.fillStyle='#2f3326';ctx.beginPath();ctx.arc(x,y,2.4,0,7);ctx.fill();ctx.fillStyle='#5b6249';ctx.beginPath();ctx.arc(x-.6,y-.6,1.3,0,7);ctx.fill()}
 }
+// A position that was knocked out: soft scorch around a dark pit, burst sandbags and charred timbers;
+// for a while embers glow in it and grey smoke drifts off. Cheap on purpose: a few flat shapes and
+// cached soft sprites (no per-frame gradients), and the smoke is gone after twenty seconds.
+const wreckSprite=(stops)=>{if(typeof document==='undefined'||!document.createElement)return null;const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext&&c.getContext('2d');if(!g||!g.createRadialGradient)return null;
+  const gr=g.createRadialGradient(32,32,0,32,32,32);for(const [o,col] of stops)gr.addColorStop(o,col);g.fillStyle=gr;g.fillRect(0,0,64,64);return c};
+const WRECK={scorch:wreckSprite([[0,'#0d0c09e6'],[.45,'#15130ea8'],[1,'#1a171200']]),smoke:wreckSprite([[0,'#5f5c55d8'],[.5,'#6a675f80'],[1,'#6c695f00']])};
+function wreckBlob(c,x,y,r,a){if(!c||a<=0)return;ctx.globalAlpha=Math.min(1,a);ctx.drawImage(c,x-r,y-r,r*2,r*2);ctx.globalAlpha=1}
+function drawWreckedPosition(g){
+  if(g.deadT==null)g.deadT=t;const age=Math.max(0,t-g.deadT),seed=(Math.abs(g.x*7.3+g.y*3.1))%6.283;
+  for(let i=0;i<3;i++)wreckBlob(WRECK.scorch,Math.sin(seed+i*2.1)*12,Math.cos(seed+i*2.1)*8,30+i*5,.8);
+  ellipseDetail(0,0,19,13,'#0f0f0b');ellipseDetail(-2,-2,14,9,'#191812');
+  for(let i=0;i<8;i++){ctx.save();ctx.translate(Math.sin(i*17+seed)*(20+i%3*5),Math.cos(i*13+seed)*(14+i%3*4));ctx.rotate(i+seed);ctx.fillStyle=i%3===0?'#2b2519':i%2?'#8a795b':'#4d4838';ctx.fillRect(-4,-2,8,4);ctx.restore()}
+  ctx.fillStyle='#1f1a12';for(let i=0;i<3;i++){ctx.save();ctx.translate(Math.sin(i*2.4+seed)*10,Math.cos(i*1.7+seed)*6);ctx.rotate(seed+i*1.1);ctx.fillRect(-10,-1.5,20,3);ctx.restore()}
+  if(age<12){const glow=1-age/12;for(let i=0;i<4;i++){const f=.55+.45*Math.sin(t*(7+i*2.3)+i*5+seed);ctx.globalAlpha=glow*f;ctx.fillStyle=i%2?'#ff8a32':'#ffc35a';
+    ctx.beginPath();ctx.arc(Math.sin(i*2.1+seed)*10,Math.cos(i*1.6+seed)*6,1.5+f,0,7);ctx.fill()}ctx.globalAlpha=1}
+  if(age<20){const fade=Math.min(1,age*2,(20-age)/6);
+    for(let k=0;k<3;k++){const ph=(t*.3+k/3+seed)%1;wreckBlob(WRECK.smoke,3+ph*16,-4-ph*38,6+ph*16,(1-ph)*.75*fade)}}
+}
 function drawGroundTarget(g){ctx.save();ctx.translate(g.x,g.y);
-  if(g.dead){ellipseDetail(0,0,34,25,'#232a20aa');ellipseDetail(0,0,21,14,'#26291e');for(let i=0;i<9;i++){ctx.save();ctx.translate(Math.sin(i*17)*25,Math.cos(i*13)*18);ctx.rotate(i);ctx.fillStyle=i%2?'#8a795b':'#4d4838';ctx.fillRect(-4,-2,8,4);ctx.restore()}ctx.restore();return}
+  if(g.dead){drawWreckedPosition(g);ctx.restore();return}
   ellipseDetail(3,5,39,29,'#25301c55');
   if(g.kind==='bunker'||g.kind==='dugout'){timberDugout();if(g.kind==='bunker')drawMaxim(g.aim||0);firingCue(g)}
   else if(g.kind==='mg'){drawFireTrench(g);sandbags(0,0,25,19);drawMaxim(g.aim||0);firingCue(g)}
