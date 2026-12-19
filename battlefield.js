@@ -42,13 +42,15 @@ function drawFireTrench(g){
 }
 // A position that was knocked out: soft scorch around a dark pit, burst sandbags and charred timbers;
 // for a while embers glow in it and grey smoke drifts off. Cheap on purpose: a few flat shapes and
-// cached soft sprites (no per-frame gradients), and the smoke is gone after twenty seconds.
+// cached soft sprites (no per-frame gradients), and the smoke is gone after twenty seconds. The layout is
+// drawn from a seed fixed at the moment of the hit: taken from the position, it changed as the map scrolled
+// and the debris spun on the spot.
 const wreckSprite=(stops)=>{if(typeof document==='undefined'||!document.createElement)return null;const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext&&c.getContext('2d');if(!g||!g.createRadialGradient)return null;
   const gr=g.createRadialGradient(32,32,0,32,32,32);for(const [o,col] of stops)gr.addColorStop(o,col);g.fillStyle=gr;g.fillRect(0,0,64,64);return c};
 const WRECK={scorch:wreckSprite([[0,'#0d0c09e6'],[.45,'#15130ea8'],[1,'#1a171200']]),smoke:wreckSprite([[0,'#5f5c55d8'],[.5,'#6a675f80'],[1,'#6c695f00']])};
 function wreckBlob(c,x,y,r,a){if(!c||a<=0)return;ctx.globalAlpha=Math.min(1,a);ctx.drawImage(c,x-r,y-r,r*2,r*2);ctx.globalAlpha=1}
 function drawWreckedPosition(g){
-  if(g.deadT==null)g.deadT=t;const age=Math.max(0,t-g.deadT),seed=(Math.abs(g.x*7.3+g.y*3.1))%6.283;
+  if(g.deadT==null){g.deadT=t;g.wreckSeed=Math.random()*6.283}const age=Math.max(0,t-g.deadT),seed=g.wreckSeed??1.7;
   for(let i=0;i<3;i++)wreckBlob(WRECK.scorch,Math.sin(seed+i*2.1)*12,Math.cos(seed+i*2.1)*8,30+i*5,.8);
   ellipseDetail(0,0,19,13,'#0f0f0b');ellipseDetail(-2,-2,14,9,'#191812');
   for(let i=0;i<8;i++){ctx.save();ctx.translate(Math.sin(i*17+seed)*(20+i%3*5),Math.cos(i*13+seed)*(14+i%3*4));ctx.rotate(i+seed);ctx.fillStyle=i%3===0?'#2b2519':i%2?'#8a795b':'#4d4838';ctx.fillRect(-4,-2,8,4);ctx.restore()}
